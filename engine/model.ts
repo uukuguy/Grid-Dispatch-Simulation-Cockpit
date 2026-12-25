@@ -526,3 +526,7 @@ export function expandSnapshot(p: Profile, initial: Initial) {
   }
   return result
 }
+
+export function publicProfile({ id, name, short, type, buses, pattern, description }: Profile) {
+  return { id, name, short, type, buses, pattern, description }
+}

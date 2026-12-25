@@ -1,3 +1,4 @@
+import { publicProfile } from './model'
 import { Grid, type Group } from './model'
 import { ACSolver, initialPhysical, SUPPLIED, type PowerResult } from './power'
 import { meters, page, interlocked, type Meter, type Warning } from './instruments'
@@ -472,7 +473,7 @@ export class Episode {
     return {
       id: this.id,
       parent: this.parent,
-      profile: sc.profile,
+      profile: publicProfile(sc.profile),
       snapshot: sc.initial.name,
       stamp: sc.initial.timestamp,
       source: sc.model.source,

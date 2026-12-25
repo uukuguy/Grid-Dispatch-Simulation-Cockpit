@@ -1,3 +1,4 @@
+import { publicProfile } from './model'
 import type { Episode, Frame } from './episode'
 import type { Scenario } from './scenario'
 import type { Receipt } from './commands'
@@ -247,7 +248,7 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
     id: ep.id,
     parent: ep.parent,
     mode: sc.opts.mode,
-    model: sc.profile,
+    model: publicProfile(sc.profile),
     modelVersion: sc.model.version,
     snapshot: { name: sc.initial.name, version: sc.initial.version, timestamp: sc.initial.timestamp },
     ruleVersion: sc.config.version,
