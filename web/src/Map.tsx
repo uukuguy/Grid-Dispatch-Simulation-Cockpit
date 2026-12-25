@@ -417,11 +417,14 @@ const landscapes = import.meta.glob<string>(['./art/*.webp', '!./art/B*.webp', '
 const tracks = import.meta.glob<SceneMotion>('./scenes/*.json', { eager: true, import: 'default' })
 export function scenery(o: Live, area: string) {
   const key = places[localName(o, area)]?.model ?? 'harbor'
-  const image = landscapes['./art/' + key + '.webp']
+  const image = key === 'harbor' ? harbor : landscapes['./art/' + key + '.webp']
   return {
     key,
-    image: image ?? harbor,
-    motion: image ? (tracks['./scenes/' + key + '.json'] ?? harborMotion) : harborMotion,
+    image: image ?? '',
+    motion:
+      key === 'harbor'
+        ? harborMotion
+        : (tracks['./scenes/' + key + '.json'] ?? { wind: [], steam: [], routes: [] }),
   }
 }
 export default function GridMap(props: MapProps) {
