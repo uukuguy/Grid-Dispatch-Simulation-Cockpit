@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import districts from '../data/districts.json'
 import provinces from '../data/areas.json'
 import core from '../data/core.json'
 import profiles from '../data/portfolio.json'
@@ -187,6 +188,38 @@ export function draw(stream: { state: number }) {
   stream.state = (Math.imul(1664525, stream.state) + 1013904223) >>> 0
   return stream.state / 4294967296
 }
+function districtName(area: string, id: string, fallback: string) {
+  const labels = (districts as Record<string, string[]>)[area]
+  if (!labels) return fallback
+  const [hydro, coal, north, station, wind, city, port, exchange] = labels
+  const names: Record<string, string> = {
+    B1: hydro,
+    G1: hydro,
+    B2: coal,
+    G2: coal,
+    B3: north,
+    B4: station + ' Ⅰ',
+    B5: station + ' Ⅱ',
+    B6: wind,
+    G3: wind,
+    B7: city,
+    B8: port,
+    B9: exchange,
+    L13: hydro[0] + north[0] + '线',
+    L12: hydro[0] + coal[0] + '线',
+    L36: north[0] + wind[0] + '线',
+    L34: north[0] + '枢线',
+    L24: coal[0] + '枢线',
+    L65: wind[0] + '枢线',
+    L29: coal[0] + exchange[0] + '线',
+    L98: exchange[0] + port[0] + '线',
+    L48: '枢' + port[0] + '线',
+    L58: area + '备用线',
+    T57: area + '主变',
+    C45: area + '母联',
+  }
+  return names[id] ?? fallback
+}
 export function modelFor(p: Profile): Model {
   const m = ModelSchema.parse(core)
   for (const l of m.lines) l.km *= p.length
@@ -220,7 +253,8 @@ export function modelFor(p: Profile): Model {
     for (const [i, a] of provinces.entries()) {
       const pre = i ? a.id + '-' : '',
         key = (k: string) => pre + k,
-        title = (n: string) => (i ? a.name + ' · ' + n : n)
+        title = (device: { id: string; name: string }) =>
+          (i ? a.name + ' · ' : '') + districtName(a.name, device.id, device.name)
       const s = a.scale,
         kv = 500 / 220
       large.buses.push({
@@ -235,7 +269,7 @@ export function modelFor(p: Profile): Model {
         large.buses.push({
           ...b,
           id: key(b.id),
-          name: title(b.name),
+          name: title(b),
           kv: b.kv === 110 ? 220 : 500,
           demand: b.demand * s * a.bias,
           region: a.name,
@@ -244,7 +278,7 @@ export function modelFor(p: Profile): Model {
         large.lines.push({
           ...l,
           id: key(l.id),
-          name: title(l.name),
+          name: title(l),
           from: key(l.from),
           to: key(l.to),
           km: (l.km * kv * kv) / s,
@@ -254,18 +288,18 @@ export function modelFor(p: Profile): Model {
         large.transformers.push({
           ...t,
           id: key(t.id),
-          name: title(t.name),
+          name: title(t),
           from: key(t.from),
           to: key(t.to),
           mva: t.mva * s,
         })
       for (const c of m.couplers)
-        large.couplers.push({ ...c, id: key(c.id), name: title(c.name), from: key(c.from), to: key(c.to) })
+        large.couplers.push({ ...c, id: key(c.id), name: title(c), from: key(c.from), to: key(c.to) })
       for (const g of m.generators)
         large.generators.push({
           ...g,
           id: key(g.id),
-          name: title(g.name),
+          name: title(g),
           bus: key(g.bus),
           min: g.min * s,
           max: g.max * s,
@@ -340,6 +374,8 @@ export function modelFor(p: Profile): Model {
     ]
     return large
   }
+  for (const d of [...m.buses, ...m.generators, ...m.lines, ...m.transformers, ...m.couplers])
+    d.name = districtName(p.short, d.id, d.name)
   m.sections = [
     {
       id: 'CENTRE',

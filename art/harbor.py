@@ -12,6 +12,8 @@ layout = json.loads((root / "data/layout.json").read_text())
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 res = float(args[0]) if args else 1
 samples = int(args[1]) if len(args) > 1 else 4
+style = args[2] if len(args) > 2 and args[2] != "portraits" else "harbor"
+snow, desert, downtown = style == "valley", style == "plains", style == "metro"
 out = root / "art/renders"
 out.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -53,8 +55,20 @@ def sun(orientation, energy, col):
     o.data.angle = 0.13
 
 
-sun((0.8, -0.55, -0.85), 2.05, (0.53, 0.74, 1))
-sun((-0.3, -1, -0.35), 1.6, (0.45, 0.63, 1))
+if desert:
+    bg.inputs["Color"].default_value = (0.52, 0.39, 0.63, 1)
+    sun((0.7, -0.35, -0.42), 3.7, (1, 0.62, 0.31))
+    sun((-0.55, -1, -0.22), 1.3, (0.87, 0.6, 0.55))
+elif snow:
+    sun((-0.55, 0.23, -0.62), 1.58, (0.52, 0.72, 1))
+    sun((0.46, -1, -0.35), 2.7, (1, 0.75, 0.68))
+elif downtown:
+    sun((0.72, -0.41, -0.7), 1.8, (0.52, 0.51, 0.93))
+    sun((0.47, -1, -0.32), 1.98, (0.59, 0.42, 0.98))
+    bg.inputs["Color"].default_value = (0.29, 0.26, 0.62, 1)
+else:
+    sun((0.8, -0.55, -0.85), 2.05, (0.53, 0.74, 1))
+    sun((-0.3, -1, -0.35), 1.6, (0.45, 0.63, 1))
 
 
 def point(x, y, z, strength, color=(1, 0.45, 0.13), size=7):
@@ -95,6 +109,15 @@ build = [
     mat(c, metal=0.14)
     for c in ["354558", "435367", "8191a1", "677588", "476073", "45505f", "304258", "1c3449"]
 ]
+if snow:
+    grass = [mat(c) for c in ["899db5", "9dabb5", "adb8bd", "91a4b9", "a4aaba", "7992ab"]]
+    rock = [mat(c) for c in ["38445f", "425063", "697887", "516578", "2b3654", "5b7793", "39567a"]]
+    pine = [mat(c) for c in ["162a40", "425370", "2c4557", "4d677c", "22435a", "173041"]]
+    frost = [mat(c) for c in ["b8c3cc", "e0e4f2", "d3ddea", "bdc6d2", "9da8b7"]]
+if desert:
+    grass = [mat(c) for c in ["926342", "996640", "97633c", "a76c40", "a57247", "ac7652"]]
+    rock = [mat(c) for c in ["633829", "865844", "6f4531", "93664d", "483330", "533530", "6a4637"]]
+    pine = [mat(c) for c in ["413125", "695133", "5e4e35", "565546", "4c614b", "47482f"]]
 dock = mat("404854")
 pave = mat("273443")
 dark = mat("1c2935")
@@ -121,6 +144,10 @@ blue = mat("38a9ff", 3.8)
 mint = mat("40ffe1", 4)
 asphalt = mat("1b2936")
 lane = mat("ffad4e", 2.0)
+if downtown:
+    windows = [mat(c, 3.8) for c in ["f189da", "99bdfb", "d5a7ff", "58d3eb", "68a6ff", "ffad6a"]]
+    lane = mat("a88dff", 3.8)
+    blue = mat("9d8eff", 3.85)
 verts = []
 faces = []
 indices = []
@@ -294,6 +321,13 @@ def waterdist(x, y):
         x - path(y, [(-200, 745), (0, 685), (150, 708), (250, 758), (348, 793), (443, 805), (505, 809)])
     ) - path(y, [(-150, 38), (130, 17), (250, 26), (365, 23), (505, 34)])
     leg = max(leg, y - 502)
+    if snow:
+        inlet = abs(x - 965 - 122 * sin(y * 0.008)) - 112
+        inlet = max(inlet, y - 227)
+        valley = abs(x - 976 - 75 * sin(y * 0.018)) - 42
+        return min(main * 1.3, left - 34, inlet, leg + 5, max(valley, 470 - y))
+    if desert:
+        return min(main + 10, left, leg + 6)
     return min(main, left, inlet, leg)
 
 
@@ -321,6 +355,18 @@ def terrain(x, y):
         + 43 * gauss(x, y, 651, 232, 82, 86)
     )
     peak += 100 * sat((-y - 90) / 70) + 52 * sat((-x - 36) / 90)
+    if snow:
+        peak = (
+            peak * 1.55
+            + 235 * gauss(x, y, 1192, 268, 158, 195)
+            + 158 * gauss(x, y, 1062, 705, 174, 160)
+            + 103 * gauss(x, y, 324, 413, 101, 113)
+            + 118 * gauss(x, y, 648, 269, 92, 73)
+        )
+    if desert:
+        peak = peak * 0.66 + 87 * gauss(x, y, 1243, 327, 118, 92) + 99 * gauss(x, y, 1080, 714, 188, 80)
+    if downtown:
+        peak *= 0.28
     near = min(hypot((x - a) * 0.84, y - b) for a, b in layout.values())
     peak *= sat((near - 72) / 67)
     return min(coast * 0.72, 4.3) + foothill * (
@@ -347,11 +393,13 @@ for y in range(-380, 1100, step):
                 z = sum(t[2] for t in v) / 3
                 slope = max(t[2] for t in v) - min(t[2] for t in v)
                 m = pick(rock) if slope > 4 or z > 54 or z < 2 else pick(grass)
+                if snow and z > 30 and slope < 10:
+                    m = pick(frost)
                 if z > -6:
                     face(v, m)
     prev = row
 flush("Ridges")
-sea = mat("0d4262", metal=0.31, rough=0.26)
+sea = mat("185671" if snow else "283b57" if downtown else "0d4262", metal=0.31, rough=0.26)
 node = materials[sea].node_tree
 bump = node.nodes.new("ShaderNodeBump")
 tex = node.nodes.new("ShaderNodeTexNoise")
@@ -559,6 +607,14 @@ def hero(x, y):
     return min(hypot((x - a) * 0.76, y - b) for a, b in layout.values()) < 62
 
 
+if downtown:
+    districts.extend(
+        [(x, y, 5, 4, -0.4) for x in (43, 237, 415, 654, 810, 1020) for y in (45, 205, 375, 540, 697)]
+    )
+elif desert:
+    districts = districts[::3]
+elif snow:
+    districts = districts[::2]
 blocked = []
 for u, y, n, m, rot in districts:
     p = Site(u, y / S, rot)
@@ -572,16 +628,20 @@ for u, y, n, m, rot in districts:
             z = terrain(a, b * S)
             if z > 14:
                 continue
+            if downtown and any(abs(a - q) < 13 and abs(b * S - y0) < 9 for q, y0 in blocked):
+                continue
             blocked.append((a, b * S))
             p.box(x, v, z - 3, 16, 17, 3, pave)
             if rnd() < 0.55:
                 p.box(x - 8, v, z, 0.7, 1.1, 1.3, pick([honey, lamp]))
             h = rf(6, 19) if y != 389 else rf(13, 43)
+            if downtown:
+                h = rf(18, 63) if rnd() < 0.54 else rf(7, 26)
             building(p, x, v, z, rf(8, 14), rf(9, 15), h, pick(build), h > 26)
             if rnd() < 0.06:
                 p.light(x - 7, v + 6, z + 3, 750)
 flush("Neighbourhoods")
-for k in range(33000):
+for k in range(4800 if desert else 14000 if downtown else 33000):
     x = rf(-210, 1370)
     y = rf(-205, 915)
     if waterdist(x, y) < 4 or hero(x, y) or perlin(x, y, 44) < -0.2:
@@ -592,12 +652,42 @@ for k in range(33000):
     if any(abs(x - a) < 8 and abs(y - b) < 7 for a, b in blocked):
         continue
     h = rf(5, 16)
+    if desert:
+        h *= 0.52
     col = pick(pine)
     cyl(x, y / S, z - 1, h * 0.28, h * 0.77, col, 5, 0.1)
     cyl(x, y / S, z + h * 0.27, h * 0.225, h * 0.74, col, 5, 0.1)
+    if snow:
+        cyl(x, y / S, z + h * 0.61, h * 0.133, h * 0.45, pick(frost), 5, 0.07)
     if len(verts) > 180000:
         flush("Woodland")
 flush("Woodland")
+if desert:
+    panel = mat("193059", metal=0.22, rough=0.26)
+    for cx, cy, rows, cols in [
+        (1031, 149, 10, 19),
+        (616, 50, 8, 17),
+        (346, 370, 9, 9),
+        (684, 279, 8, 7),
+        (908, 603, 8, 14),
+        (423, 488, 9, 10),
+        (98, 536, 9, 12),
+        (835, 744, 11, 20),
+    ]:
+        p = Site(cx, cy / S, -0.25)
+        for j in range(-rows, rows):
+            for i in range(-cols, cols):
+                x, y = i * 14, j * 12
+                a, b, _ = p.at(x, y)
+                z = terrain(a, b * S)
+                if z > 11 or z < 3 or corridor(a, b * S) or (cy != 149 and hero(a, b * S)):
+                    continue
+                p.box(x, y, z, 1, 1, 4, silver)
+                p.box(x, y, z + 4, 13, 8, 1, white, panel)
+                for k in [-4, 0, 4]:
+                    p.box(x + k, y, z + 5, 0.23, 8, 0.07, silver)
+                p.box(x, y, z + 5, 13, 0.23, 0.07, silver)
+    flush("Collectors")
 
 
 def platform(p, w, d, height=7):
@@ -842,6 +932,8 @@ for x, y, rot in [
     (457, 424, 0.8),
     (1175, 720, 0.57),
 ]:
+    if waterdist(x, y) > -2:
+        continue
     p = Site(x, y / S, rot)
     p.box(0, 0, 0, 34, 10, 3, dark, white)
     p.box(-9, 0, 3, 9, 9, 6, white, roof)
@@ -852,7 +944,8 @@ for x, y, rot in [
     for side in [-1, 1]:
         p.pipe((-16, side * 4, 0.3), (-47, side * 11, 0.3), 0.68, spark)
 flush("Shipping")
-(root / "web/src/scene.json").write_text(json.dumps(dict(steam=steam, wind=wind, routes=routes)))
+if style == "harbor":
+    (root / "web/src/scene.json").write_text(json.dumps(dict(steam=steam, wind=wind, routes=routes)))
 if "portraits" in args:
     scene.render.resolution_x = 760
     scene.render.resolution_y = 410
@@ -890,7 +983,7 @@ if "portraits" in args:
                 obj.hide_render = obj.name != k and not (obj.name == "Blades" and k == "B6")
         height = {"B2": 48, "B6": 48, "B7": 82, "B1": 24}.get(k, 31)
         cam.location = (x, -y / S - 2400 * cos(tilt), 2400 * sin(tilt) + height)
-        cam.data.ortho_scale = {"B2": 307, "B1": 222, "B6": 371, "B7": 419, "B8": 273}.get(k, 208)
+        cam.data.ortho_scale = {"B2": 343, "B1": 222, "B6": 415, "B7": 440, "B8": 273}.get(k, 208)
         scene.render.filepath = str(out / (k + ".png"))
         bpy.ops.render.render(write_still=True)
     sys.exit(0)
@@ -908,5 +1001,5 @@ comp = tree.nodes.new("CompositorNodeComposite")
 tree.links.new(rl.outputs["Image"], glow.inputs["Image"])
 tree.links.new(glow.outputs[0], comp.inputs[0])
 scene.render.image_settings.file_format = "PNG"
-scene.render.filepath = str(out / ("harbor" + str(res) + ".png"))
+scene.render.filepath = str(out / (style + str(res) + ".png"))
 bpy.ops.render.render(write_still=True)
