@@ -55,6 +55,7 @@ type Props = {
   sample: number
   ripples: boolean
   source: number
+  units?: [string, string]
   compare: number
   branch: number
   watch: (i: number) => void
@@ -68,6 +69,7 @@ export function SwingMap({
   sample,
   ripples,
   source,
+  units = ['mHz', 'MW'],
   compare,
   branch,
   watch,
@@ -101,7 +103,7 @@ export function SwingMap({
     })
     return { points, boxes: labels(net, points), dc, image: national ? relief : scenery(o, area).image }
   }, [o, area, net, national])
-  const [sx, sy] = points[source]
+  const [sx, sy] = points[source] ?? [0, 0]
   const reach = Math.hypot(Math.max(sx, 1200 - sx), Math.max(sy, 720 - sy)) + 40
   const origin = useMemo(() => crests(trace, source), [trace, source])
   const rings = ripples ? wavefronts(origin, sample, trace.hz, reach) : []
@@ -119,7 +121,7 @@ export function SwingMap({
             <stop offset="1" stopColor={negative} stopOpacity="0" />
           </radialGradient>
         </defs>
-        {ripples && (
+        {ripples && source >= 0 && (
           <g
             className="wavefronts"
             transform={'translate(' + sx + ' ' + sy + ')'}
@@ -202,7 +204,7 @@ export function SwingMap({
                 ? '母联合并'
                 : mw == null
                   ? '未投入'
-                  : 'ΔP ' + signed(mw) + ' MW'
+                  : 'ΔP ' + signed(mw) + ' ' + units[1]
           return (
             <g
               key={e.id}
@@ -263,7 +265,7 @@ export function SwingMap({
               }}
             >
               <title>
-                {n.name + ' · ' + n.role + ' · ' + (f == null ? '失电或缺测' : signed(f) + ' mHz')}
+                {n.name + ' · ' + n.role + ' · ' + (f == null ? '失电或缺测' : signed(f) + ' ' + units[0])}
               </title>
               <circle
                 cx={x}
@@ -309,7 +311,7 @@ export function SwingMap({
                 fontSize="19"
                 style={{ fontFamily: 'var(--num)' }}
               >
-                {f == null ? (n.available ? '缺测' : '失电') : signed(f) + ' mHz'}
+                {f == null ? (n.available ? '缺测' : '失电') : signed(f) + ' ' + units[0]}
               </text>
             </g>
           )

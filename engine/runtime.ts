@@ -17,6 +17,7 @@ import {
 import { CommandSchema } from './commands'
 import { study, StudySchema } from './planning'
 import { watch } from './watch'
+import { Investigation, HuntStart, HuntView, HuntAnswer } from './hunt'
 
 export type Actor = { id: string; role: 'learner' | 'instructor' | 'admin' | 'local' }
 export type Listing = {
@@ -132,6 +133,7 @@ function observe(e: Episode, v = e.s.v): Live {
 }
 export class Runtime {
   private rooms = new Map<string, Room>()
+  private investigations = new Map<string, Investigation>()
   private plans = new Map<string, { sc: Scenario; owner: string; issuer: string }>()
   private timers = new Map<string, ReturnType<typeof setTimeout>>()
   private queue: Promise<unknown> = Promise.resolve()
@@ -331,6 +333,26 @@ export class Runtime {
           if (!zone && hits.length >= 60) break
         }
         return zone ? hits : hits.slice(0, 60)
+      }
+      case 'source-round':
+      case 'source-view':
+      case 'source-answer': {
+        if (room.owner !== actor.id || e.exam || e.scenario.latency) deny('仅限本人的即时量测练习')
+        if (op === 'source-round') {
+          const task = new Investigation(e, HuntStart.parse(data))
+          const opening = task.open(e)
+          // Hold one in-memory exercise per episode. No campaign, exam or
+          // replay frame stores its solution or changes when a probe is made.
+          this.investigations.delete(e.id)
+          if (this.investigations.size >= 6)
+            this.investigations.delete(this.investigations.keys().next().value!)
+          this.investigations.set(e.id, task)
+          return opening
+        }
+        const task = this.investigations.get(e.id)
+        const input = op === 'source-view' ? HuntView.parse(data) : HuntAnswer.parse(data)
+        if (!task || task.key !== input.key) throw new RequestError('本局辨源已失效，请重新开始', 409)
+        return 'view' in input ? task.read(e, input.view) : task.answer(e, input.bus)
       }
       case 'study': {
         if (e.scenario.latency || e.exam) deny('该课程关闭推演')

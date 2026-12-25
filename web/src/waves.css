@@ -475,13 +475,10 @@
   color: var(--mint);
 }
 .traceKey span:before {
-  background: var(--mint);
+  background: currentColor;
 }
-.traceKey span + span {
+.pairTrace span:first-child {
   color: #c5acff;
-}
-.traceKey span + span:before {
-  background: #c5acff;
 }
 .traceChart {
   position: relative;

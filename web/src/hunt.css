@@ -1,0 +1,220 @@
+.waves .huntStart,
+.huntTools strong {
+  color: #8ff3d7;
+}
+.waves .huntStart {
+  border-color: #36796e;
+  margin-left: auto;
+}
+.huntIntro {
+  min-height: 400px;
+}
+.huntIntro > div + div {
+  margin: 24px auto;
+  max-width: 880px;
+  padding: 24px;
+  background: #0b1927;
+  border: 1px solid #2b4156;
+  border-radius: 12px;
+}
+.waves .huntIntro h3 {
+  font-size: 22px;
+  color: #e6f5ff;
+  margin: 8px 0;
+}
+.huntIntro p {
+  line-height: 1.8;
+}
+.huntLevels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 24px 0;
+}
+.huntLevels button {
+  display: block;
+  padding: 15px 13px;
+  text-align: left;
+  border: 1px solid #2c4458;
+  background: #102236;
+  border-radius: 8px;
+  white-space: normal;
+  letter-spacing: 0.2px;
+}
+.huntLevels b {
+  font-size: 15px;
+}
+.huntLevels span {
+  display: block;
+  color: #acbfd6;
+  font-size: 13px;
+  margin-top: 8px;
+  line-height: 1.55;
+}
+.huntLevels [aria-pressed='true'] {
+  background: #0f3639;
+  border-color: #42c4a3;
+  color: var(--mint);
+}
+.huntIntro .primary {
+  margin-left: auto;
+}
+.huntTools {
+  font-size: 13px;
+  gap: 14px;
+}
+.huntTools span {
+  font-size: 12px;
+  color: #94acc4;
+}
+.waveSetup .resetHunt {
+  margin-left: auto;
+}
+.huntPath,
+.huntFeedback {
+  display: flex;
+  align-items: center;
+  padding: 7px 12px;
+  gap: 12px;
+  font-size: 13px;
+  border-bottom: 1px solid #213a4c;
+}
+.huntFeedback {
+  flex-wrap: wrap;
+  background: #0c353c;
+  margin: 0 0 10px;
+  border: 1px solid #285953;
+  border-radius: 6px;
+  color: #c4e5ee;
+}
+.huntFeedback b {
+  color: var(--mint);
+}
+.huntFeedback button,
+.huntPath button {
+  gap: 5px;
+  font-size: 12px;
+  color: #a5dedc;
+}
+.huntPath {
+  min-height: 38px;
+}
+.huntPath span {
+  font-size: 12px;
+  color: #9db4c4;
+}
+.huntPath strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.huntPath button:last-child,
+.huntFeedback button {
+  margin-left: auto;
+}
+.huntBoard .waveCanvas {
+  min-width: 0;
+}
+.huntDetail {
+  display: block;
+  width: 100%;
+  background: radial-gradient(ellipse at 52% 40%, #132939, #071320);
+  aspect-ratio: 5/3;
+}
+.huntBoard .waveViewport.zoomed {
+  max-height: 48vh;
+  overscroll-behavior: contain;
+}
+.huntBoard .waveViewport.zoomed > * {
+  width: 150%;
+  min-width: 840px;
+}
+.probeLink,
+.probePin {
+  cursor: pointer;
+  outline: none;
+}
+.probePin:hover circle,
+.probePin:focus-visible circle,
+.probeLink:hover path:first-child,
+.probeLink:focus-visible path:first-child {
+  stroke: #fff;
+}
+.probeChoice {
+  padding: 12px 14px;
+  background: #12293a;
+  display: grid;
+  gap: 6px;
+}
+.probeChoice strong {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.probeChoice small {
+  font-size: 12px;
+  white-space: normal;
+}
+.probeChoice button {
+  gap: 5px;
+  min-height: 30px;
+  border-radius: 5px;
+  border: 1px solid #2ea788;
+  background: #0d4142;
+  color: #7ef3d3;
+  font-size: 13px;
+}
+@media (max-width: 899px) {
+  .huntBoard .waveMeters {
+    order: 0;
+  }
+  .huntBoard .waveStations {
+    max-height: 155px;
+  }
+  .huntLevels {
+    grid-template-columns: 1fr;
+  }
+  .huntIntro > div + div {
+    padding: 14px;
+    margin: 4px auto;
+  }
+  .huntLevels button {
+    padding: 12px;
+  }
+  .huntPath span {
+    display: none;
+  }
+  .huntPath {
+    min-height: 31px;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .huntTools > span {
+    order: 3;
+    width: 100%;
+  }
+  .huntTools {
+    gap: 7px;
+  }
+  .huntTools button {
+    padding-inline: 6px;
+  }
+  .probeChoice {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 9px;
+  }
+  .probeChoice button {
+    grid-column: 2;
+    grid-row: 1/3;
+    padding: 6px 10px;
+  }
+  .probeChoice small {
+    grid-column: 1;
+  }
+  .probeChoice strong {
+    font-size: 14px;
+  }
+  .huntBoard .waveMeters p {
+    padding: 6px 10px;
+  }
+}

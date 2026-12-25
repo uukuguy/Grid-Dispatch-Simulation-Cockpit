@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { simulateSwing, onsetMhz, type SwingNetwork, type Excitation } from '../../engine/swing'
 import { swingGraph } from '../../engine/swingGraph'
-import { absPeak, analyseSwing } from '../../engine/swingAnalysis'
+import { analyseSwing } from '../../engine/swingAnalysis'
 import type { Live } from '../../engine/runtime'
 import type { DialogProps } from './Dialogs'
 import { Modal, clock } from './ui'
@@ -24,105 +24,20 @@ import { SwingMap, signed } from './SwingMap'
 import { response } from './ripples'
 import './waves.css'
 
-const mint = '#68f4c9',
-  iris = '#bfabff'
-type Series = (number | null)[]
-function TraceChart({
-  a,
-  b,
-  tick,
-  hz,
-  seek,
-}: {
-  a: Series
-  b?: Series
-  tick: number
-  hz: number
-  seek: (x: number) => void
-}) {
-  const [pa, pb, range] = useMemo(() => {
-    const extent = Math.max(absPeak(a), b ? absPeak(b) : 0, 1)
-    function series(seq: Series) {
-      let path = '',
-        join = false
-      for (let i = 0; i < seq.length; i++) {
-        const v = seq[i]
-        if (v == null) {
-          join = false
-          continue
-        }
-        path += (join ? ' L' : ' M') + i + ' ' + (52 - (46 * v) / extent).toFixed(2)
-        join = true
-      }
-      return path
-    }
-    return [series(a), b && series(b), extent] as const
-  }, [a, b])
-  return (
-    <div className="traceChart">
-      <svg viewBox={'0 0 ' + (a.length - 1) + ' 104'} preserveAspectRatio="none">
-        {[6, 29, 52, 75, 98].map((y) => (
-          <line key={y} x1={0} x2={a.length - 1} y1={y} y2={y} stroke={y === 52 ? '#547389' : '#223748'} />
-        ))}
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((x) => (
-          <line
-            key={x}
-            x1={((a.length - 1) * x) / 10}
-            x2={((a.length - 1) * x) / 10}
-            y1="4"
-            y2="100"
-            stroke="#223748"
-          />
-        ))}
-        {[
-          [pa, mint],
-          [pb, iris],
-        ].map(
-          ([d, color]) =>
-            d && (
-              <path
-                key={color}
-                d={d}
-                fill="none"
-                stroke={color}
-                strokeWidth="1.75"
-                vectorEffect="non-scaling-stroke"
-              />
-            )
-        )}
-        <line stroke="#f5faff" x1={tick} y1="0" x2={tick} y2="104" strokeWidth="1.5" opacity=".8" />
-      </svg>
-      <small className="traceCeil">+{range.toFixed(1)}</small>
-      <small className="traceFloor">−{range.toFixed(1)}</small>
-      <input
-        aria-label="振荡回放时刻"
-        type="range"
-        min={0}
-        max={a.length - 1}
-        step={1}
-        value={tick}
-        aria-valuetext={(tick / hz).toFixed(2) + ' 秒'}
-        onChange={(e) => seek(+e.target.value)}
-      />
-      <div className="waveSeconds">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <span key={i}>{((((a.length - 1) / hz) * i) / 5).toFixed(0)} s</span>
-        ))}
-      </div>
-    </div>
-  )
-}
-
+import { WaveMeter } from './WaveMeter'
+import { SourceHunt } from './SourceHunt'
 function Experiment({
   o,
   net,
   motion,
   selected,
+  hunt,
 }: {
   o: Live
   net: SwingNetwork
   motion: boolean
   selected: string
+  hunt: () => void
 }) {
   const choices = net.nodes.filter((n) => n.available && n.mass > 0)
   const initialSource =
@@ -285,10 +200,11 @@ function Experiment({
           <Waves />
           波纹
         </button>
-        <small>
-          {type === 'pulse' ? '0.64 s 双向脉冲' : type === 'forced' ? '8 s 正弦激励' : '全程正弦激励'} · ±
-          {amplitude} MW
-        </small>
+        {o.mode === 'practice' && o.profile.buses > o.network.buses.length && (
+          <button className="huntStart" onClick={hunt}>
+            辨源挑战
+          </button>
+        )}
       </div>
       <div className="waveWorkbench">
         <div className="waveCanvas">
@@ -418,7 +334,7 @@ function Experiment({
               </option>
             ))}
           </select>
-          <div className="traceKey">
+          <div className={focus ? 'traceKey' : 'traceKey pairTrace'}>
             {focus ? (
               <span>
                 {focus.name} ·{' '}
@@ -433,20 +349,27 @@ function Experiment({
             ) : (
               <>
                 <span>
-                  {net.nodes[source].name} {signed(trace.frequency[source][tick])}
+                  {station.name} {signed(trace.frequency[compare][tick])}
                 </span>
                 <span>
-                  {station.name} {signed(trace.frequency[compare][tick])} mHz
+                  {net.nodes[source].name} {signed(trace.frequency[source][tick])} mHz
                 </span>
               </>
             )}
           </div>
         </div>
-        <TraceChart
-          a={line ?? trace.frequency[source]}
-          b={line ? undefined : trace.frequency[compare]}
+        <WaveMeter
+          key={net.scope + sourceId + type + frequency + damping + compare + ':' + branch}
+          label={focus ? focus.name : station.name}
+          net={net}
+          trace={trace}
+          branch={branch}
+          unit={line ? 'MW' : 'mHz'}
+          band={analysis.frequency || frequency}
+          early={type !== 'continuous'}
+          a={line ?? trace.frequency[compare]}
+          b={line ? undefined : trace.frequency[source]}
           tick={tick}
-          hz={trace.hz}
           seek={seek}
         />
       </div>
@@ -456,6 +379,7 @@ function Experiment({
 
 export function Oscillations({ o, open, area, view, motion, selected }: DialogProps) {
   const [snapshot, freeze] = useState(o)
+  const [hunt, playHunt] = useState(false)
   const national = !!snapshot.areas.length
   const [scope, setScope] = useState(
     national
@@ -475,35 +399,40 @@ export function Oscillations({ o, open, area, view, motion, selected }: DialogPr
   }, [snapshot, scope])
   return (
     <Modal title="低频振荡传播" kicker="WIDE AREA / 01" wide cls="waves" close={() => open(null)}>
-      <div className="waveScope">
-        {national ? (
-          <label>
-            <Activity />
-            <select aria-label="振荡观测范围" value={scope} onChange={(e) => setScope(e.target.value)}>
-              <option value="national">国调 · 八省互联</option>
-              {snapshot.areas.map((a) => (
-                <option value={a.id} key={a.id}>
-                  {a.name}省调
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : (
-          <strong>{snapshot.profile.name}</strong>
-        )}
-        <span>
-          拓扑快照 · {clock(snapshot, snapshot.measuredAt)} · v{snapshot.meterVersion}
-        </span>
-        {snapshot.meterVersion !== o.meterVersion && (
-          <button onClick={() => freeze(o)}>
-            更新快照 <ArrowRight />
-          </button>
-        )}
-      </div>
-      {result.net ? (
+      {!hunt && (
+        <div className="waveScope">
+          {national ? (
+            <label>
+              <Activity />
+              <select aria-label="振荡观测范围" value={scope} onChange={(e) => setScope(e.target.value)}>
+                <option value="national">国调 · 八省互联</option>
+                {snapshot.areas.map((a) => (
+                  <option value={a.id} key={a.id}>
+                    {a.name}省调
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <strong>{snapshot.profile.name}</strong>
+          )}
+          <span>
+            拓扑快照 · {clock(snapshot, snapshot.measuredAt)} · v{snapshot.meterVersion}
+          </span>
+          {snapshot.meterVersion !== o.meterVersion && (
+            <button onClick={() => freeze(o)}>
+              更新快照 <ArrowRight />
+            </button>
+          )}
+        </div>
+      )}
+      {hunt ? (
+        <SourceHunt o={snapshot} scope={scope} motion={motion} leave={() => playHunt(false)} />
+      ) : result.net ? (
         <Experiment
           key={scope + snapshot.meterVersion}
           o={snapshot}
+          hunt={() => playHunt(true)}
           net={result.net}
           selected={selected}
           motion={motion}

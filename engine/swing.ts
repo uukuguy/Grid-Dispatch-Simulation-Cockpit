@@ -141,13 +141,17 @@ export function simulateSwing(net: SwingNetwork, p: Excitation): SwingTrace {
   if (!Number.isFinite(rate) || Math.abs(stride * dt * hz - 1) > 1e-10) throw Error('振荡仿真参数无效')
   const frequency = net.nodes.map(() => [] as (number | null)[])
   const flow = net.edges.map(() => [] as (number | null)[])
+  // A dense contiguous block keeps the inner RK4 product monomorphic even
+  // when trials switch between machine counts on different networks.
+  const stiffness = Float64Array.from(K.flat())
   // State is [electrical angle in radians, angular speed in rad/s].
   function derivative(t: number, y: number[], d: number[]) {
     const input = forcing(p, t)
     for (let i = 0; i < n; i++) {
       d[i] = y[i + n]
       let restoring = 0
-      for (let j = 0; j < n; j++) restoring += K[i][j] * y[j]
+      const offset = i * n
+      for (let j = 0; j < n; j++) restoring += stiffness[offset + j] * y[j]
       d[i + n] = (coupling[i] * input - restoring) / mass[i] - rate * y[i + n]
     }
   }
