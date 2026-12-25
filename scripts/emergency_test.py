@@ -106,8 +106,14 @@ with sync_playwright() as pw:
             page.locator(".skip").click()
             expect(page.locator(".simClock strong")).to_have_text("19:31:12")
             shot("lit")
-            for _ in range(5):
-                page.locator(".skip").click()
+            btn("值守")
+            expect(page.locator(".simClock strong")).to_have_text("19:31:20")
+            expect(page.locator(".study")).to_be_disabled()
+            shot("telemetry")
+            for _ in range(9):
+                if page.get_by_role("button", name="演练报告", exact=True).count():
+                    break
+                btn("值守")
                 done()
             expect(page.locator(".mission .lit")).to_have_count(3)
             btn("演练报告")

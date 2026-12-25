@@ -16,6 +16,7 @@ import {
 } from './scenario'
 import { CommandSchema } from './commands'
 import { study, StudySchema } from './planning'
+import { watch } from './watch'
 
 export type Actor = { id: string; role: 'learner' | 'instructor' | 'admin' | 'local' }
 export type Listing = {
@@ -375,6 +376,13 @@ export class Runtime {
           this.publish(observe(e))
         }
         return { receipt, observation: observe(e) }
+      }
+      case 'watch': {
+        if (room.owner !== actor.id || !e.canWatch) deny('该场景不支持值守')
+        if (z.object({ version: z.number().int().nonnegative() }).strict().parse(data).version !== e.s.v)
+          throw new RequestError('工况已变，请重新核对', 409)
+        watch(e)
+        break
       }
       case 'advance': {
         if (!teacher && e.exam && !e.scenario.config.exam.allowStep) deny('考试不允许手动推进')

@@ -58,6 +58,7 @@ test('HTTP, WS, review permissions, restart and immutable exam branch', async (t
   assert.match((await get(base + 'truth', teacher)).body, /PRIVATE_SENTINEL/)
   for (const [k, op] of Object.entries({
     advance: { seconds: 30 },
+    watch: { version: 0 },
     branch: { v: 0 },
     inject: { at: 1, type: 'trip', target: 'L12' },
     preview: { kind: 'generator', target: 'G1', mw: 80 },

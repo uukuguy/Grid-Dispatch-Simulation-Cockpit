@@ -79,3 +79,54 @@ test('an authored script and an exam cannot earn challenge stars', () => {
   assert.equal(mission(exam), undefined)
   assert.doesNotMatch(JSON.stringify(exam.observe()), /灯塔熄灭|alert-isles|三岛复电/)
 })
+test('watch stops on the actual control boundary, respects risk allowance, hold and preserves replay', async () => {
+  const { watch } = await import('../engine/watch')
+  const late = island()
+  watch(late)
+  assert.equal(late.s.t, 40)
+  watch(late)
+  assert.equal(late.s.t, 64)
+  assert.equal(mission(late)?.budget?.exposure, 24)
+  assert.equal(mission(late)?.budget?.spent, false)
+  const ep = island()
+  ep.advance(40)
+  ep.command({
+    id: 'a',
+    version: ep.s.v,
+    intent: { kind: 'ack', target: 'trip:L107' },
+    ticket: '',
+    reason: '',
+  })
+  ep.command({
+    id: 'b',
+    version: ep.s.v,
+    intent: { kind: 'switch', target: 'L57:T', closed: true },
+    ticket: 'T',
+    reason: '试验',
+  })
+  watch(ep)
+  assert.equal(ep.s.t, 42)
+  assert.equal(ep.s.pending.length, 0)
+  watch(ep)
+  assert.equal(ep.s.t, 72)
+  assert.equal(mission(ep)?.hold, 30)
+  watch(ep)
+  assert.equal(ep.s.t, 80)
+  assert.equal(ep.s.physical.missing.B11, true)
+  assert.equal(mission(ep)?.hold, 0)
+  watch(ep)
+  assert.equal(ep.s.t, 107)
+  assert.equal(ep.s.physical.missing.B11, false)
+  for (let i = 0; i < 10 && !ep.end; i++) watch(ep)
+  assert.equal(ep.s.t, 205)
+  assert.equal(evaluate(ep).mission?.stars, 3)
+  assert.equal(reproduce(ep.archive()).checked, ep.frames.length)
+  assert.throws(() => watch(ep), /暂停/)
+  const options = CreateSchema.parse({ model: 'lab' })
+  for (const blocked of [
+    Episode.reset(options),
+    Episode.reset({ ...options, mode: 'exam' }),
+    new Episode(generate(ep.scenario.opts, { latency: 2 })),
+  ])
+    assert.throws(() => watch(blocked), /暂停/)
+})

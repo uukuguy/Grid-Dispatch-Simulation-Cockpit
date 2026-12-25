@@ -606,9 +606,11 @@ function App() {
               <button
                 className="pocketStep"
                 disabled={readOnly}
-                onClick={() => run('advance', { seconds: 30 })}
+                onClick={() =>
+                  o.canWatch ? run('watch', { version: o.version }) : run('advance', { seconds: 30 })
+                }
               >
-                推进 30 秒
+                {o.canWatch ? '值守至变化' : '推进 30 秒'}
               </button>
             )}
           </div>

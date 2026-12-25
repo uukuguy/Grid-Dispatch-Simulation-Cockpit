@@ -401,11 +401,15 @@ export function Footer({ o, busy, open, run, replay, seek, last, branch, replayi
             </IconButton>
             <button
               className="skip"
-              title="推进30秒，保留中间事件"
-              onClick={() => run('advance', { seconds: 30 })}
+              title={
+                o.canWatch ? '值守至告警、扰动、指令回执或目标变化，最多 60 秒' : '推进30秒，保留中间事件'
+              }
+              onClick={() =>
+                o.canWatch ? run('watch', { version: o.version }) : run('advance', { seconds: 30 })
+              }
               disabled={end || busy || playing || !o.canStep}
             >
-              +30s
+              {o.canWatch ? '值守' : '+30s'}
             </button>
             <div className="speeds">
               {o.speeds.map((x) => (

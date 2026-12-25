@@ -124,6 +124,9 @@ export class Episode {
   get exam() {
     return this.scenario.opts.mode === 'exam'
   }
+  get canWatch() {
+    return !this.exam && !this.scenario.latency && ['合成应急挑战', '自主编排'].includes(this.scenario.source)
+  }
   get canPause() {
     return !this.exam || this.scenario.config.exam.allowPause
   }
@@ -427,13 +430,13 @@ export class Episode {
     this.recalc('control', notice, 'AGC', undefined, s.lastEvent)
     if (at >= config.duration) this.finish(true)
   }
-  advance(seconds: number) {
+  advance(seconds: number, stop?: () => boolean) {
     if (this.end) throw Error('演练已结束')
     if (!Number.isInteger(seconds) || seconds <= 0) throw Error('步长须为正整数秒')
     const end = this.s.t + seconds
     while (!this.end && this.s.t < end) {
       this.boundary(end)
-      if (this.s.phase === 'exception') break
+      if (this.s.phase === 'exception' || stop?.()) break
     }
   }
   step(action?: Command, advanceSeconds?: number) {
@@ -523,6 +526,7 @@ export class Episode {
         : sc.course,
       hint: this.exam ? undefined : sc.hint,
       canPause: this.canPause,
+      canWatch: this.canWatch,
       canStudy:
         !this.exam &&
         !sc.latency &&
