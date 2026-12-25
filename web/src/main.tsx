@@ -233,7 +233,7 @@ function App() {
   const plans = usePlans(o, !!past || ended || !up || o?.phase === 'exception', () => run('pause'))
   function open(p: Panel) {
     if (
-      (p === 'waves' || p === 'emergency' || p === 'guide') &&
+      (p === 'waves' || p === 'program' || p === 'emergency' || p === 'guide') &&
       !past &&
       live?.phase === 'running' &&
       live.canPause

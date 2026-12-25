@@ -95,7 +95,7 @@ export function listing(room: Room): Listing {
     version: s.v,
     parent: ep.parent?.id,
     tier: ep.exam ? undefined : (ep.scenario.training?.tier ?? 'standard'),
-    lessonId: ep.exam ? undefined : ep.scenario.course.id,
+    lessonId: ep.exam || ep.scenario.opts.program ? undefined : ep.scenario.course.id,
     stars:
       ep.end && !ep.exam
         ? mission(

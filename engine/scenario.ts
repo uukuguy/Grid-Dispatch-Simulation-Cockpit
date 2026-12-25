@@ -1,4 +1,5 @@
 import { tiers, difficulty, secondaryFault } from './difficulty'
+import { ProgramSchema, compileProgram } from './program'
 import { stationWeather } from './weather'
 import { z } from 'zod'
 import { Grid, demoGrid, draw, portfolio } from './model'
@@ -92,6 +93,7 @@ export const CreateSchema = z
     snapshot: z.string().default('evening'),
     course: z.string().optional(),
     tier: z.enum(tiers).optional(),
+    program: ProgramSchema.optional(),
     mode: z.enum(['practice', 'exam']).default('practice'),
     seed: z.number().int().min(0).max(4294967295).default(20261224),
   })
@@ -314,6 +316,21 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
         rubric?.kind === 'transfer' ? rubric.line : undefined
       )
     )
+  if (opts.program) {
+    if (opts.mode !== 'practice' || (opts.tier ?? 'standard') !== 'standard' || Object.keys(director).length)
+      throw Error('自主编排只能用于新建标准练习')
+    events = compileProgram(opts.program, events, config.duration, authority, opts.seed)
+    source = '自主编排'
+    sample = ''
+    probability = 0
+    course.title = '自编 · ' + course.title
+    course.brief =
+      (opts.program.append ? '保留原任务事件，叠加' : '采用') +
+      opts.program.items.length +
+      ' 项自编事件。沿用初始快照、气象和负荷曲线。按实际轨迹评价，本局不计星。'
+    if (!opts.program.append) course.goal = '处置自编故障，保障供电、控制越限'
+    course.challenge = undefined
+  }
   if (director.events) {
     events = director.events
     source = '教员编排'
@@ -356,7 +373,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     initial: grid.initial,
     config,
     course,
-    hint: lesson.hint,
+    hint: opts.program ? '留意设备退出和恢复回报。线路闭锁解除后仍须核实两端开关位置。' : lesson.hint,
     events,
     generatorVersion: 'tg-2.2',
     solverVersion: 'NR-1.0',

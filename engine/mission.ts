@@ -24,7 +24,7 @@ export function changed(f: Frame, prev: Frame) {
   return false
 }
 export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
-  if (ep.exam || ep.scenario.source === '教员编排') return undefined
+  if (ep.exam || ep.scenario.source === '教员编排' || ep.scenario.source === '自主编排') return undefined
   const { frames } = ep
   const f = frames[v]
   const training = ep.scenario.training ?? difficulty(ep.scenario.course)

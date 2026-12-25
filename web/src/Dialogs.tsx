@@ -72,6 +72,7 @@ import { Range } from './Inspector'
 import { Oscillations } from './Oscillations'
 import { Library } from './Library'
 import { Emergency } from './Emergency'
+import { ProgramEditor } from './ProgramEditor'
 import { Dispatch } from './Dispatch'
 import { canDispatch } from '../../engine/authority'
 import { Teacher, Identity } from './Teacher'
@@ -341,6 +342,11 @@ function Guide({ o, area, open, run, busy, replay }: DialogProps) {
           {o.course.goal}
         </span>
       </div>
+      {o.mode === 'practice' && !replay && (
+        <button className="programLink" onClick={() => open('program')}>
+          故障编排 <ArrowRight size={14} />
+        </button>
+      )}
       {o.mission && <Milestones goal={o.mission} />}
       {o.hint && (
         <details className="mentor">
@@ -441,6 +447,8 @@ export function Dialogs(p: DialogProps) {
       return <AGCPanel {...p} />
     case 'library':
       return <Library {...p} />
+    case 'program':
+      return <ProgramEditor {...p} />
     case 'emergency':
       return <Emergency {...p} />
     case 'guide':
@@ -559,7 +567,8 @@ export function Dialogs(p: DialogProps) {
           <div className="divider" />
           <h3>操作方式</h3>
           <p>
-            点选站点或导线，在底部拟令。拖动电厂至另一座电厂，调配两台机组的出力。空白处拖动平移，滚轮缩放。按 / 搜索，空格控制运行，句号单步。
+            点选站点或导线，在底部拟令。拖动电厂至另一座电厂，调配两台机组的出力。空白处拖动平移，滚轮缩放。按
+            / 搜索，空格控制运行，句号单步。
           </p>
           <p>
             电源与外部交换正值表示注入。线路箭头由首末端功率决定，亮绿为正常、琥珀为重载、红色为越限或故障，虚线为断开。暂停时箭头只表示最近解的流向。

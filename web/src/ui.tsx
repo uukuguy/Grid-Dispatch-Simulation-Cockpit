@@ -386,6 +386,7 @@ export type Panel =
   | 'dispatch'
   | 'library'
   | 'emergency'
+  | 'program'
   | 'archive'
   | 'guide'
   | 'search'
