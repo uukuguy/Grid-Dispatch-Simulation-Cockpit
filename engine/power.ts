@@ -10,7 +10,10 @@ export type Physical = {
   units: Record<string, Dispatch>
   dc: Record<string, Dispatch>
   factor: number
+  localFactor?: { region: string; factor: number }
 }
+export const scaleAt = (p: Physical, region: string) =>
+  p.localFactor?.region === region ? p.localFactor.factor : p.factor
 export function initialPhysical(g: Grid): Physical {
   const units: Physical['units'] = {}
   for (const u of g.model.generators) {
@@ -224,7 +227,7 @@ export class ACSolver {
       dcLoss = 0
     for (let i = 0; i < n; i++)
       if (active[rep[i]]) {
-        const mw = grid.buses[i].demand * s.factor
+        const mw = grid.buses[i].demand * scaleAt(s, grid.buses[i].region)
         demand += mw
         specP[rep[i]] -= mw / base
         specQ[rep[i]] -= (mw * (grid.buses[i].qRatio ?? 0.245)) / base

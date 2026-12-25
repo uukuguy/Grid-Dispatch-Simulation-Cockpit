@@ -17,6 +17,7 @@ export type Atlas = {
   ][]
   groups: [id: string, zone: number, pattern: string, members: number[]][]
   block: number
+  territory: string
 }
 export function topology(grid: Grid): Atlas {
   const index = new Map([...grid.groups.keys()].map((id, i) => [id, i]))
@@ -30,6 +31,7 @@ export function topology(grid: Grid): Atlas {
     format: 1,
     model: grid.model.version,
     block: grid.profile.block,
+    territory: grid.profile.short,
     buses: grid.buses.map((b) => [b.id, b.name, b.kv, index.get(b.group)!, b.demand, b.critical]),
     links,
     groups,

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { blocked } from './authority'
 import type { Grid } from './model'
 import type { Controls, Alarm } from './instruments'
 import { interlocked } from './instruments'
@@ -106,6 +107,14 @@ export function validate(g: Grid, sc: Scenario, s: State, r: PowerResult, c: Com
     })
   )
     return '设备有待执行命令'
+  const boundary =
+    i.kind === 'agc'
+      ? Object.entries(i.weights)
+          .filter(([, w]) => w > 0)
+          .map(([u]) => blocked(sc.authority, u))
+          .find(Boolean)
+      : blocked(sc.authority, k)
+  if (boundary) return boundary
   const lock = interlocked(g, p, k)
   if (lock) return lock
   if (i.kind === 'switch') {

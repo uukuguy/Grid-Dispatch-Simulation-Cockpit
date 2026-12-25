@@ -48,33 +48,9 @@
     }
   },
   {
-    "id": "sequence",
-    "course": "复电操作票",
-    "model": "harbor",
-    "version": "CN-SYN-1.0",
-    "snapshot": "晚高峰",
-    "seed": 20261224,
-    "elapsed": 300,
-    "versions": 71,
-    "commands": 3,
-    "stars": 3,
-    "coverage": 1,
-    "ens": 0,
-    "thermalSeconds": 34,
-    "unassessedRules": [
-      "TR-05"
-    ],
-    "scores": {
-      "safety": 78,
-      "compliance": 100,
-      "recovery": null,
-      "efficiency": 64
-    }
-  },
-  {
     "id": "section",
     "course": "双母线转供",
-    "model": "harbor",
+    "model": "county",
     "version": "CN-SYN-1.0",
     "snapshot": "晚高峰",
     "seed": 20261224,
@@ -83,7 +59,7 @@
     "commands": 2,
     "stars": 3,
     "coverage": 1,
-    "ens": 0.17610833333333317,
+    "ens": 0.17610833333333328,
     "thermalSeconds": 3,
     "unassessedRules": [
       "TR-05"
@@ -117,6 +93,30 @@
       "compliance": null,
       "recovery": null,
       "efficiency": 98
+    }
+  },
+  {
+    "id": "sequence",
+    "course": "复电操作票",
+    "model": "county",
+    "version": "CN-SYN-1.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 71,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 34,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 57,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 64
     }
   },
   {
@@ -171,7 +171,7 @@
     "id": "intertie",
     "course": "跨区驰援",
     "model": "union",
-    "version": "CN-SYN-NATIONAL-1.1",
+    "version": "CN-SYN-NATIONAL-2.0",
     "snapshot": "晚高峰",
     "seed": 20261224,
     "elapsed": 480,
@@ -189,6 +189,390 @@
       "compliance": 100,
       "recovery": null,
       "efficiency": 98
+    }
+  },
+  {
+    "id": "cascade",
+    "course": "峡谷分流",
+    "model": "valley",
+    "version": "SYN-A1-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 74,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "lull",
+    "course": "风口骤静",
+    "model": "plains",
+    "version": "SYN-A2-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 73,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "downtown",
+    "course": "点亮金融城",
+    "model": "metro",
+    "version": "SYN-A3-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.0497191358024691,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 98,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "process",
+    "course": "不停的产线",
+    "model": "works",
+    "version": "SYN-A4-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 67,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.08000938271604933,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 98,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "island",
+    "course": "孤岛灯塔",
+    "model": "isles",
+    "version": "SYN-A5-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 67,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.12960493827160485,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 98,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "pass",
+    "course": "雪线越岭",
+    "model": "ridge",
+    "version": "SYN-A6-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 330,
+    "versions": 81,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 10,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 94,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "storage",
+    "course": "双库接力",
+    "model": "flex",
+    "version": "SYN-A7-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 74,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "northbound",
+    "course": "北电入城",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 330,
+    "versions": 79,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "loop",
+    "course": "北环复联",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 76,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "peak-valley",
+    "course": "峡谷晚峰",
+    "model": "valley",
+    "version": "SYN-A1-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 66,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-plains",
+    "course": "风场晚峰",
+    "model": "plains",
+    "version": "SYN-A2-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 68,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 0
+    }
+  },
+  {
+    "id": "peak-metro",
+    "course": "都市晚峰",
+    "model": "metro",
+    "version": "SYN-A3-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 68,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-works",
+    "course": "园区晚峰",
+    "model": "works",
+    "version": "SYN-A4-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 69,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-isles",
+    "course": "海岛晚峰",
+    "model": "isles",
+    "version": "SYN-A5-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 66,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-ridge",
+    "course": "高原晚峰",
+    "model": "ridge",
+    "version": "SYN-A6-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 66,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-flex",
+    "course": "双城晚峰",
+    "model": "flex",
+    "version": "SYN-A7-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 68,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
     }
   }
 ]

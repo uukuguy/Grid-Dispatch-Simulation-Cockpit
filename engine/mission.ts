@@ -1,8 +1,9 @@
 import type { Episode, Frame } from './episode'
+import { objective } from './objective'
 
 // Practice milestones only consume the observations at or before the displayed version.
 // They have no authority over the physical simulation, compliance findings or exam marks.
-export const challenge = { hold: 30, response: 60, loadGain: 0.04, version: 'practice-1' }
+export const challenge = { hold: 30, response: 60, loadGain: 0.04, version: 'practice-2' }
 type Stamp = { v: number; t: number }
 const stamp = (f: Frame): Stamp => ({ v: f.s.v, t: f.s.t })
 export function changed(f: Frame, prev: Frame) {
@@ -27,9 +28,10 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
   const { frames } = ep
   const f = frames[v]
   const course = ep.scenario.course.id,
-    isLoad = course === 'load',
+    task = objective(ep),
+    isLoad = !!task?.target,
     sequence = course === 'sequence'
-  const targetGain = frames[0].m.summary.demand * challenge.loadGain
+  const targetGain = task?.target ?? 0
   let first: Stamp | undefined,
     response: Stamp | undefined,
     dispatched: Stamp | undefined,
@@ -53,7 +55,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     if (!m.valid || m.unknown > 0 || m.unverified) invalid = true
     if (!dispatched && (first || isLoad) && changed(frame, frames[j - 1])) dispatched = stamp(frame)
     if (!first) continue
-    const gain = (m.generation ?? -Infinity) - (frames[0].m.summary.generation ?? 0)
+    const gain = task?.delta(frame) ?? 0
     const a = s.alarms.find((a) => a.id === firstAlarm && a.origin === first!.v)
     if (!response) {
       if (
@@ -88,7 +90,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       !m.unverified &&
       !Object.values(s.physical.missing).some(Boolean) &&
       Math.abs(s.agc.shortfall) < 1e-5
-    if (!dispatched || !live || !safe || s.pending.length) stable = undefined
+    if (!dispatched || !live || !safe || s.pending.length || (task && !task.met(frame))) stable = undefined
     else if (!stable) stable = stamp(frame)
   }
   const m = f.m.summary
@@ -118,6 +120,9 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     } else if (isLoad && !response) {
       hint = '本地机组出力较初态增加 ' + targetGain.toFixed(1) + ' MW'
       focus = 'AGC'
+    } else if (task && !task.met(f)) {
+      hint = task.description
+      focus = task.focus
     } else if (sequence && !stable) {
       hint = '核验闭锁、操作票和两端分合位'
       focus = 'L24'
@@ -142,9 +147,13 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       anchor: response,
     },
     {
-      title: sequence ? '顺序复电' : '持续复稳',
+      title: sequence ? '顺序复电' : task && !isLoad ? task.title : '持续复稳',
       description:
-        (sequence ? '确认告警，填写票号和理由，按首端、末端次序复电。' : '完成有效调度。') +
+        (sequence
+          ? '确认告警，填写票号和理由，按首端、末端次序复电。'
+          : task
+            ? task.description + '。'
+            : '完成有效调度。') +
         '保持全网供电且已建模指标无越限 ' +
         challenge.hold +
         ' 秒。',
@@ -162,6 +171,15 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
   ]
   return {
     version: challenge.version,
+    detail: task
+      ? {
+          title: task.title,
+          description: task.description,
+          reading: task.reading(f),
+          met: !!first && task.met(f),
+          focus: task.focus,
+        }
+      : undefined,
     items,
     stars: items.filter((i) => i.done).length,
     first,

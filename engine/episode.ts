@@ -1,4 +1,5 @@
 import { publicProfile } from './model'
+import { canDispatch } from './authority'
 import { Grid, type Group } from './model'
 import { ACSolver, initialPhysical, SUPPLIED, type PowerResult } from './power'
 import { meters, page, interlocked, type Meter, type Warning } from './instruments'
@@ -57,9 +58,11 @@ const ramp = (from: number, to: number, max: number) =>
   from + Math.sign(to - from) * Math.min(Math.abs(to - from), max)
 const near = (x: number, y: number) => Math.abs(x - y) < 1e-6
 function makeState(grid: Grid, sc: Scenario): State {
-  const weights = Object.fromEntries(grid.model.generators.map((u) => [u.id, u.weight]))
+  const weights = Object.fromEntries(
+    grid.model.generators.map((u) => [u.id, canDispatch(sc.authority, u.id) ? u.weight : 0])
+  )
   const physical = { ...initialPhysical(grid), locked: {}, missing: {} }
-  const mw = grid.model.generators.reduce((sum, u) => sum + (u.weight ? physical.units[u.id].p : 0), 0)
+  const mw = grid.model.generators.reduce((sum, u) => sum + (weights[u.id] ? physical.units[u.id].p : 0), 0)
   return {
     t: 0,
     v: -1,
@@ -259,6 +262,18 @@ export class Episode {
       this.mark('command', '已确认 · ' + alarm.text, alarm.target, false, a, ref)
     } else this.recalc('device', '生效 · ' + desc, k, a, ref)
   }
+  private trackLoad(at: number) {
+    const { initial, curve, authority } = this.scenario,
+      p = this.s.physical
+    const factor = initial.factor * interpolate(curve, at) * this.s.loadScale
+    const area = authority?.joint && this.grid.model.areas.find((a) => a.id === authority.lead)
+    if (area) {
+      // In a provincial exercise the other seven areas keep their snapshot loads.
+      // Power exchanges and losses still come from the single coupled AC solve.
+      p.factor = initial.factor
+      p.localFactor = { region: area.name, factor }
+    } else p.factor = factor
+  }
   private disturbance(e: Disturbance, parent?: string) {
     const s = this.s,
       p = s.physical,
@@ -303,7 +318,7 @@ export class Episode {
         break
       case 'load':
         s.loadScale = e.value!
-        p.factor = this.scenario.initial.factor * interpolate(this.scenario.curve, s.t) * s.loadScale
+        this.trackLoad(s.t)
         text = '负荷工况变化'
         break
       case 'derate': {
@@ -392,7 +407,7 @@ export class Episode {
       temp: interpolate(this.scenario.weather, at, 1),
       wind: interpolate(this.scenario.weather, at, 2),
     }
-    p.factor = this.scenario.initial.factor * interpolate(this.scenario.curve, at) * s.loadScale
+    this.trackLoad(at)
     let notice = ''
     if (at >= s.controlAt + config.controlPeriod) {
       s.controlAt = at
@@ -474,6 +489,8 @@ export class Episode {
       id: this.id,
       parent: this.parent,
       profile: publicProfile(sc.profile),
+      authority: sc.authority,
+      localFactor: f.s.physical.localFactor,
       snapshot: sc.initial.name,
       stamp: sc.initial.timestamp,
       source: sc.model.source,
@@ -487,7 +504,9 @@ export class Episode {
       mode: sc.opts.mode,
       course: this.exam
         ? {
-            ...sc.course,
+            area: sc.course.area,
+            level: sc.course.level,
+            duration: sc.course.duration,
             id: 'exam',
             title: '独立考核',
             brief: '按考核要求完成调度。',

@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { Grid, demoGrid, draw } from './model'
+import { Grid, demoGrid, draw, portfolio } from './model'
+import type { Authority } from './authority'
 import settings from '../data/config.json'
 import lessons from '../data/courses.json'
 import samples from '../data/samples.json'
@@ -87,11 +88,17 @@ export const CreateSchema = z
   .object({
     model: z.string().default('harbor'),
     snapshot: z.string().default('evening'),
-    course: z.string().default('outage'),
+    course: z.string().optional(),
     mode: z.enum(['practice', 'exam']).default('practice'),
     seed: z.number().int().min(0).max(4294967295).default(20261224),
   })
   .strict()
+  .transform((o) => ({
+    ...o,
+    course:
+      o.course ??
+      (o.model === 'lab' ? 'outage' : (lessons.find((l) => l.model === o.model)?.id ?? 'outage')),
+  }))
 export type Create = z.infer<typeof CreateSchema>
 export const DirectorSchema = z
   .object({
@@ -107,8 +114,16 @@ export const DirectorSchema = z
   })
   .strict()
 export type Director = z.infer<typeof DirectorSchema>
-export const courses = lessons.map(({ id, title, area, level, goal, brief, duration }) => ({
+export const courses = lessons.map(({ id, title, area, level, goal, brief, duration, model, kind }) => ({
   id,
+  model,
+  kind,
+  models:
+    model === 'union'
+      ? ['union']
+      : model === 'county' || model === 'harbor'
+        ? ['county', 'harbor', 'lab', ...(kind === '专属' || kind === '共训' ? ['union'] : [])]
+        : [model, 'union'],
   title,
   area,
   level,
@@ -157,7 +172,37 @@ export function validateEvent(g: Grid, d: Disturbance, duration: number) {
 }
 export function generate(opts: Create, director: Director = {}, grid = demoGrid(opts.model, opts.snapshot)) {
   const lesson = lessons.find((x) => x.id === opts.course)
-  if (!lesson || (lesson.area === '国调' && !grid.model.areas.length)) throw Error('课程与电网不匹配')
+  const entry = courses.find((c) => c.id === opts.course)
+  if (
+    !lesson ||
+    !entry ||
+    !entry.models.includes(opts.model) ||
+    (lesson.area === '国调' && !grid.model.areas.length)
+  )
+    throw Error('课程与电网不匹配')
+  const joint = !!grid.model.areas.length
+  const local = portfolio.find((p) => p.id === lesson.model)!
+  const area = grid.model.areas.find((a) => a.name === local.short)
+  const national = joint && lesson.area === '国调'
+  const lead = national ? 'N' : (area?.id ?? grid.profile.id)
+  const pre = area && area.id !== 'A0' ? area.id + '-' : ''
+  const authority: Authority = {
+    lead,
+    joint,
+    label: national
+      ? '国调'
+      : (area?.name ?? grid.profile.short) +
+        (lesson.area === '地调' || opts.model === 'county' ? '地调' : '省调'),
+    desks: national
+      ? lesson.id === 'intertie'
+        ? ['N', 'A0']
+        : lesson.id === 'northbound'
+          ? ['N', 'A3']
+          : ['N']
+      : [lead],
+    prefix: pre,
+    multiplier: area?.scale ?? 1,
+  }
   const streams = {
     weather: { state: opts.seed },
     fault: { state: (opts.seed ^ 0x137711) >>> 0 },
@@ -176,7 +221,11 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
   }
   if (director.rules?.some((id) => !teaching.some((r) => r.id === id))) throw Error('指定教学规则不存在')
   const selected = teaching.filter((r) => director.rules === undefined || director.rules.includes(r.id))
-  let events = lesson.events.map((e) => EventSchema.parse(e)),
+  let events = lesson.events.map((e) => {
+      const d = EventSchema.parse(e)
+      if (area && d.target !== 'SYSTEM') d.target = pre + d.target
+      return d
+    }),
     source = '合成教学脚本',
     sample = '',
     probability = 0
@@ -235,8 +284,24 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     if (e.type === 'repair') failed.delete(e.target)
   }
   const latency = director.latency ?? 0
+  const gain = lesson.gain ?? 0
+  const curve =
+    lesson.id === 'load'
+      ? samples.peak
+      : gain
+        ? [
+            [0, 1],
+            [40, 1 + gain * 0.35],
+            [95, 1 + gain * 0.88],
+            [145 + lesson.level * 5, 1 + gain * 1.22],
+            [220, 1 + gain * 0.83],
+            [300, 1 + gain * 0.64],
+          ]
+        : samples.curve
   return {
     opts,
+    authority,
+    gain,
     profile: grid.profile,
     model: grid.model,
     initial: grid.initial,
@@ -244,7 +309,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     course,
     hint: lesson.hint,
     events,
-    generatorVersion: 'tg-1.1',
+    generatorVersion: 'tg-2.0',
     solverVersion: 'NR-1.0',
     rules: selected,
     streams,
@@ -253,7 +318,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     sample,
     probability,
     weather,
-    curve: lesson.id === 'load' ? samples.peak : samples.curve,
+    curve,
     feasibility: '恢复可行性未验证',
     priority: ['disturbance', 'device', 'controller'],
   }

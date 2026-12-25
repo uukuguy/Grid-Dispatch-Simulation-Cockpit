@@ -310,7 +310,7 @@ export function modelFor(p: Profile): Model {
           qmin: g.qmin * s,
           qmax: g.qmax * s,
           ramp: g.ramp * s,
-          weight: i ? 0 : g.weight,
+          weight: g.weight,
         })
       if (i)
         for (const section of network.sections)

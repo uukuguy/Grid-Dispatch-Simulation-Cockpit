@@ -1,6 +1,6 @@
 import type { Grid, Group } from './model'
 import type { Physical, PowerResult } from './power'
-import { DARK, UNVERIFIED, SUPPLIED, positions } from './power'
+import { DARK, UNVERIFIED, SUPPLIED, positions, scaleAt } from './power'
 import type { Scenario } from './scenario'
 
 export type Level = 'critical' | 'warning' | 'info'
@@ -23,7 +23,7 @@ export function page(g: Grid, s: Controls, r: PowerResult, group: Group) {
       ...b,
       vm: miss ? null : number(r.vm[i]),
       angle: miss ? null : number(r.angle[i]),
-      demand: b.demand * s.factor,
+      demand: b.demand * scaleAt(s, b.region),
       supply: r.supply[i],
       missing: miss,
     }
@@ -92,7 +92,7 @@ export function meters(g: Grid, s: Controls, r: PowerResult, cfg: Scenario['conf
   const badVoltage = new Map<string, { id: string; count: number; excess: number; value: number }>()
   for (let i = 0; i < g.buses.length; i++) {
     const b = g.buses[i],
-      mw = b.demand * s.factor,
+      mw = b.demand * scaleAt(s, b.region),
       zone = zones[b.zone]
     demand += mw
     zone.demand += mw
