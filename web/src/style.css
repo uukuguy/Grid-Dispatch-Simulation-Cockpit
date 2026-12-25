@@ -3473,7 +3473,7 @@ footer {
   pointer-events: none;
 }
 .mapArt.ridge {
-  filter: brightness(0.64) saturate(1.12);
+  filter: brightness(0.8) saturate(1.07);
 }
 .mapArt.plains,
 .mapArt.isles {
@@ -4037,6 +4037,20 @@ dialog .toast {
 }
 .map .nationalDensity button {
   gap: 0;
+  padding-inline: 9px;
+}
+.map .nationalDensity b {
+  font:
+    600 14px/1 'Barlow',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  margin-left: 5px;
+}
+@media (max-width: 420px) {
+  .map .nationalDensity b {
+    font-size: 12px;
+    margin-left: 3px;
+  }
 }
 @media (max-width: 560px) {
   .national .mapBottom {

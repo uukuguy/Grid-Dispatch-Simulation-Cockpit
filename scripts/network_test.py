@@ -97,11 +97,28 @@ with sync_playwright() as p:
         snap("national-tasks")
         load()
         expect(page.locator(".province")).to_have_count(8)
-        expect(page.locator(".national .wireTag")).to_have_count(2)
+
+        def corridors(expected):
+            for key in [".wireTag", ".wireHit", "[data-corridor]"]:
+                expect(page.locator(".national " + key)).to_have_count(expected)
+            expect(page.locator(".nationalDensity button.selected b")).to_have_text(str(expected))
+
+        corridors(5)
+        assert {el.get_attribute("data-corridor") for el in page.locator("[data-corridor]").all()} == {
+            "X30",
+            "X40",
+            "X05",
+            "D10",
+            "D23",
+        }
         snap("national-overview")
         btn("全部潮流")
-        assert page.locator(".national .wireTag").count() > 10
+        corridors(14)
+        snap("national-all")
         btn("重点潮流")
+        corridors(5)
+        btn("岚川省交换详情")
+        corridors(8)
         btn("全网拓扑")
         expect(canvas).to_have_attribute("data-buses", "50000")
         expect(canvas).to_have_attribute("data-links", "59996")

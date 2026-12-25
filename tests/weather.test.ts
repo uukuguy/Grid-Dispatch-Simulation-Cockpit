@@ -58,3 +58,18 @@ test('a regional script may not mutate the baseline observation series', () => {
   sc.weather[0][2] = 0
   assert.deepEqual(stationWeather('云港'), before)
 })
+
+test('the mountain pass storm has a cold windy peak, isolated from neighbouring weather and common training', () => {
+  const baseline = stationWeather('雪原')
+  for (const model of ['ridge', 'union']) {
+    const sc = generate(CreateSchema.parse({ model, course: 'pass' }))
+    assert.ok(sc.weather.every(([, temp]) => temp < 0))
+    assert.ok(interpolate(sc.weather, 45, 2) > interpolate(sc.weather, 0, 2))
+    assert.ok(interpolate(sc.weather, 185, 2) < interpolate(sc.weather, 105, 2))
+    if (model === 'union') {
+      assert.deepEqual(sc.areaWeather.雪原, sc.weather)
+      assert.deepEqual(sc.areaWeather.岚川, stationWeather('岚川'))
+    }
+  }
+  assert.deepEqual(stationWeather('雪原', 'evening', 'peak-ridge'), baseline)
+})

@@ -83,8 +83,11 @@ elif style == "flex":
     sun((0.79, 0.14, -0.54), 2.9, (0.92, 0.67, 0.85))
     sun((-0.62, -0.49, -0.35), 1.83, (0.63, 0.77, 1))
 elif snow:
-    sun((-0.55, 0.23, -0.62), 1.58, (0.52, 0.72, 1))
-    sun((0.46, -1, -0.35), 2.7, (1, 0.75, 0.68))
+    # Last light rakes the cirques, blue sky fills the lee side.
+    bg.inputs["Color"].default_value = (0.22, 0.38, 0.72, 1)
+    bg.inputs["Strength"].default_value = 0.59
+    sun((-0.65, -0.2, -0.59), 1.6, (0.40, 0.68, 1))
+    sun((0.91, -0.37, -0.32), 4.8, (1, 0.67, 0.44))
 elif downtown:
     sun((0.72, -0.41, -0.7), 1.8, (0.52, 0.51, 0.93))
     sun((0.47, -1, -0.32), 1.98, (0.59, 0.42, 0.98))
@@ -133,10 +136,10 @@ build = [
     for c in ["354558", "435367", "8191a1", "677588", "476073", "45505f", "304258", "1c3449"]
 ]
 if snow:
-    grass = [mat(c) for c in ["899db5", "9dabb5", "adb8bd", "91a4b9", "a4aaba", "7992ab"]]
+    grass = [mat(c) for c in ["cfdceb", "c5d3de", "d9e6f2", "d0e0f0", "d2e2ee", "ccddf1"]]
     rock = [mat(c) for c in ["38445f", "425063", "697887", "516578", "2b3654", "5b7793", "39567a"]]
     pine = [mat(c) for c in ["162a40", "425370", "2c4557", "4d677c", "22435a", "173041"]]
-    frost = [mat(c) for c in ["b8c3cc", "e0e4f2", "d3ddea", "bdc6d2", "9da8b7"]]
+    frost = [mat(c) for c in ["e0f3ff", "f4fbff", "e4ebf6", "c1daee", "cddfeb"]]
 if desert:
     grass = [mat(c) for c in ["926342", "996640", "97633c", "a76c40", "a57247", "ac7652"]]
     rock = [mat(c) for c in ["633829", "865844", "6f4531", "93664d", "483330", "533530", "6a4637"]]
@@ -320,30 +323,27 @@ def waterdist(x, y):
     # Domain coordinates are screen-plane units. Province-specific shorelines
     # run through the hydro / offshore stations on the electrical overlay.
     if style == "isles":
-        mainland = 452 - x + 39 * sin(y * 0.029) + 75 * sin(y * 0.008)
-        islands = [
-            (699, 500, 112, 73),
-            (722, 313, 87, 82),
-            (1022, 354, 125, 145),
-            (1050, 514, 101, 82),
-            (1100, 135, 72, 77),
-            (943, 659, 85, 63),
-            (560, 626, 102, 63),
-            (866, 343, 72, 33),
-            (997, -56, 165, 78),
-            (1280, 667, 116, 162),
-            (1219, 253, 50, 52),
-            (745, 857, 195, 63),
-        ]
-        return max(
-            mainland,
-            max(
-                (1 - hypot((x - u) / r, (y - v) / s)) * min(r, s)
-                + sin(0.051 * y + x * 0.021) * 9
-                + 7 * cos(0.017 * y + x * 0.072)
-                for u, v, r, s in islands
-            ),
-        )
+        # The coastal grid has four distinct land masses. The cable
+        # landings share one fore-island. A wider headland shelters the
+        # harbour, while the island hospital remains across open water.
+        mainland = 487 - x + 30 * sin(y * 0.023) + 56 * sin(y * 0.009) + 90 * gauss(x, y, 525, 631, 121, 53)
+        px = x + sin(0.017 * y + x * 0.022) * 10
+        py = y + 9 * cos(0.012 * x - y * 0.033)
+
+        def headland(u, v, r, s, tilt=0):
+            dx = (px - u) - (py - v) * tilt
+            return (1 - hypot(dx / r, (py - v) / s)) * min(r, s)
+
+        def union(a, b):
+            return max(a, b) + max(0, 49 - abs(a - b)) ** 2 / 196
+
+        main = union(headland(1036, 347, 143, 238, -0.07), headland(1102, 156, 106, 128, -0.31))
+        main = union(main, headland(1070, 497, 125, 91, 0.12))
+        main -= 41 * gauss(x, y, 1155, 348, 66, 91)
+        outer = union(headland(709, 419, 102, 171, -0.31), headland(705, 510, 89, 67))
+        outer -= 21 * gauss(x, y, 616, 404, 56, 60)
+        hospital = headland(880, 663, 119, 55, -0.41)
+        return max(mainland, main, outer, hospital)
     if style == "valley":
         cascade = path(
             x,
@@ -404,11 +404,29 @@ def waterdist(x, y):
             abs(x - 917 - 48 * cos(y * 0.009)) - 16,
             abs(x - 243 - 42 * cos(y * 0.012)) - 21,
         )
-    if style == "ridge":
+    if snow:
+        # Meltwater fills a glacial lake upstream of the curved dam.
+        stream = path(
+            y,
+            [
+                (-330, 271),
+                (-30, 404),
+                (105, 456),
+                (240, 492),
+                (365, 431),
+                (448, 395),
+                (531, 353),
+                (618, 330),
+                (750, 536),
+                (1140, 759),
+            ],
+        )
         return min(
-            abs(x - 508 - 100 * sin(0.009 * y)) - 24,
-            abs(y - 695 - 130 * sin(0.008 * x)) - 42,
-            hypot(x - 309, (y - 607) * 1.2) - 121,
+            abs(x - stream - 18 * sin(y * 0.027)) - 13 - 8 * cos(y * 0.02),
+            abs(y - 631 - 43 * sin(0.013 * x) - 0.0012 * (x - 449) ** 2) - 26,
+            hypot((x - 329) * 0.75, (y - 576) * 1.24) - 96,
+            hypot(x - 1142, (y - 138) * 1.35) - 103,
+            abs(x - 1138 - 62 * cos(y * 0.014)) - 18,
         )
     if desert:
         return min(abs(y - 485 - 64 * sin(0.006 * x)) - 16, hypot((x - 982) * 0.43, y - 730) - 54)
@@ -438,11 +456,6 @@ def waterdist(x, y):
         x - path(y, [(-200, 745), (0, 685), (150, 708), (250, 758), (348, 793), (443, 805), (505, 809)])
     ) - path(y, [(-150, 38), (130, 17), (250, 26), (365, 23), (505, 34)])
     leg = max(leg, y - 502)
-    if snow:
-        inlet = abs(x - 965 - 122 * sin(y * 0.008)) - 112
-        inlet = max(inlet, y - 227)
-        valley = abs(x - 976 - 75 * sin(y * 0.018)) - 42
-        return min(main * 1.3, left - 34, inlet, leg + 5, max(valley, 470 - y))
     if desert:
         return min(main + 10, left, leg + 6)
     return min(main, left, inlet, leg)
@@ -473,12 +486,32 @@ def terrain(x, y):
     )
     peak += 100 * sat((-y - 90) / 70) + 52 * sat((-x - 36) / 90)
     if snow:
+        # Two distinct high passes cross the spine. The saddles are kept
+        # low enough for the north and south transmission corridors.
+        spine = 847 + 24 * sin(y * 0.018) + 0.13 * (y - 375)
+        saddle = 1 - 0.92 * exp(-(((y - 221) / 62) ** 2)) - 0.90 * exp(-(((y - 522) / 65) ** 2))
+        ridge = exp(-(((x - spine) / 95) ** 2))
+        folded = 1 - abs(perlin(x + 56, y * 0.65, 104))
         peak = (
-            peak * 1.55
-            + 235 * gauss(x, y, 1192, 268, 158, 195)
-            + 158 * gauss(x, y, 1062, 705, 174, 160)
-            + 103 * gauss(x, y, 324, 413, 101, 113)
-            + 118 * gauss(x, y, 648, 269, 92, 73)
+            221 * gauss(x, y, 374, -4, 156, 113)
+            + 182 * gauss(x, y, 53, -9, 214, 54)
+            + 235 * gauss(x, y, 598, 50, 100, 189)
+            + 188 * gauss(x, y, 1156, 424, 139, 99)
+            + 148 * gauss(x, y, 1238, 781, 192, 171)
+            + 123 * gauss(x, y, 66, 381, 143, 109)
+            + 142 * gauss(x, y, 593, 393, 104, 118)
+            + 215 * gauss(x, y, 220, 877, 365, 154)
+            + 195 * gauss(x, y, 865, 810, 273, 149)
+            + ridge * saddle * (158 + 108 * folded**3 + 39 * cos(y * 0.065))
+        )
+        # Keep the central mirror field and its access roads on level ground.
+        peak *= sat((hypot((x - 136) * 0.77, y - 136) - 92) / 52)
+        near = min(hypot((x - a) * 0.8, y - b) for a, b in layout.values())
+        peak *= sat((near - 68) / 69)
+        return min(coast * 0.75, 4.3) + foothill * (
+            peak * (0.76 + 0.34 * perlin(x, y, 91) + 0.33 * folded**4 + 0.15 * perlin(x, y, 31))
+            + perlin(x, y, 49) * 2.6
+            + perlin(x, y, 13) * 0.9
         )
     if desert:
         peak = peak * 0.66 + 87 * gauss(x, y, 1243, 327, 118, 92) + 99 * gauss(x, y, 1080, 714, 188, 80)
@@ -494,8 +527,6 @@ def terrain(x, y):
         )
     if style == "flex":
         peak += 121 * gauss(x, y, 85, 118, 144, 400) + 173 * gauss(x, y, 995, -12, 378, 155)
-    if style == "ridge":
-        peak += 242 * gauss(x, y, 555, 373, 83, 528) + 159 * gauss(x, y, 878, 339, 101, 511)
     if style == "isles":
         peak += 133 * gauss(x, y, 995, 413, 99, 189) + 101 * gauss(x, y, 662, 642, 63, 307)
     near = min(hypot((x - a) * 0.84, y - b) for a, b in layout.values())
@@ -524,14 +555,14 @@ for y in range(-380, 1100, step):
                 z = sum(t[2] for t in v) / 3
                 slope = max(t[2] for t in v) - min(t[2] for t in v)
                 m = pick(rock) if slope > 4 or z > 54 or z < 2 else pick(grass)
-                if snow and z > 30 and slope < 10:
+                if snow and z > 16 and slope < min(13, 4.3 + z * 0.037):
                     m = pick(frost)
                 if z > -6:
                     face(v, m)
     prev = row
 flush("Ridges")
 sea = mat(
-    "185671"
+    "217f96"
     if snow
     else "283b57"
     if downtown
@@ -569,6 +600,18 @@ for i in range(17000):
             [(x - w, y / S, 0.12), (x + w, y / S, 0.12), (x + w * 0.14, y / S + rf(0.12, 1.05), 0.12)],
             spark,
         )
+if snow:
+    # Broken lake ice thickens along the shallows. A continuous channel
+    # stays open towards the spillway. Use the terrain grid's projection.
+    floes = [mat(c, metal=0.13, rough=0.32) for c in ("b5dfee", "6da9c1", "7bc9db", "a9d7eb", "e2f5ff")]
+    for n in range(7400):
+        x, y = rf(-90, 1310), rf(-60, 860)
+        distance = -waterdist(x, y)
+        if not (2 < distance < 31) or rnd() < distance * 0.019:
+            continue
+        size = rf(2, 14)
+        p = Site(x, y / S, rf(-1, 1))
+        p.tube(0, 0, -1.1, size, rf(1.3, 3.5), pick(floes), 5, size * 0.9, pick(floes))
 flush("Tidal water")
 # Roads and suspension bridges. Motion paths are exported in the same projection.
 routes = []
@@ -668,12 +711,32 @@ if not regional:
     road([(152, 585), (204, 546), (287, 592), (411, 689), (539, 720), (708, 768)], 5)
     road([(244, 262), (282, 180)], 6, 8, True)
 else:
-    if style == "isles":
+    if snow:
+        road([(73, 207), (137, 228), (231, 220), (268, 265), (344, 279), (403, 245), (467, 222)], 5)
+        road([(460, 220), (549, 215)], 6, 11, True)
+        road(
+            [
+                (551, 215),
+                (628, 233),
+                (685, 241),
+                (752, 228),
+                (816, 213),
+                (883, 245),
+                (937, 228),
+                (1022, 213),
+            ],
+            6,
+        )
+        road([(677, 450), (746, 492), (775, 543), (825, 531), (867, 526), (967, 592), (1038, 583)], 5)
+        road([(124, 591), (160, 514), (256, 476), (279, 432), (334, 362), (359, 311)], 5)
+        road([(450, 569), (485, 520), (533, 497), (562, 514), (615, 516), (706, 481)], 5)
+    elif style == "isles":
         road([(-190, 216), (139, 251), (341, 226), (461, 281), (398, 430), (472, 531), (486, 629)], 8)
         road([(250, 652), (335, 542), (350, 478), (231, 373), (368, 308)], 6)
         road([(950, 280), (1009, 345), (1077, 418), (993, 509), (1046, 565)], 7)
-        road([(1103, 184), (1020, 274)], 7, 13, True)
-        road([(584, 571), (628, 526)], 7, 11, True)
+        road([(1103, 152), (1081, 209), (1020, 274)], 7)
+        road([(714, 305), (762, 365), (738, 411), (676, 479)], 6)
+        road([(560, 621), (628, 526)], 7, 11, True)
     else:
         # The transit layer is deliberately separate from power cables.
         for row in range(4 if downtown else 3):
@@ -779,7 +842,12 @@ if downtown:
 elif desert:
     districts = districts[::3]
 elif snow:
-    districts = districts[::2]
+    districts = [
+        (310, 415, 3, 1, 0.28),
+        (969, 383, 2, 3, -0.22),
+        (184, 483, 3, 1, 0.41),
+        (620, 723, 5, 2, 0.3),
+    ]
 blocked = []
 for u, y, n, m, rot in districts:
     p = Site(u, y / S, rot)
@@ -817,13 +885,18 @@ for k in range(4800 if desert else 14000 if downtown else 33000):
     if any(abs(x - a) < 8 and abs(y - b) < 7 for a, b in blocked):
         continue
     h = rf(5, 16)
+    if snow:
+        if hypot((x - 136) * 0.76, y - 136) < 94 or z > 46 or perlin(x, y, 117) < 0.05:
+            continue
+        h *= 1.23
     if desert:
         h *= 0.52
     col = pick(pine)
     cyl(x, y / S, z - 1, h * 0.28, h * 0.77, col, 5, 0.1)
     cyl(x, y / S, z + h * 0.27, h * 0.225, h * 0.74, col, 5, 0.1)
     if snow:
-        cyl(x, y / S, z + h * 0.61, h * 0.133, h * 0.45, pick(frost), 5, 0.07)
+        cyl(x, y / S, z + h * 0.45, h * 0.196, h * 0.60, pick(frost), 5, 0.07)
+        cyl(x, y / S, z + h * 0.16, h * 0.245, h * 0.43, pick(grass), 5, 0.3)
     if len(verts) > 180000:
         flush("Woodland")
 flush("Woodland")
@@ -894,6 +967,35 @@ def pylon(p, x, y, z, h=44):
             p.pipe((x, y, z + h - i * 7 - 5), (x + l * a, y, z + h - i * 7), 1, silver)
             p.tube(x + l * a, y, z + h - i * 7 - 4, 1, 4, teal, 6)
     p.tube(x, y, z + h + 1, 0.84, 1, hot)
+
+
+if snow:
+    # A pair of saddles carries the two actual export corridors. The steel
+    # structures stay in the scene, while the UI draws flow only when live.
+    for positions in [
+        [(725, 218), (790, 238), (859, 235), (920, 264), (970, 251)],
+        [(734, 501), (788, 524), (852, 545), (906, 532), (955, 568)],
+    ]:
+        previous = None
+        for x, y in positions:
+            z = max(terrain(x, y), 0)
+            p = Site(x, y / S, 1.29, z)
+            p.box(0, 0, -6, 19, 17, 7, dock, white)
+            pylon(p, 0, 0, 1, 44)
+            p.box(0, 0, 45, 3, 3, 1.2, hot)
+            if previous:
+                for a in [-14, 14]:
+                    left = previous.at(a, 0, 42)
+                    right = p.at(a, 0, 42)
+                    last = left
+                    for j in range(1, 10):
+                        t = j / 9
+                        wire = [a0 + (a1 - a0) * t for a0, a1 in zip(left, right)]
+                        wire[2] -= t * (1 - t) * 29
+                        beam(last, wire, 0.62, dark)
+                        last = wire
+            previous = p
+    flush("Mountain crossings")
 
 
 def station(key, w=121):
@@ -1112,6 +1214,33 @@ def industry(key):
 def solar(key, csp):
     x, y = layout[key]
     p = Site(x, y / S, 0.36)
+    if snow and csp:
+        # A high solar receiver surrounded by concentric heliostat rings.
+        mirror = [
+            mat(c, 0.17, metal=0.61, rough=0.18) for c in ("39658b", "739db4", "dda463", "5c86ac", "5395bb")
+        ]
+        glow = mat("ffce81", 18)
+        p.tube(0, 0, -2, 124, 7, dock, 72, 124, pave)
+        p.tube(0, 0, 5, 19, 7, dark, 24, 17, white)
+        p.tube(0, 0, 12, 8, 102, white, 18, 4)
+        p.tube(0, 0, 111, 9, 4, dark, 16)
+        p.tube(0, 0, 115, 7.4, 14, glow, 18)
+        p.tube(0, 0, 129, 8, 2, silver, 18)
+        p.light(0, 0, 126, 43500, (1, 0.49, 0.16), 15)
+        for n in range(7):
+            radius = 26 + n * 15.3
+            count = round(radius * 0.45)
+            for j in range(count):
+                a = 2 * pi * j / count + n * 0.08
+                u, v = cos(a) * radius, sin(a) * radius
+                plate = Site(*p.at(u, v)[:2], a + 0.36)
+                plate.box(0, 0, 6, 1.3, 1.3, 4, dark)
+                plate.box(0, 0, 10, 11, 11.5, 0.9, white, pick(mirror))
+                plate.box(0, 0, 10.9, 0.32, 11.4, 0.2, white)
+                if j % 4 == 0 and n == 6:
+                    plate.box(5, 0, 10.9, 1, 2, 0.8, lamp)
+        flush(key)
+        return
     platform(p, 154, 130, 5)
     if csp:
         p.tube(0, 0, 6, 8, 86, white, 14, 4)
@@ -1179,17 +1308,21 @@ else:
         else:
             station(key, 105 if key == "B9" else 116)
 # Ferries & navigation lights
-for x, y, rot in [
-    (636, 485, -0.22),
-    (856, 491, 0.36),
-    (1205, 384, -0.5),
-    (1136, 590, 0.41),
-    (906, 95, 0.7),
-    (709, 96, 0.3),
-    (333, 257, 0.48),
-    (457, 424, 0.8),
-    (1175, 720, 0.57),
-]:
+for x, y, rot in (
+    []
+    if snow
+    else [
+        (636, 485, -0.22),
+        (856, 491, 0.36),
+        (1205, 384, -0.5),
+        (1136, 590, 0.41),
+        (906, 95, 0.7),
+        (709, 96, 0.3),
+        (333, 257, 0.48),
+        (457, 424, 0.8),
+        (1175, 720, 0.57),
+    ]
+):
     if waterdist(x, y) > -2:
         continue
     p = Site(x, y / S, rot)
@@ -1202,17 +1335,6 @@ for x, y, rot in [
     for side in [-1, 1]:
         p.pipe((-16, side * 4, 0.3), (-47, side * 11, 0.3), 0.68, spark)
 flush("Shipping")
-if regional:
-    motion = root / "web/src/scenes"
-    motion.mkdir(parents=True, exist_ok=True)
-    (motion / (style + ".json")).write_text(
-        json.dumps(
-            dict(steam=steam, wind=wind, routes=routes, windIDs=wind_ids, steamIDs=steam_ids),
-            separators=(",", ":"),
-        )
-    )
-else:
-    (root / "web/src/scene.json").write_text(json.dumps(dict(steam=steam, wind=wind, routes=routes)))
 if "portraits" in args:
     scene.render.resolution_x = 760
     scene.render.resolution_y = 410
@@ -1238,7 +1360,12 @@ if "portraits" in args:
             p.pipe((0, 3, h), (l * cos(ang), 3, h + l * sin(ang)), 2.6, white)
             p.pipe((0, 3, h), (l * 0.48 * cos(ang), 3, h + l * 0.48 * sin(ang)), 3.8, silver)
     flush("Blades")
+    portrait = {"ridge": ("B1", "Bcsp", 34, 350), "plains": ("B10", "Bpv", 8, 205)}.get(style)
+    if regional and not portrait:
+        raise ValueError(f"Portrait set not defined for {style}")
     for k, (x, y) in layout.items():
+        if portrait and portrait[0] != k:
+            continue
         if k == "B5":
             continue
         if k == "B4":
@@ -1249,9 +1376,13 @@ if "portraits" in args:
             if obj.type == "MESH":
                 obj.hide_render = obj.name != k and not (obj.name == "Blades" and k == "B6")
         height = {"B2": 48, "B6": 48, "B7": 82, "B1": 24}.get(k, 31)
+        if portrait:
+            height = portrait[2]
         cam.location = (x, -y / S - 2400 * cos(tilt), 2400 * sin(tilt) + height)
         cam.data.ortho_scale = {"B2": 343, "B1": 222, "B6": 415, "B7": 440, "B8": 273}.get(k, 208)
-        scene.render.filepath = str(out / (k + ".png"))
+        if portrait:
+            cam.data.ortho_scale = portrait[3]
+        scene.render.filepath = str(out / ((portrait[1] if portrait else k) + ".png"))
         bpy.ops.render.render(write_still=True)
     sys.exit(0)
 scene.use_nodes = True
@@ -1270,3 +1401,16 @@ tree.links.new(glow.outputs[0], comp.inputs[0])
 scene.render.image_settings.file_format = "PNG"
 scene.render.filepath = str(out / (style + str(res) + ".png"))
 bpy.ops.render.render(write_still=True)
+
+# Publish matching projected tracks only after rendering succeeds.
+if regional:
+    motion = root / "web/src/scenes"
+    motion.mkdir(parents=True, exist_ok=True)
+    (motion / (style + ".json")).write_text(
+        json.dumps(
+            dict(steam=steam, wind=wind, routes=routes, windIDs=wind_ids, steamIDs=steam_ids),
+            separators=(",", ":"),
+        )
+    )
+else:
+    (root / "web/src/scene.json").write_text(json.dumps(dict(steam=steam, wind=wind, routes=routes)))

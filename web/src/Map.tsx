@@ -21,6 +21,7 @@ import {
   Unplug,
   RadioTower,
   CloudSun,
+  Snowflake,
   Wind,
   ChevronDown,
   ChevronsRight,
@@ -108,6 +109,22 @@ const tagAt = (id: string) =>
   )[splitId(id)] ?? 0.5
 const priority = (path: Path) =>
   path.hvdc || path.selected || path.open || path.loading == null || path.loading >= 80
+// A focus view changes only the drawn corridors. It never opens switches or
+// narrows the state estimator, the alarm list or the searchable equipment.
+function focusedLines(o: Live, selected: string, paths: Path[]) {
+  const hubs = new Set(o.authority?.desks.filter((d) => /^A\d+$/.test(d)).map((d) => 'U' + d.slice(1)))
+  const hub = selected.match(/^T?(U\d+)$/)
+  if (hub) hubs.add(hub[1])
+  const watch = new Set([selected, o.mission?.detail?.focus, ...o.alarms.map((a) => a.target)])
+  for (const s of o.sections) {
+    if (watch.has(s.id) || s.flow == null || Math.abs(s.flow) > s.limit) {
+      for (const term of s.terms) watch.add(term.edge)
+    }
+  }
+  return paths.filter(
+    (p) => priority(p) || watch.has(p.id) || (p.e && (hubs.has(p.e.from) || hubs.has(p.e.to)))
+  )
+}
 const lineWidth = (e: Path) => (e.selected ? 4.6 : e.open ? 1.9 : 3.1)
 const colors: Record<string, string> = {
   B1: '#4ae4ff',
@@ -292,15 +309,39 @@ function drawEnvironment(
     }
   }
 }
+// A continuous wind integral avoids teleporting particles at each new meter reading.
+// Draw below electrical annotations, with one canvas path per depth plane.
+function drawSnow(ctx: CanvasRenderingContext2D, t: number, drift: number, wind: number) {
+  ctx.save()
+  ctx.lineCap = 'round'
+  const blizzard = Math.min(1, Math.max(0, (wind - 7) / 10))
+  for (let layer = 0; layer < 3; layer++) {
+    const depth = 0.68 + 0.45 * layer
+    ctx.strokeStyle = 'rgba(248,253,255,' + (0.46 + layer * 0.12 + blizzard * 0.1) + ')'
+    ctx.lineWidth = 1.85 * depth
+    ctx.beginPath()
+    const count = (300 + blizzard * 270) / (1 + layer * 0.55)
+    for (let n = 0; n < count; n++) {
+      const seed = n + 911 * layer
+      const x = ((seed * 881.17 + drift * 7 * depth + Math.sin(t * 1.7 + seed * 0.27) * 12 + 35) % 1580) - 190
+      const y = ((seed * 193.73 + t * depth * (42 + (seed % 29)) + Math.cos(t + seed) * 7 + 18) % 1060) - 170
+      ctx.moveTo(x, y)
+      ctx.lineTo(x + depth * (0.85 + 4 * blizzard), y + 1.4 * depth)
+    }
+    ctx.stroke()
+  }
+  ctx.restore()
+}
 function Motion({
   lines,
   view,
   o,
   area,
   motionOn,
-}: Pick<MapProps, 'o' | 'view' | 'area' | 'motionOn'> & { lines: Path[] }) {
+  allCorridors,
+}: Pick<MapProps, 'o' | 'view' | 'area' | 'motionOn'> & { lines: Path[]; allCorridors: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const elapsed = useRef({ time: 0, angle: 0, ms: 0 })
+  const elapsed = useRef({ time: 0, angle: 0, drift: 0, ms: 0 })
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d')
     if (!ctx) return
@@ -318,18 +359,21 @@ function Motion({
         dt = motionOn ? Math.min(0.05, (ms - clock.ms) * 0.001) : 0
       clock.ms = ms
       clock.time += dt
+      clock.drift += dt * weather.wind
       clock.angle += dt * (0.32 + weather.wind * 0.075)
       const t = clock.time
       ctx.setTransform(1, 0, 0, 1, 180, 160)
       ctx.clearRect(-180, -160, 1560, 1040)
       if (view === 'scene')
         drawEnvironment(ctx, t, clock.angle, scene.key === 'harbor' ? weather.wind : 0, scene.motion, online)
+      if (view === 'scene' && scene.key === 'ridge' && weather.temp < 0)
+        drawSnow(ctx, t, clock.drift, weather.wind)
       for (const path of lines) {
         if (path.open || path.flow == null || Math.abs(path.flow) < 0.01) continue
         const { a, b } = path
         const length = Math.hypot(b[0] - a[0], b[1] - a[1])
         const speed = 0.25 + Math.min(0.5, Math.abs(path.flow) / 400)
-        const quiet = view === 'national' && !priority(path)
+        const quiet = view === 'national' && allCorridors && !priority(path)
         const count = Math.max(1, Math.floor(length / (quiet ? 138 : 61)))
         for (let i = 0; i < count; i++) {
           const f = (i + ((t * speed) % 1)) / count
@@ -360,7 +404,7 @@ function Motion({
     }
     frame = requestAnimationFrame(render)
     return () => cancelAnimationFrame(frame)
-  }, [lines, o, area, view, motionOn])
+  }, [lines, o, area, view, motionOn, allCorridors])
   return <canvas className="mapMotion" ref={canvas} width="1560" height="1040" />
 }
 // All artwork is drawn in the same 1200 × 720 projection as data/layout.json.
@@ -466,7 +510,16 @@ function LocalMap(props: MapProps) {
     if (!drag.current) setDrag(false)
   }
   const points = useMemo(() => stations(o, view, area), [view, area, o.id])
-  const lines = useMemo(() => paths(o, view, area, selected, points), [o, view, area, selected, points])
+  const allLines = useMemo(() => paths(o, view, area, selected, points), [o, view, area, selected, points])
+  const focusLines = useMemo(
+    () => (view === 'national' ? focusedLines(o, selected, allLines) : allLines),
+    [o, view, selected, allLines]
+  )
+  const lines = expanded ? allLines : focusLines
+  useEffect(() => {
+    expand(false)
+    setHover('')
+  }, [o.id])
   const scene = view === 'scene',
     national = view === 'national'
   const provinceIndex = area ? Number(area[1]) : 0
@@ -475,7 +528,7 @@ function LocalMap(props: MapProps) {
   const art = national ? atlas : environment.image
   const displayedName = o.areas[provinceIndex]?.name ?? o.profile.name
   const localExchange = o.network.edges.find((e) => e.id === 'TU' + provinceIndex)
-  const important = (line: Path) => !national || expanded || priority(line) || line.id === hover
+  const important = (line: Path) => !national || !expanded || priority(line) || line.id === hover
   const shown = lines.find((e) => e.id === hover)
   const key = splitId(selected.split(':')[0])
   const selection = splitId(o.units.find((u) => u.id === selected)?.bus ?? key)
@@ -596,6 +649,7 @@ function LocalMap(props: MapProps) {
               return (
                 <g
                   key={l.id}
+                  data-corridor={national ? l.id : undefined}
                   className={'path ' + (hit ? 'hit' : '')}
                   fill="none"
                   strokeLinejoin="round"
@@ -659,9 +713,8 @@ function LocalMap(props: MapProps) {
               )
             })}
           </svg>
-          <Motion {...props} lines={lines} />
+          <Motion {...props} lines={lines} allCorridors={national && expanded} />
           {lines.map((l) => {
-            if (!important(l)) return null
             if (!filter.flows && !l.selected && !l.open && !l.e?.unavailable) return null
             const [x, y] = at(l, tagAt(l.id))
             return (
@@ -888,27 +941,33 @@ function LocalMap(props: MapProps) {
       <div className="mapBottom">
         <Modes {...props} />
         {national && (
-          <div className="mapModes nationalDensity" role="group" aria-label="潮流标注">
+          <div className="mapModes nationalDensity" role="group" aria-label="省间通道显示范围">
             <button
               aria-label="重点潮流"
-              title="显示直流、重载、退出及选中通道的数值"
+              title="显示任务与选中省份的联络线，以及直流、重载、断开和异常通道。其他线路仍在运行。"
               className={!expanded ? 'selected' : ''}
               aria-pressed={!expanded}
-              onClick={() => expand(false)}
+              onClick={() => {
+                setHover('')
+                expand(false)
+              }}
             >
-              重点<span>潮流</span>
+              重点<span>通道</span>
+              <b>{focusLines.length}</b>
             </button>
             <button
               aria-label="全部潮流"
-              title="显示全部省间通道的数值"
+              title="展开八省间全部交流联络线和直流通道。省内线路请在全网拓扑查看。"
               className={expanded ? 'selected' : ''}
               aria-pressed={expanded}
               onClick={() => {
+                setHover('')
                 expand(true)
                 if (!filter.flows) props.setFilter({ ...filter, flows: true })
               }}
             >
-              全部<span>潮流</span>
+              全部<span>通道</span>
+              <b>{allLines.length}</b>
             </button>
           </div>
         )}
@@ -931,7 +990,11 @@ function LocalMap(props: MapProps) {
           </span>
         </div>
         <div className="weather">
-          <CloudSun />
+          {environment.key === 'ridge' && weather.temp < 0 ? (
+            <Snowflake aria-label="雪原山口风雪" />
+          ) : (
+            <CloudSun />
+          )}
           {num(weather.temp)}°C <Wind />
           {num(weather.wind)} m/s
         </div>
