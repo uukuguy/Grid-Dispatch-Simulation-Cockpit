@@ -1,0 +1,489 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  AlertTriangle,
+  ChartNoAxesCombined,
+  Check,
+  ChevronRight,
+  Info,
+  LoaderCircle,
+  PanelRight,
+  Radio,
+  Telescope,
+  X,
+} from 'lucide-react'
+import '@fontsource/barlow/latin-500.css'
+import '@fontsource/barlow/latin-600.css'
+import '@fontsource/barlow/latin-700.css'
+import '@fontsource/barlow-condensed/latin-600.css'
+import '@fontsource/barlow-condensed/latin-700.css'
+import './style.css'
+import type { Live, Catalog, Listing } from '../../engine/runtime'
+import type { Command, Intent, Receipt } from '../../engine/commands'
+import type { Report } from '../../engine/evaluation'
+import type { Create, Director } from '../../engine/scenario'
+import type { NetworkPage } from '../../engine/instruments'
+import { call, subscribe, offline } from './client'
+import GridMap from './Map'
+import { Inspector } from './Inspector'
+import { Header, Footer, Stats, EventStrip, type Notice } from './Hud'
+import { Brand, Modal, IconButton, type Panel, type View, splitId, prefix, nameOf, intentText } from './ui'
+import { Dialogs } from './Dialogs'
+import { sound } from './audio'
+
+const defaultOptions: Create = {
+  model: 'harbor',
+  snapshot: 'evening',
+  mode: 'practice',
+  course: 'outage',
+  seed: 20261224,
+}
+const storageKey = offline ? 'tide-file' : 'tide-server'
+const read = (key: string) => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+function save(key: string, x: string) {
+  try {
+    localStorage.setItem(key, x)
+  } catch {
+    /* session only */
+  }
+}
+function App() {
+  const [catalog, setCatalog] = useState<Catalog>()
+  const [live, setLive] = useState<Live>(),
+    [past, setPast] = useState<Live>()
+  const [report, setReport] = useState<Report>()
+  const [selected, setSelected] = useState('G2'),
+    [area, setArea] = useState(''),
+    [view, setView] = useState<View>('scene'),
+    [reset, home] = useState(0)
+  const [up, status] = useState(true),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState('')
+  const [panel, setPanel] = useState<Panel>(null),
+    [intent, setIntent] = useState<Intent>()
+  const [zone, setZone] = useState('B2'),
+    [group, setGroup] = useState('')
+  const [toast, say] = useState<{ msg: string; type: string }>(),
+    noticeTimer = useRef(0)
+  const [motion, setMotion] = useState(
+    read('tide-motion') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+  const [audio, setAudio] = useState(read('tide-audio') === 'on')
+  const [replaying, setReplaying] = useState(false)
+  const [filter, setFilter] = useState({ region: '', kv: '', flows: true, labels: true })
+  const [mobile, setMobile] = useState(false)
+  const latest = useRef<Live | undefined>(undefined),
+    audioEnabled = useRef(audio),
+    requested = useRef(0)
+  audioEnabled.current = audio
+  const notify: Notice = (msg, type = 'normal') => {
+    clearTimeout(noticeTimer.current)
+    say({ msg, type })
+    noticeTimer.current = window.setTimeout(() => say(undefined), 3600)
+  }
+  function accept(next: Live) {
+    if (latest.current && next.id === latest.current.id && latest.current.version > next.version) return
+    const prior = latest.current
+    if (prior?.id === next.id) {
+      if (
+        next.alarms.some((a) => a.acked === null && !prior.alarms.some((b) => b.id === a.id)) &&
+        audioEnabled.current
+      )
+        sound('alarm')
+      const r = next.receipts.find(
+        (r) =>
+          ['failed', 'executed'].includes(r.status) &&
+          r.version > prior.version &&
+          r.command.intent.kind !== 'ack'
+      )
+      if (r)
+        notify(
+          (r.status === 'failed' ? '执行失败 · ' : '已生效 · ') +
+            intentText(next, r.command.intent) +
+            (r.status === 'failed' ? ' / ' + r.message : ''),
+          r.status === 'failed' ? 'error' : 'ok'
+        )
+    }
+    latest.current = next
+    setLive(next)
+  }
+  function enter(next: Live) {
+    accept(next)
+    save(storageKey, next.id)
+    setPast(undefined)
+    setReport(undefined)
+    setReplaying(false)
+    setView(next.areas.length ? 'national' : 'scene')
+    setSelected(next.areas.length ? 'D10' : 'G2')
+    setArea('')
+    setMobile(false)
+    home((v) => v + 1)
+    setPanel(null)
+    setFilter({ region: '', kv: '', flows: true, labels: true })
+  }
+  useEffect(() => {
+    void (async () => {
+      try {
+        const c = await call<Catalog>('models')
+        setCatalog(c)
+        const id = read(storageKey)
+        const list = await call<Listing[]>('list')
+        const last = list.find((s) => s.id === id)
+        const res = last
+          ? await call<Live>('observation', last.id)
+          : await call<Live>('new', undefined, { options: defaultOptions })
+        enter(res)
+        if (!c.persistent) notify('本次为临时练习，浏览器未开放持久存储', 'error')
+      } catch (e) {
+        setError((e as Error).message)
+      }
+    })()
+  }, [])
+  useEffect(() => {
+    if (live)
+      return subscribe(
+        live.id,
+        (next) => {
+          if (latest.current?.id === next.id) accept(next)
+        },
+        status
+      )
+  }, [live?.id])
+  const o = past ?? live
+  const ended = !!o && ['finished', 'truncated'].includes(o.phase),
+    readOnly = ended || !!past || busy || !up
+  function open(p: Panel) {
+    if (p) setReplaying(false)
+    if (p === 'report' && !report && live) {
+      void getReport(live)
+      return
+    }
+    setPanel(p)
+  }
+  function select(raw: string, focus = true) {
+    if (!o) return
+    if (raw === 'AGC') {
+      open('agc')
+      return
+    }
+    if (raw === 'SYSTEM') {
+      open('limits')
+      return
+    }
+    const id = raw.split(':')[0]
+    const device = o.network.edges.find((e) => e.id === id)
+    if (
+      !device &&
+      !o.units.some((u) => u.id === id) &&
+      !o.network.buses.some((b) => b.id === id) &&
+      !o.dc.some((d) => d.id === id) &&
+      !o.sections.some((s) => s.id === id)
+    ) {
+      const match = id.match(/^(?:F|T)?((?:A\d-)?B\d+)D(\d+)/)
+      if (match) net(match[1], match[1] + 'D' + match[2])
+      return
+    }
+    if (focus) {
+      if (/^(D\d|X|TU|U\d)/.test(id)) setView('national')
+      else if (!o.sections.some((s) => s.id === id)) {
+        if (view === 'national') setView('scene')
+        setArea(prefix(id))
+      }
+    }
+    setSelected(id)
+    setMobile(true)
+    if (audio) sound('tap')
+  }
+  function net(zone: string, group = '') {
+    setGroup(group)
+    setZone(zone)
+    open('net')
+  }
+  async function work(fn: () => Promise<void>) {
+    if (busy) return
+    setBusy(true)
+    try {
+      await fn()
+    } catch (e) {
+      notify((e as Error).message, 'error')
+      if (audio) sound('fail')
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function getReport(state: Live) {
+    try {
+      const r = await call<Report>('evaluation', state.id)
+      setReport(r)
+      setPanel('report')
+    } catch (e) {
+      notify((e as Error).message, 'error')
+    }
+  }
+  function run(op: string, data?: unknown) {
+    if (!live) return
+    void work(async () => {
+      const res = await call<Live>(op, live.id, data)
+      accept(res)
+      if (op === 'finish') {
+        setPanel(null)
+        if (audio) sound('end')
+        await getReport(res)
+      } else if (audio) sound(op === 'resume' ? 'start' : 'tap')
+    })
+  }
+  function toggle() {
+    if (past) {
+      if (past.version === live?.version) void seek(0)
+      setReplaying(!replaying)
+      return
+    }
+    if (!live || readOnly || (live.phase === 'running' && !live.canPause)) return
+    run(live.phase === 'running' ? 'pause' : 'resume')
+  }
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (
+        panel ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        (e.target as Element)?.matches('input,textarea,select,[contenteditable]')
+      )
+        return
+      if (e.code === 'Space') {
+        e.preventDefault()
+        if (!e.repeat) toggle()
+      }
+      if (e.key === '/') {
+        e.preventDefault()
+        open('search')
+      }
+      if (e.key === 'Escape') setMobile(false)
+      if (e.key === '.' && o?.phase === 'paused' && o.canStep && !past) run('advance', { seconds: o.step })
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+  async function seek(v: number, ref = live) {
+    if (!ref) return
+    const seq = ++requested.current
+    try {
+      const frame = await call<Live>('replay', ref.id, { v })
+      if (seq !== requested.current) return
+      setPast(frame)
+      setPanel(null)
+      if (frame.version === ref.version) setReplaying(false)
+    } catch (e) {
+      notify((e as Error).message, 'error')
+      setReplaying(false)
+    }
+  }
+  useEffect(() => {
+    if (!past || !replaying || !live) return
+    if (past.version >= live.version) {
+      setReplaying(false)
+      return
+    }
+    const h = setTimeout(() => void seek(past.version + 1), 550)
+    return () => clearTimeout(h)
+  }, [past, replaying])
+  function start(options: Create, director?: Director) {
+    if (!live) return
+    void work(async () => {
+      if (live.phase === 'running' && live.canPause) await call('pause', live.id, {})
+      const next = await call<Live>('new', undefined, { options, director })
+      enter(next)
+      notify('演练已载入 · ' + next.profile.name, 'ok')
+      if (audio) sound('start')
+    })
+  }
+  function archive(id: string, finished: boolean) {
+    void work(async () => {
+      const res = await call<Live>('observation', id)
+      enter(res)
+      if (finished) await getReport(res)
+    })
+  }
+  function order(i: Intent) {
+    if (readOnly) return
+    if (i.kind === 'ack') {
+      void send(i, '', '', false)
+      return
+    }
+    setIntent(i)
+    if (live?.phase === 'running' && live.canPause) run('pause')
+    open('confirm')
+  }
+  async function send(i: Intent, ticket: string, reason: string, advance: boolean) {
+    if (!live) return
+    return work(async () => {
+      const cmd: Command = {
+        id: crypto.randomUUID(),
+        version: latest.current!.version,
+        intent: i,
+        reason,
+        ticket,
+      }
+      let result: { observation: Live; receipt: Receipt }
+      try {
+        result = await call('actions', live.id, cmd)
+      } catch (e) {
+        if (!(e instanceof TypeError)) throw e
+        result = await call('actions', live.id, cmd)
+      }
+      const { observation: next, receipt: r } = result
+      accept(next)
+      if (r.status === 'rejected') throw Error(r.message)
+      setPanel(null)
+      if (audio) sound('send')
+      if (r.status === 'pending') {
+        notify('已受理 · ' + (r.due! - r.at) + ' 秒后执行')
+        if (advance && next.phase === 'paused' && next.canStep) {
+          const res = await call<Live>('advance', live.id, { seconds: r.due! - r.at })
+          accept(res)
+        }
+      } else notify(r.message, 'ok')
+    })
+  }
+  function branch(v: number) {
+    if (!live) return
+    void work(async () => {
+      const next = await call<Live>('branch', live.id, { v })
+      if (live.phase === 'running' && live.canPause) await call('pause', live.id, {})
+      enter(next)
+      notify('已创建独立练习分支 · 原始记录保留', 'ok')
+    })
+  }
+  if (!catalog || !o || !live)
+    return (
+      <div className="loading">
+        <Brand />
+        <div className="sweep" />
+        <strong>{error || '正在建立电网模型与初始潮流'}</strong>
+        {error && (
+          <button className="primary" onClick={() => location.reload()}>
+            重新连接
+          </button>
+        )}
+      </div>
+    )
+  const shared = { o, catalog, open, notify }
+  return (
+    <div className={'app ' + (motion ? '' : 'quiet ') + (past ? 'past ' : '') + (mobile ? 'mobileOpen' : '')}>
+      <Header
+        {...shared}
+        up={up}
+        audio={audio}
+        toggleAudio={() => {
+          if (!audio) sound('tap')
+          setAudio(!audio)
+          save('tide-audio', audio ? 'off' : 'on')
+        }}
+        replay={!!past}
+        leave={() => {
+          requested.current++
+          setReplaying(false)
+          setPast(undefined)
+        }}
+      />
+      <main>
+        <div className="field">
+          <div className="board">
+            <GridMap
+              {...{
+                o,
+                view,
+                setView,
+                area,
+                setArea,
+                selected,
+                select,
+                open,
+                motionOn: motion,
+                filter,
+                reset,
+              }}
+            />
+            <Stats o={o} open={open} />
+            {!up && <div className="networkIssue">连接中断 · 保留 v{o.version}，正在获取完整快照</div>}
+            {busy && <div className="loadingBar" />}
+            <button className="mobileTab" onClick={() => setMobile(!mobile)}>
+              <PanelRight />
+              {mobile ? '返回沙盘' : nameOf(o, selected)}
+            </button>
+          </div>
+          <EventStrip {...{ o, open, select, order, readOnly }} />
+        </div>
+        {mobile && (
+          <button aria-label="关闭设备栏" className="mobileCover" onClick={() => setMobile(false)} />
+        )}
+        <Inspector {...{ o, selected, select, open, readOnly, order, net }} />
+      </main>
+      <Footer
+        {...{
+          o,
+          busy,
+          open,
+          run,
+          replay: !!past,
+          seek: (v) => {
+            setReplaying(false)
+            void seek(v)
+          },
+          last: live.version,
+          branch: () => branch(o.version),
+          replaying,
+          toggle,
+        }}
+      />
+      {panel && (
+        <Dialogs
+          {...shared}
+          {...{
+            panel,
+            busy,
+            selected,
+            readOnly,
+            start,
+            archive,
+            run,
+            send,
+            order,
+            select,
+            net,
+            zone,
+            group,
+            branch,
+            seek,
+            report,
+            intent,
+            filter,
+            setFilter,
+            motion,
+            setMotion: (x: boolean) => {
+              setMotion(x)
+              save('tide-motion', x ? 'on' : 'off')
+            },
+            refresh: () => getReport(live),
+            replay: !!past,
+            home: () => home((v) => v + 1),
+          }}
+        />
+      )}
+      {toast && (
+        <div className={'toast ' + toast.type} role="status">
+          {toast.type === 'error' ? <AlertTriangle /> : toast.type === 'ok' ? <Check /> : <Info />}
+          {toast.msg}
+        </div>
+      )}
+    </div>
+  )
+}
+createRoot(document.getElementById('root')!).render(<App />)
