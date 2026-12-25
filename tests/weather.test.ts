@@ -5,6 +5,8 @@ import { Episode } from '../engine/episode'
 import { CreateSchema, generate, interpolate } from '../engine/scenario'
 import { stationWeather } from '../engine/weather'
 import districts from '../data/areas.json'
+import { drill } from '../scripts/drill'
+import { evaluate } from '../engine/evaluation'
 
 test('station readings are distinct and the teaching data source respects as_of', async () => {
   const t = '2026-08-14T19:30:00+08:00'
@@ -72,4 +74,17 @@ test('the mountain pass storm has a cold windy peak, isolated from neighbouring 
     }
   }
   assert.deepEqual(stationWeather('雪原', 'evening', 'peak-ridge'), baseline)
+})
+
+test('storm variants follow the sampled corridor pair or high wind limit without a fabricated strike', () => {
+  const ep = drill('storm', 'harbor', false, 9099, 'expert')
+  const events = ep.scenario.events
+  const first = events.find((d) => d.target === 'L24' && d.type === 'trip')!
+  const release = events.find((d) => d.target === 'L24' && d.type === 'repair')!
+  assert.equal(release.at - first.at, 38)
+  assert.equal(evaluate(ep).mission?.stars, 3)
+  const calm = drill('storm', 'harbor', false, 1700)
+  assert.equal(calm.scenario.events.filter((d) => d.type === 'trip').length, 0)
+  assert.equal(calm.scenario.events[0].type, 'derate')
+  assert.equal(evaluate(calm).mission?.stars, 3)
 })

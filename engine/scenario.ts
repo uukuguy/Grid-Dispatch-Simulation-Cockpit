@@ -287,11 +287,14 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
         }
     }
     if (!storm || dt <= w.windowSeconds) {
+      const fast = (samples.stormPractice.fastRelease as Record<string, Record<string, number>>)[sample]
       for (const [i, target] of block.lines.entries()) {
         events.push(
           { at: start, type: 'trip', target, block: sample },
           {
-            at: start + (storm ? w.repairSeconds : block.repair) + i * 55,
+            // The first bay line in the simultaneous bay/east outage
+            // has an expedited inspection. Release never closes a breaker.
+            at: start + (storm ? (fast?.[target] ?? w.repairSeconds + i * 55) : block.repair + i * 55),
             type: 'repair',
             target,
             block: sample,
@@ -303,6 +306,11 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
           { at: start, type: 'telemetry', target: 'B3' },
           { at: start + 25, type: 'restoreTelemetry', target: 'B3' }
         )
+    } else {
+      // No lightning hit in the sampled window. Train on an announced
+      // high-wind cap at the wind peak, without manufacturing a line trip.
+      const { target, at, until, cap } = samples.stormPractice.windLimit
+      events.push({ at, type: 'derate', target, value: cap }, { at: until, type: 'repair', target })
     }
   }
   if (training.tier === 'expert')
@@ -375,7 +383,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     course,
     hint: opts.program ? '留意设备退出和恢复回报。线路闭锁解除后仍须核实两端开关位置。' : lesson.hint,
     events,
-    generatorVersion: 'tg-2.2',
+    generatorVersion: 'tg-2.3',
     solverVersion: 'NR-1.0',
     rules: selected,
     streams,

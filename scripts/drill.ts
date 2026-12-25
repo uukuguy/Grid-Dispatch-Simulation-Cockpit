@@ -410,19 +410,31 @@ export function drill(
         acknowledge()
         advance(200)
         break
-      case 'storm':
-        advance(110)
-        acknowledge()
-        close('L58:T')
-        advance(112)
-        unit('G1', 134)
-        unit('G3', 179)
-        unit('G2', 274)
-        advance(275)
-        restore('L13')
-        advance(330)
-        restore('L34')
+      case 'storm': {
+        // The storm can hit either corridor pair, at different instants.
+        // Follow the observed common-cause trip and release order.
+        const damage = scenario.events.filter((e) => e.block !== secondBlock && e.type === 'trip')
+        if (damage.length) {
+          advance(damage[0].at)
+          acknowledge()
+          close('L58:T')
+          advance(ep.s.t + 2)
+          unit('G1', 134)
+          unit('G3', 179)
+          unit('G2', 274)
+          for (const event of scenario.events) {
+            if (event.type === 'repair' && damage.some((d) => d.target === event.target)) {
+              advance(event.at)
+              restore(event.target)
+            }
+          }
+        } else {
+          advance(scenario.events.find((e) => e.type === 'derate')!.at)
+          acknowledge()
+          add('G1', 22)
+        }
         break
+      }
       case 'intertie':
         advance(35)
         acknowledge()
