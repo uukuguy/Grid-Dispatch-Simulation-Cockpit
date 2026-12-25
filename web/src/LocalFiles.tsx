@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Download, Upload, Database, TriangleAlert } from 'lucide-react'
 import type { Listing } from '../../engine/runtime'
 import type { LocalSave, ImportSummary } from '../../engine/portable'
-import { call } from './client'
+import { call, hosted } from './client'
 import { readWorkspace, saveWorkspace, scopeKey, workspaceSchema } from './progress'
 import './localFiles.css'
 
@@ -108,12 +108,14 @@ export function LocalFiles({ rows, id, persistent, busy, working, refresh }: Tra
       </div>
       <p className={persistent ? '' : 'amber'}>
         {persistent
-          ? '记录保存在当前浏览器。换设备、移动文件或清理数据前请先导出。'
+          ? hosted
+            ? '记录保存在当前浏览器和域名下。换设备、换域名或清理数据前请先导出。'
+            : '记录保存在当前浏览器。换设备、移动文件或清理数据前请先导出。'
           : '浏览器未开放持久存储，离开前请导出备份。'}
         导入时保留本机同一班次的记录。
       </p>
       {message && (
-        <p className={error ? 'amber' : 'mint'} role="status">
+        <p className={error ? 'amber' : 'mint'} role="status" aria-busy={busy}>
           {message}
         </p>
       )}

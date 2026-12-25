@@ -120,6 +120,7 @@ export function Emergency(p: DialogProps) {
       >
         <button
           className="primary"
+          aria-busy={busy}
           disabled={busy || seed < 0 || seed > 4294967295 || !Number.isInteger(seed)}
           onClick={() =>
             start(

@@ -85,6 +85,7 @@ export function QuickSwitch(p: DialogProps) {
       >
         <button
           className="primary"
+          aria-busy={busy}
           disabled={busy || !c}
           onClick={() =>
             c &&

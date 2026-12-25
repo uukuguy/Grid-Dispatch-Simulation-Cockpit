@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal, preload } from 'react-dom'
+import atlas from './art/atlas.webp'
+import { sceneCard } from './sceneCards'
 import { createRoot } from 'react-dom/client'
 import {
   AlertTriangle,
@@ -7,7 +9,6 @@ import {
   Check,
   ChevronRight,
   Info,
-  LoaderCircle,
   PanelRight,
   Radio,
   Telescope,
@@ -26,7 +27,7 @@ import type { Command, Intent, Receipt } from '../../engine/commands'
 import type { Report } from '../../engine/evaluation'
 import type { Create, Director } from '../../engine/scenario'
 import type { NetworkPage } from '../../engine/instruments'
-import { call, subscribe, offline } from './client'
+import { call, subscribe, hosted, offline } from './client'
 import GridMap from './Map'
 import { deskContext, provinceIndex } from './province'
 import { places } from './Territory'
@@ -45,6 +46,14 @@ const defaultOptions: Create = {
   mode: 'practice',
   course: 'intertie',
   seed: 20261224,
+}
+function showStartup(step: 2 | 3, status: string) {
+  const boot = document.getElementById('appBoot')
+  const message = document.getElementById('bootStatus')
+  if (boot && message) {
+    boot.dataset.step = String(step)
+    message.textContent = status
+  }
 }
 function App() {
   const [catalog, setCatalog] = useState<Catalog>()
@@ -190,13 +199,23 @@ function App() {
     setPanel(null)
     setFilter(saved?.filter ?? { region: '', kv: '', flows: true, labels: true })
   }
+  useLayoutEffect(() => {
+    if (live || error) document.getElementById('appBoot')?.remove()
+  }, [!!live, !!error])
   useEffect(() => {
+    showStartup(2, offline ? '正在启动本地仿真引擎' : '正在连接训练服务')
     void (async () => {
       try {
         const c = await call<Catalog>('models')
         setCatalog(c)
         const list = await call<Listing[]>('list')
         const last = resumeTarget(list, c.actor.id, offline)
+        // Overlap the first national solve with its terrain download. A returning province needs no atlas.
+        showStartup(3, last ? '正在恢复上次演练' : '正在计算 50,000 母线初始潮流')
+        if (hosted && !last) {
+          preload(sceneCard('union'), { as: 'image', fetchPriority: 'high' })
+          preload(atlas, { as: 'image', fetchPriority: 'low' })
+        }
         let res = last
           ? await call<Live>('observation', last.id)
           : await call<Live>('new', undefined, { options: defaultOptions })
@@ -604,18 +623,15 @@ function App() {
     })
   }
   if (!catalog || !o || !live)
-    return (
-      <div className="loading">
+    return error ? (
+      <div className="loading" role="alert">
         <Brand />
-        <div className="sweep" />
-        <strong>{error || '正在建立电网模型与初始潮流'}</strong>
-        {error && (
-          <button className="primary" onClick={() => location.reload()}>
-            重新连接
-          </button>
-        )}
+        <strong>{error}</strong>
+        <button className="primary" onClick={() => location.reload()}>
+          重新连接
+        </button>
       </div>
-    )
+    ) : null
   const shared = { o, catalog, open, notify }
   const notice = toast && (
     <div className={'toast ' + toast.type} role="status">

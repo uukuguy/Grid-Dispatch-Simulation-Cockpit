@@ -1,30 +1,48 @@
 import type { Request, ResponseMessage, Live } from '../../engine/runtime'
-export const offline = import.meta.env.MODE === 'standalone'
-const local = offline ? import('./local.worker?worker&inline').then((m) => new m.default()) : null
+// Both personal trials run the solver locally. The CDN build can cache the worker
+// independently, while a file:// page must carry its own inline worker.
+export const hosted = import.meta.env.MODE === 'vercel'
+export const offline = hosted || import.meta.env.MODE === 'standalone'
+const launch = hosted
+  ? import('./local.worker?worker').then((m) => new m.default())
+  : offline
+    ? import('./local.worker?worker&inline').then((m) => new m.default())
+    : null
 let seq = 0
 let active = '',
   notify: (data: Live) => void = () => {},
   connection: (up: boolean) => void = () => {}
 const wait = new Map<number, { resolve: (result: unknown) => void; reject: (err: Error) => void }>()
-local?.then((worker) => {
-  worker.onmessage = ({ data }: { data: ResponseMessage }) => {
-    if (data.obs) {
-      if (active === data.obs.id) notify(data.obs as Live)
-      return
+// A CDN failure may beat React's first request. Remember it so no call can
+// wait indefinitely on a worker whose script never arrived.
+let failure: Error | undefined
+const local = launch
+  ?.then((worker) => {
+    worker.onmessage = ({ data }: { data: ResponseMessage }) => {
+      if (data.obs) {
+        if (active === data.obs.id) notify(data.obs as Live)
+        return
+      }
+      const item = wait.get(data.seq)
+      wait.delete(data.seq)
+      if (data.error) {
+        item?.reject(new Error(data.error))
+        if (!item) connection(false)
+      } else item?.resolve(data.result)
     }
-    const item = wait.get(data.seq)
-    wait.delete(data.seq)
-    if (data.error) {
-      item?.reject(new Error(data.error))
-      if (!item) connection(false)
-    } else item?.resolve(data.result)
-  }
-  worker.onerror = () => {
-    for (const job of wait.values()) job.reject(new Error('本地仿真进程异常，请刷新后从存档恢复'))
-    wait.clear()
-    connection(false)
-  }
-})
+    worker.onerror = () => {
+      failure = new Error(
+        hosted ? '仿真引擎加载或运行失败，请检查网络后重新连接' : '本地仿真进程异常，请刷新后从存档恢复'
+      )
+      for (const job of wait.values()) job.reject(failure)
+      wait.clear()
+      connection(false)
+    }
+    return worker
+  })
+  .catch(() => {
+    failure = new Error('无法启动本地仿真引擎，请检查浏览器是否允许 Web Worker')
+  })
 const gets = [
   'models',
   'list',
@@ -41,6 +59,7 @@ const gets = [
 export async function call<T>(op: string, id?: string, data?: unknown): Promise<T> {
   if (local) {
     const w = await local
+    if (!w || failure) throw failure ?? new Error('仿真引擎未就绪')
     return new Promise<T>((resolve, reject) => {
       wait.set(++seq, { resolve: (v) => resolve(v as T), reject })
       w.postMessage({ seq, request: { op, id, data } satisfies Request })

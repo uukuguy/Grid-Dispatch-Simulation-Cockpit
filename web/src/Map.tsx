@@ -34,6 +34,8 @@ import { placeLabels, type LabelPath } from './labelLayout'
 import { FullNetwork } from './FullNetwork'
 import { Modes } from './MapModes'
 import type { Lens } from './progress'
+import { hosted } from './client'
+import { sceneCard } from './sceneCards'
 import harbor from './art/harbor.webp'
 import atlas from './art/atlas.webp'
 import harborMotion from './scene.json'
@@ -665,6 +667,11 @@ function LocalMap(props: MapProps) {
   const environment = scenery(o, area)
   const weather = o.areaWeather?.[localName(o, area)] ?? o.weather
   const art = national ? atlas : environment.image
+  const terrain = national ? 'atlas' : environment.key
+  const [loadedArt, markArt] = useState<{ src: string; ok: boolean }>()
+  const [attempt, retry] = useState(0)
+  const failed = loadedArt?.src === art && !loadedArt.ok
+  const preview = hosted && (loadedArt?.src !== art || failed) ? sceneCard(terrain) : undefined
   const displayedName = o.areas[provinceIndex]?.name ?? o.profile.name
   const localExchange = o.network.edges.find((e) => e.id === 'TU' + provinceIndex)
   const shown = lines.find((e) => e.id === hover)
@@ -714,7 +721,25 @@ function LocalMap(props: MapProps) {
         )
       }}
     >
-      {scene && <img draggable="false" className="fillMap" src={art} alt="" />}
+      {scene && <img draggable="false" className="fillMap" src={preview ?? art} alt="" />}
+      {preview && (scene || national) && !failed && (
+        <span className="terrainLoading" role="status">
+          <i className="waitSpin" aria-hidden="true" />
+          正在载入高清地形
+        </span>
+      )}
+      {hosted && (scene || national) && failed && (
+        <button
+          type="button"
+          className="terrainRetry"
+          onClick={() => {
+            markArt(undefined)
+            retry((v) => v + 1)
+          }}
+        >
+          地形图加载失败 · 重试高清
+        </button>
+      )}
       <div
         className="mapViewport"
         onPointerDown={start}
@@ -751,12 +776,46 @@ function LocalMap(props: MapProps) {
           }
         >
           {(scene || national) && (
-            <img
-              draggable="false"
-              src={art}
-              className={'mapArt ' + (national ? 'atlas' : environment.key)}
-              alt={national ? '瀚海互联经营区地形图' : displayedName + '立体沙盘'}
-            />
+            <>
+              {preview && (
+                <img
+                  key={terrain}
+                  className={'mapArt terrainPreview ' + terrain}
+                  draggable="false"
+                  src={preview}
+                  fetchPriority="high"
+                  alt=""
+                />
+              )}
+              <img
+                key={terrain + attempt}
+                draggable="false"
+                src={art}
+                className={'mapArt ' + terrain}
+                alt={national ? '瀚海互联经营区地形图' : displayedName + '立体沙盘'}
+                fetchPriority={hosted ? 'auto' : 'high'}
+                decoding={hosted ? 'async' : 'auto'}
+                style={failed ? { opacity: 0 } : undefined}
+                onLoad={
+                  hosted
+                    ? async (event) => {
+                        const image = event.currentTarget
+                        // The HTTP response can arrive a frame before the browser paints a large WebP.
+                        // Keep the preview underneath through decode. Ignore any image replaced mid-flight.
+                        try {
+                          await image.decode()
+                          requestAnimationFrame(() => {
+                            if (image.isConnected) markArt({ src: art, ok: true })
+                          })
+                        } catch {
+                          if (image.isConnected) markArt({ src: art, ok: false })
+                        }
+                      }
+                    : undefined
+                }
+                onError={hosted ? () => markArt({ src: art, ok: false }) : undefined}
+              />
+            </>
           )}
           {scene &&
             Object.entries(points).map(([id, [x, y]]) => {

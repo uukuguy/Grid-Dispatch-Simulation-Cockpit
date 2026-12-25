@@ -291,7 +291,7 @@ export function SourceHunt({ o, scope, motion, leave }: Props) {
           <p className="red" role="alert">
             {error}
           </p>
-          <button className="primary" onClick={start} disabled={busy}>
+          <button className="primary" aria-busy={busy} onClick={start} disabled={busy}>
             {busy ? '正在求解机群与馈线响应…' : '开始辨源'}
           </button>
         </div>

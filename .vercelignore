@@ -1,0 +1,10 @@
+/.venv
+/var
+/release
+/dist
+/dist-vercel
+/docs
+/art/renders
+/coverage
+*.sqlite*
+.env*

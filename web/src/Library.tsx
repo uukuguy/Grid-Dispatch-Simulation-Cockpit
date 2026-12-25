@@ -355,6 +355,7 @@ export function Library(p: DialogProps) {
       >
         <button
           className="primary"
+          aria-busy={busy}
           disabled={busy || !Number.isInteger(seed) || seed < 0 || seed > 4294967295}
           onClick={() =>
             start(

@@ -514,6 +514,78 @@ nav button svg {
     linear-gradient(0deg, transparent, black 6% 94%, transparent);
   mask-composite: intersect;
 }
+.terrainLoading,
+.terrainRetry {
+  position: absolute;
+  z-index: 8;
+  right: 18px;
+  bottom: 62px;
+  padding: 6px 12px;
+  background: #132130f5;
+  border: 1px solid #d7aa69;
+  color: #ffda9d;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.terrainLoading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-color: #46877f91;
+  color: #b2f7e2;
+  pointer-events: none;
+  animation: terrainWait 0.2s 0.65s both;
+}
+@keyframes terrainWait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+button[aria-busy='true'] {
+  opacity: 0.88;
+}
+button[aria-busy='true'] > svg:first-child {
+  display: none;
+}
+.waitSpin,
+button[aria-busy='true']::before,
+.atlasWait[aria-busy='true']::before,
+.localFiles [aria-busy='true']::before {
+  content: '';
+  display: inline-block;
+  width: 1.12em;
+  height: 1.12em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: waitTurn 0.86s linear infinite;
+  vertical-align: -0.16em;
+  flex-shrink: 0;
+}
+.atlasWait[aria-busy='true']::before,
+.localFiles [aria-busy='true']::before {
+  margin-right: 7px;
+}
+.map .atlasWait[aria-busy='true'] {
+  display: flex;
+  align-items: center;
+}
+@keyframes waitTurn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .waitSpin,
+  [aria-busy='true']::before,
+  .map .terrainLoading,
+  .app .loadingBar {
+    animation: none !important;
+  }
+}
 .mapShade {
   pointer-events: none;
   background:
@@ -1772,15 +1844,11 @@ footer {
   font-weight: 400;
   letter-spacing: 1px;
 }
-.sweep,
 .loadingBar {
-  height: 2px;
+  height: 3px;
   background: linear-gradient(90deg, #1f4248, var(--mint), #1f4248);
   background-size: 220% 100%;
-  width: 270px;
   animation: loading 1.6s linear infinite;
-}
-.loadingBar {
   position: absolute;
   top: 0;
   left: 0;

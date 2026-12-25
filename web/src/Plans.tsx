@@ -475,7 +475,12 @@ export function ReviewPlans({ o, plans: p, study, issue, busy, select }: Props) 
         <button className="secondary" onClick={close}>
           返回沙盘
         </button>
-        <button className="secondary" onClick={study} disabled={busy || !ready || !o.canStudy}>
+        <button
+          className="secondary"
+          aria-busy={busy}
+          onClick={study}
+          disabled={busy || !ready || !o.canStudy}
+        >
           {busy ? '计算中' : end ? '重新推演' : '推演方案 ' + names[lane]}
         </button>
         <button

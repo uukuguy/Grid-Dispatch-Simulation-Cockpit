@@ -4,9 +4,59 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#080f17" />
+    <link rel="stylesheet" href="/src/startup.css" />
     <title>潮境 · 试玩版 · 电网调度模拟驾驶舱</title>
   </head>
   <body style="margin: 0; background: #080f17">
+    <!-- This first frame works while the JS bundle and solver are still in flight. -->
+    <div id="appBoot" data-step="1">
+      <svg class="bootRoutes" viewBox="0 0 720 192" fill="none" aria-hidden="true">
+        <defs>
+          <g id="bootLine">
+            <path d="M16 96H298M80 34H152L203 81H298M121 152H209L250 110H298" />
+          </g>
+          <g id="bootLinePair">
+            <use href="#bootLine" />
+            <use href="#bootLine" transform="translate(720 192) rotate(180)" />
+          </g>
+          <g id="bootNodes">
+            <circle cx="100" cy="96" r="3" />
+            <circle cx="152" cy="34" r="3" />
+            <circle cx="209" cy="152" r="3" />
+            <circle cx="250" cy="110" r="3" />
+          </g>
+        </defs>
+        <use href="#bootLinePair" stroke="#225360" />
+        <use href="#bootLinePair" class="bootPulse" stroke="#61f5d2" stroke-width="2" />
+        <g fill="#0c2331" stroke="#59cfcb" stroke-width="1.6">
+          <use href="#bootNodes" />
+          <use href="#bootNodes" transform="translate(720 192) rotate(180)" />
+        </g>
+        <circle cx="360" cy="96" r="64" fill="#0b202d" stroke="#266269" />
+        <circle cx="360" cy="96" r="52" stroke="#367e80" stroke-dasharray="1 5.8" />
+        <circle
+          class="bootOrbit"
+          cx="360"
+          cy="96"
+          r="64"
+          stroke="#57efcc"
+          stroke-width="2"
+          stroke-dasharray="55 146"
+        />
+        <g transform="translate(324 60) scale(1.5)">
+          <path
+            fill="#64f8db"
+            d="M3 24 15 4h15l-9 12h-4L9 29zM13 35l5-8h9l-5 8zM10 31l8-12h12L41 6l-7 15-5 4H17z"
+          />
+          <path fill="#1edac8" d="m45 23-12 21H18l8-11h4l9-15zM20 15 30 4h9L28 15zM9 34l5 4h4l-4 6H3z" />
+        </g>
+      </svg>
+      <div class="bootTitle">潮境<span>试玩版</span></div>
+      <div class="bootSubtitle">TIDAL GRID</div>
+      <div class="bootStages" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div id="bootStatus" role="status">正在载入调度台</div>
+      <a href="">重新载入</a>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

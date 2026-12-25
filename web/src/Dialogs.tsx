@@ -67,7 +67,7 @@ import {
   type Panel,
   type View,
 } from './ui'
-import { call, offline } from './client'
+import { call, hosted, offline } from './client'
 import { Range } from './Inspector'
 import { Oscillations } from './Oscillations'
 import { TrainingCenter } from './TrainingCenter'
@@ -227,7 +227,7 @@ function Confirm({ o, open, intent: i, busy, send }: DialogProps & { intent: Int
       </div>
       {o.canStudy && (
         <div className="preview">
-          <button disabled={pending || busy} onClick={preview}>
+          <button aria-busy={pending} disabled={pending || busy} onClick={preview}>
             <Eye />
             {pending ? '预演计算中' : '操作前预演'} <ChevronRight />
           </button>
@@ -251,6 +251,7 @@ function Confirm({ o, open, intent: i, busy, send }: DialogProps & { intent: Int
         </button>
         <button
           className="primary"
+          aria-busy={busy}
           disabled={busy || pending}
           onClick={() => send(i, ticket, reason, step && advance)}
         >
@@ -497,7 +498,12 @@ export function Dialogs(p: DialogProps) {
             <button className="secondary" onClick={close}>
               取消
             </button>
-            <button className="primary" disabled={busy} onClick={() => (reset ? p.branch(0) : run('finish'))}>
+            <button
+              className="primary"
+              aria-busy={busy}
+              disabled={busy}
+              onClick={() => (reset ? p.branch(0) : run('finish'))}
+            >
               {reset ? '重新练习' : '确认结束'}
             </button>
           </div>
@@ -570,9 +576,11 @@ export function Dialogs(p: DialogProps) {
           <h3>数据与存档</h3>
           <p>
             {catalog.persistent
-              ? offline
-                ? '本地练习记录保存在当前浏览器，移动 HTML 或清除站点数据可能无法找回。'
-                : '当前身份的操作记录保存在训练服务中。'
+              ? hosted
+                ? '练习记录只保存在当前浏览器和域名下。换设备、换域名或清理站点数据前，请在复盘档案中导出备份。'
+                : offline
+                  ? '本地练习记录保存在当前浏览器，移动 HTML 或清除站点数据可能无法找回。'
+                  : '当前身份的操作记录保存在训练服务中。'
               : '未获得本地存储权限，关闭页面会丢失本次练习。'}{' '}
             无生产控制通道。
           </p>

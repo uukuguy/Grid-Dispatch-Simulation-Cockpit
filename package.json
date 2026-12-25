@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite --config vite.config.ts",
     "build": "tsc --noEmit && vite build && vite build --mode standalone && node scripts/check_standalone.mjs",
+    "build:vercel": "tsc --noEmit && vite build --mode vercel && node scripts/check_hosted.mjs",
+    "preview:vercel": "vite preview --mode vercel",
     "check": "tsc --noEmit",
     "start": "tsx server/index.ts",
     "test": "tsx --test tests/*.test.ts",

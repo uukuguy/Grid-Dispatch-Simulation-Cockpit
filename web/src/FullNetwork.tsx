@@ -401,7 +401,7 @@ export function FullNetwork(props: MapProps) {
         )}
       </div>
       {!active && (
-        <div className="atlasWait">
+        <div className="atlasWait" role="status" aria-busy={!error}>
           {error ? (
             <button onClick={() => reload((n) => n + 1)}>
               <RefreshCw size={14} />

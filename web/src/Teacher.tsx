@@ -306,6 +306,7 @@ export function Teacher(p: DialogProps) {
           <div className="modalFoot">
             <button
               className="primary"
+              aria-busy={busy}
               disabled={busy}
               onClick={() =>
                 start(

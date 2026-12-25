@@ -225,6 +225,7 @@ export function ProgramEditor(p: DialogProps) {
       >
         <button
           className="primary"
+          aria-busy={busy}
           disabled={busy || !valid}
           onClick={() =>
             valid &&
