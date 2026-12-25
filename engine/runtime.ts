@@ -1,3 +1,4 @@
+import { topology, atlasState } from './atlas'
 import { publicProfile } from './model'
 import { z } from 'zod'
 import { portfolio, initialStates, type Profile } from './model'
@@ -110,6 +111,8 @@ export function trend(e: Episode, v = e.s.v) {
     peak: f.m.summary.peak,
     exchange: f.m.summary.external,
     units: f.m.units.map((u) => [u.p, u.target]),
+    dc: f.m.dc.map((d) => [d.p, d.target]),
+    sections: f.m.sections.map((s) => s.flow),
     voltage: f.m.network.buses.map((b) => b.vm),
     flows: f.m.network.edges.map((b) => [b.p, b.loading]),
   }))
@@ -280,6 +283,13 @@ export class Runtime {
       case 'evaluation':
         if (!e.end) deny('尚未结束演练')
         return evaluate(e, room.reviews)
+      case 'topology':
+        return topology(e.grid)
+      case 'field': {
+        const { v } = position.required().parse(data)
+        if (!e.end && v !== e.s.v) throw new RequestError('全网量测版本已变化', 409)
+        return atlasState(e, v)
+      }
       case 'detail': {
         const d = position.extend({ group: z.string() }).parse(data)
         if (d.v !== undefined && !e.end && d.v !== e.s.v) throw new RequestError('已过期，请刷新拓扑', 409)

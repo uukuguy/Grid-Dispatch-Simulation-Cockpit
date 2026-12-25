@@ -25,7 +25,19 @@ local?.then((worker) => {
     connection(false)
   }
 })
-const gets = ['models', 'list', 'observation', 'events', 'evaluation', 'replay', 'detail', 'search', 'truth']
+const gets = [
+  'models',
+  'list',
+  'observation',
+  'events',
+  'evaluation',
+  'replay',
+  'topology',
+  'field',
+  'detail',
+  'search',
+  'truth',
+]
 export async function call<T>(op: string, id?: string, data?: unknown): Promise<T> {
   if (local) {
     const w = await local
@@ -50,6 +62,7 @@ export async function call<T>(op: string, id?: string, data?: unknown): Promise<
       ? { cache: 'no-store' }
       : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data ?? {}) }
   )
+  if (response.ok && op === 'field') return (await response.arrayBuffer()) as T
   const result = await response.json()
   if (!response.ok) throw Error(result.error ?? '服务暂不可用')
   return result as T

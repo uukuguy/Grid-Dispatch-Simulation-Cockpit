@@ -10,7 +10,7 @@ const runtime = new Runtime(
 port.on('message', async ({ seq, actor, request }) => {
   try {
     const result = await runtime.request(actor, request)
-    port.postMessage({ seq, result })
+    port.postMessage({ seq, result }, result instanceof ArrayBuffer ? [result] : [])
   } catch (error) {
     port.postMessage({ seq, ...failure(error) })
   }

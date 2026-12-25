@@ -45,6 +45,15 @@ test('HTTP, WS, review permissions, restart and immutable exam branch', async (t
   assert.ok(!/PRIVATE_SENTINEL|fault|streams|events|hint|20261224|seed/.test(obs.body))
   assert.equal((await get(base + 'observation', bob)).statusCode, 403)
   assert.equal((await get(base + 'truth', alice)).statusCode, 403)
+  for (const sub of ['topology', 'field?v=0']) {
+    assert.equal((await get(base + sub, bob)).statusCode, 403)
+    const packet = await get(base + sub, alice)
+    assert.equal(packet.statusCode, 200)
+    assert.doesNotMatch(packet.body, /PRIVATE_SENTINEL|events|streams|seed/)
+    if (sub === 'topology') assert.equal(packet.json().buses.length, 9)
+    else assert.equal(packet.rawPayload.readFloatLE(4 * 4), 9)
+  }
+  assert.equal((await get(base + 'field?v=1', alice)).statusCode, 409)
   assert.match((await get(base + 'truth', teacher)).body, /PRIVATE_SENTINEL/)
   for (const [k, op] of Object.entries({
     advance: { seconds: 30 },

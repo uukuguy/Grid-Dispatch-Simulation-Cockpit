@@ -1,3 +1,5 @@
+import { gzip } from 'node:zlib'
+import { promisify } from 'node:util'
 import { IntranetSource } from './connector'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
@@ -148,6 +150,19 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
   f.post('/api/scenarios/generate', (req) => call(sessions.get(req)!, { op: 'generate', data: req.body }))
   f.get('/api/episodes', (req) => call(sessions.get(req)!, { op: 'list' }))
   f.post('/api/episodes', (req) => call(sessions.get(req)!, { op: 'new', data: req.body }))
+  // Large graph data uses one static transfer and versioned numeric updates on demand.
+  for (const op of ['topology', 'field'])
+    f.get('/api/episodes/:id/' + op, async (req, rep) => {
+      const id = (req.params as { id: string }).id
+      const result = await call(sessions.get(req)!, { op, id, data: req.query })
+      const body = op === 'field' ? Buffer.from(result as ArrayBuffer) : Buffer.from(JSON.stringify(result))
+      rep.type(op === 'field' ? 'application/octet-stream' : 'application/json; charset=utf-8')
+      if (body.length >= 32768 && /(^|,\s*)gzip\b/.test(req.headers['accept-encoding'] ?? '')) {
+        rep.header('Content-Encoding', 'gzip')
+        return rep.send(await promisify(gzip)(body, { level: 1 }))
+      }
+      return rep.send(body)
+    })
   for (const op of [
     'observation',
     'events',

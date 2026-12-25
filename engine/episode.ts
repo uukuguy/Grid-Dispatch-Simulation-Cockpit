@@ -519,14 +519,23 @@ export class Episode {
       summary,
     }
   }
+  private computedSnapshot?: { v: number; result: PowerResult }
+  computed(f: Frame) {
+    if (f.s.v === this.s.v) return this.result
+    if (f.s.v === this.computedSnapshot?.v) return this.computedSnapshot.result
+    const result = this.solver.solve(f.s.physical)
+    if (f.m.summary.valid && !result.valid) throw Error('历史量测复算失败，需复核')
+    this.computedSnapshot = { v: f.s.v, result }
+    return result
+  }
   detail(group: Group, v = this.s.v) {
-    const f = this.visibleFrame(v)
-    return page(
-      this.grid,
-      f.s.physical,
-      f.s.v === this.s.v ? this.result : this.solver.solve(f.s.physical),
-      group
-    )
+    const f = this.visibleFrame(v),
+      out = page(this.grid, f.s.physical, this.computed(f), group)
+    if (!f.m.summary.valid) {
+      for (const bus of out.buses) bus.vm = bus.angle = null
+      for (const edge of out.edges) edge.p = edge.q = edge.pt = edge.qt = edge.loading = null
+    }
+    return out
   }
   preview(intent: Intent) {
     if (this.exam || this.end) throw Error('当前模式禁止预演')

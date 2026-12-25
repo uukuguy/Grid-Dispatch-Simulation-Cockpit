@@ -67,7 +67,7 @@ self.onmessage = async ({ data: { seq, request } }) => {
   try {
     await ready
     const result = await engine.request({ role: 'local', id: 'local' }, request)
-    postMessage({ result, seq })
+    self.postMessage({ result, seq }, { transfer: result instanceof ArrayBuffer ? [result] : [] })
   } catch (e) {
     postMessage({ seq, ...failure(e) })
   }
