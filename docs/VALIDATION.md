@@ -1,0 +1,106 @@
+# 潮境试玩版验收记录
+
+[操作说明](../README.md) · [内核和恢复](ARCHITECTURE.md) · [指标定义](RULES.md) · [需求](TASK.md)
+
+本记录使用合成输入。数据文件保留每次试验的对象、条件、统计量或逐项结果。命令在仓库根目录执行，输出放入 `var/`，便于与已提交样例比较。时延、墙钟和命令 ID 不要求逐位相同。
+
+## 从启动到回放
+
+2026-12-25 在 Linux、Node.js 24.22.3、Python 3.12、Chromium 与 Firefox 上执行。`npm run build`、`npm run build:vercel` 均通过，`npm test` 基线 154 项通过，跳过 0 项。`npm run import -- demo lab` 导入 9 母线、12 交流支路快照，初始有功平衡残差绝对值低于 1e-9 MW。
+
+1. 从默认国调切换至云港省调，推进至 45 秒线路故障，检查两端跳闸、潮流和告警，确认告警。
+2. 对港城备用线末端拟票、预演、签发。核对 2 秒延时后实际位置和负载变化。调低 G2 目标，确认实际值按爬坡变化。
+3. 55 秒结束，浏览器核对三条回执、10 秒热越限、操作前后差异、规则证据、导出的 JSON 和回放定位。安全 94、合规 100、效率 98。因未发生失供，恢复项为空。
+4. 从历史帧另开分支，继续核对简化 AGC、失供场景、5 万母线全图和省网下钻。静态版 Chromium 和真实 `file://` 下的 Firefox 均通过扩展脚本，无脚本异常。
+5. 另按 [API 示例](API.md) 在服务端留档并重新计算，77 秒班次的 25 帧一致。更长的独立记录核对过 57 帧。历史播放读保存的结果，复算独立执行事件。
+
+[双母线转供样例报告](validation/report.json)在云港模型运行 360 秒，安全 96、合规 100、恢复 100、效率 69。因仍有未取证事项，结论为“部分可评价”。
+
+## 需求与检查对应关系
+
+| 关注点 | 已执行的检查或记录 |
+| --- | --- |
+| 初态、拓扑、端开断、母联、平衡与孤岛 | [潮流测试](../tests/power.test.ts)、[独立参照](validation/pandapower.json)、[快照验证](../tests/source.test.ts) |
+| 延迟、爬坡、AGC 饱和、幂等、过期版本、同刻顺序、无人值守、异常停止 | [会话测试](../tests/episode.test.ts) |
+| 天气、固定随机流、脚本、故障编排与共同原因 | [天气](../tests/weather.test.ts)、[事件](../tests/program.test.ts)、[场景生成器](../engine/scenario.ts) |
+| 失供积分、未知、时序证据、未评估项、成绩与难度 | [演练](../tests/mission.test.ts)、[难度](../tests/difficulty.test.ts)、[应急](../tests/incidents.test.ts) |
+| 考试隔离、教员授权、复核、重启、分支和多会话 | [API](../tests/api.test.ts)、[会话](../tests/episode.test.ts)、[复现](../tests/reproduce.test.ts) |
+| 国省权限、全网导航、A/B 方案、备份和历史迁移 | [目录](../tests/directory.test.ts)、[全图](../tests/atlas.test.ts)、[拟令](../tests/planning.test.ts)、[存档](../tests/portable.test.ts)、[升级](../scripts/hosted_test.py) |
+| 低频传播、观测、辨源和测量 | [振荡](OSCILLATIONS.md)、[波形](../tests/swing.test.ts)、[测点](../tests/oscGrid.test.ts)、[辨源](../tests/hunt.test.ts) |
+| 单文件离线、浏览器闭环、缓存和部署 | [浏览器](../scripts/browser_test.py)、[布局](../scripts/layout_test.py)、[传输与故障重试](VERCEL.md) |
+
+## 课程可达性
+
+- [标准班](validation/courses.json)覆盖 72 个席位任务和 9 个应急挑战。[八省互联](validation/joint.json)另对 64 个省调专属和共训任务逐项跑完。脚本使用允许的命令、真实延时和相同的公开状态机。逐项检查回执、全程电气覆盖、已确认违规和交班结果。
+- 固定晚高峰，种子 20261224。[跟班](validation/training/guided.json)、[标准](validation/training/standard.json)、[极限](validation/training/expert.json)各 81 项。另跑[极限种子 9099](validation/training/expert-9099.json)。记录每项达成步骤、指令预算、风险和追加扰动。
+- 上述结果只能证明在已测工况和种子下存在可行路径。脚本能读场景以便构造复现实验，未随学员页面分发。三星为练习成就，安全分按轨迹单独计算。未逐一证明其他随机种子、所有工况或自由编排场景可恢复。
+
+## 数值校核
+
+[pandapower 3.5.6 对照](validation/pandapower.json)覆盖 11 个模型的初态、单端分闸、跳闸、转供、调整出力，共 55 个工况。按有效设备逐项对照，全部通过。
+
+| 量 | 最大绝对差 | 校核容差 |
+| --- | ---: | ---: |
+| 母线电压 pu | 6.02e-10 | 1e-6 |
+| 支路有功 MW | 9.78e-7 | 1e-4 |
+| 支路无功 Mvar | 1.29e-6 | 1e-4 |
+| 负载率百分点 | 4.75e-7 | 1e-3 |
+| 平衡有功 MW | 4.96e-7 | 1e-4 |
+
+[PyPSA 与 HiGHS 的单时段例子](validation/plan.json)在 9 母线教学网求有功计划，再送回交流内核校验。最大负载率由 114.79% 降至 97.70%。外部交换在交流解中包含网损。此结果只覆盖给定模型、输入与目标函数。
+
+## 单会话性能
+
+[逐次记录](validation/benchmark.json)使用 Intel Xeon Platinum 8573C，容器限额 4 核、32 GiB，Linux x64。Fastify、回环 HTTP、SQLite WAL、WebSocket。每个模型交替分合指定备用线末端 20 次，每次推进 2 仿真秒。核对同版本回执、实际分合位、潮流变化和功率平衡。P95 取排序后第 19 个样本，单位均为毫秒。
+
+| 模型 | 母线 / 交流支路 | 开关 / 机组 | 首次观测 | 最后一轮 AC P95 | 推进到推送 P95 | 发令到推送 P95 |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 校核 | 9 / 12 | 21 / 3 | 79.7 | 0.4 | 30.8 | 59.8 |
+| 临海 | 180 / 210 | 363 / 3 | 177.9 | 6.1 | 29.7 | 42.7 |
+| 星岚 | 12,000 / 20,298 | 39,918 / 3 | 273.2 | 47.9 | 234.8 | 247.4 |
+| 国调 | 50,000 / 59,994 | 117,922 / 30 | 1,456.1 | 228.8 | 777.9 | 832.1 |
+
+国调另有 2 条定功率直流。发令到推送含命令受理、推进、计算和持久化，不含浏览器绘制和等待用户点击的时间。进程启动分项为模块载入 1,119.9 ms、监听 215.3 ms、首次目录 1,914.4 ms。首次观测在服务就绪后单独计时。本机结果达到单会话的 2 秒工程目标。实际内网硬件、多会话并发、远程网络、复杂保护与 N-1 尚未测量。
+
+[分层目录测试](validation/directory.json)单独生成 6 大区、36 省、432 地市、17,280 站、1,105,920 母线，使用内存 SQLite。预热 50 次后各测 1,000 次，路径定位 P95 1.19 ms、每页 32 项 P95 1.50 ms。只测索引和查询。试玩仍为 8 个省网，最大交流工况 50,000 母线。
+
+## 本地复现
+
+```sh
+mkdir -p var
+npm ci
+npm run build
+npm run build:vercel
+npm test
+npm run import -- demo lab
+npm run --silent bench > var/bench.json
+npm run --silent drill -- section harbor > var/section.json
+npm run --silent drill -- --verify > var/courses.json
+npm run --silent drill -- --joint > var/joint.json
+for tier in guided standard expert
+do
+  node_modules/.bin/tsx scripts/tier_check.ts "$tier" > "var/$tier.json"
+done
+node_modules/.bin/tsx scripts/tier_check.ts expert 9099 > var/expert-9099.json
+node_modules/.bin/tsx scripts/region_benchmark.ts > var/directory.json
+```
+
+校核工具使用锁定的 Python 3.12 环境。设置 `CHROMIUM` 可选择已安装的 Chromium，默认 `/usr/bin/chromium`。Firefox 使用对应 Playwright 发行版。浏览器和 Python 依赖可在外网准备后随离线包转运。
+
+```sh
+uv sync --frozen --extra planning
+.venv/bin/ruff check scripts
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+.venv/bin/python scripts/check_reference.py --all --out var/ref.json
+.venv/bin/python scripts/plan.py > var/plan.json
+.venv/bin/playwright install firefox
+.venv/bin/python scripts/browser_test.py file --browser firefox --extended --images var/firefox
+.venv/bin/python scripts/browser_test.py offline --extended --images var/chromium
+.venv/bin/python scripts/layout_test.py
+for name in navigation emergency difficulty program province network deck redispatch hunt swing resume backup
+do
+  .venv/bin/python "scripts/${name}_test.py" offline || exit 1
+done
+```
+
+使用 `npm start` 或 `npm run preview:vercel` 后，另开终端用实际站点 URL 替代 `browser_test.py` 的 `offline` 参数。[静态启动与带宽测试](VERCEL.md)另列冷启动、缓存、升级和减速条件。目标内网仍需按[内网部署](ARCHITECTURE.md#内网部署)独立演练安装、启动、身份、恢复和导出。

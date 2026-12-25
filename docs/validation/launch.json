@@ -1,0 +1,198 @@
+{
+  "browser": "156.0.8078.79",
+  "transport": "local HTTP, shared body budget, fresh browser context per sample",
+  "latencyMs": 80,
+  "before": "captured Brotli",
+  "after": "Brotli q5 (HTML/JS/CSS), original images and fonts",
+  "samples": [
+    {
+      "mbps": 10.0,
+      "single": {
+        "htmlEndMs": 14279,
+        "firstPaintMs": 14852,
+        "hdMs": 18181,
+        "width": 3120,
+        "controlsMs": 17132,
+        "transferBytes": 17717918,
+        "requests": 1
+      },
+      "static": {
+        "htmlEndMs": 106,
+        "firstPaintMs": 632,
+        "hdMs": 4956,
+        "width": 3120,
+        "controlsMs": 3584,
+        "transferBytes": 1325047,
+        "requests": 10
+      }
+    },
+    {
+      "mbps": 50.0,
+      "static": {
+        "htmlEndMs": 106,
+        "firstPaintMs": 664,
+        "hdMs": 5069,
+        "width": 3120,
+        "controlsMs": 3755,
+        "transferBytes": 1325047,
+        "requests": 10
+      },
+      "single": {
+        "htmlEndMs": 2929,
+        "firstPaintMs": 3620,
+        "hdMs": 6642,
+        "width": 3120,
+        "controlsMs": 5935,
+        "transferBytes": 17717918,
+        "requests": 1
+      }
+    },
+    {
+      "mbps": 2.0,
+      "single": {
+        "htmlEndMs": 70970,
+        "firstPaintMs": 71280,
+        "hdMs": 75466,
+        "width": 3120,
+        "controlsMs": 74331,
+        "transferBytes": 17717918,
+        "requests": 1
+      },
+      "static": {
+        "htmlEndMs": 115,
+        "firstPaintMs": 380,
+        "hdMs": 7265,
+        "width": 3120,
+        "controlsMs": 5084,
+        "transferBytes": 1325047,
+        "requests": 10
+      }
+    },
+    {
+      "mbps": 10.0,
+      "static": {
+        "htmlEndMs": 101,
+        "firstPaintMs": 488,
+        "hdMs": 5312,
+        "width": 3120,
+        "controlsMs": 3804,
+        "transferBytes": 1325047,
+        "requests": 10
+      },
+      "single": {
+        "htmlEndMs": 14404,
+        "firstPaintMs": 15740,
+        "hdMs": 19391,
+        "width": 3120,
+        "controlsMs": 18761,
+        "transferBytes": 17717918,
+        "requests": 1
+      }
+    },
+    {
+      "mbps": 50.0,
+      "single": {
+        "htmlEndMs": 2929,
+        "firstPaintMs": 3568,
+        "hdMs": 6669,
+        "width": 3120,
+        "controlsMs": 6043,
+        "transferBytes": 17717918,
+        "requests": 1
+      },
+      "static": {
+        "htmlEndMs": 97,
+        "firstPaintMs": 496,
+        "hdMs": 4944,
+        "width": 3120,
+        "controlsMs": 3893,
+        "transferBytes": 1325047,
+        "requests": 10
+      }
+    },
+    {
+      "mbps": 2.0,
+      "static": {
+        "htmlEndMs": 131,
+        "firstPaintMs": 544,
+        "hdMs": 6820,
+        "width": 3120,
+        "controlsMs": 4716,
+        "transferBytes": 1325047,
+        "requests": 10
+      },
+      "single": {
+        "htmlEndMs": 70964,
+        "firstPaintMs": 71324,
+        "hdMs": 75042,
+        "width": 3120,
+        "controlsMs": 74055,
+        "transferBytes": 17717918,
+        "requests": 1
+      }
+    },
+    {
+      "mbps": 10.0,
+      "single": {
+        "htmlEndMs": 14279,
+        "firstPaintMs": 14908,
+        "hdMs": 18087,
+        "width": 3120,
+        "controlsMs": 17312,
+        "transferBytes": 17717918,
+        "requests": 1
+      },
+      "static": {
+        "htmlEndMs": 98,
+        "firstPaintMs": 468,
+        "hdMs": 5864,
+        "width": 3120,
+        "controlsMs": 4048,
+        "transferBytes": 1325047,
+        "requests": 10
+      }
+    },
+    {
+      "mbps": 50.0,
+      "static": {
+        "htmlEndMs": 95,
+        "firstPaintMs": 620,
+        "hdMs": 5472,
+        "width": 3120,
+        "controlsMs": 4051,
+        "transferBytes": 1325047,
+        "requests": 10
+      },
+      "single": {
+        "htmlEndMs": 2937,
+        "firstPaintMs": 3804,
+        "hdMs": 6782,
+        "width": 3120,
+        "controlsMs": 6075,
+        "transferBytes": 17717918,
+        "requests": 1
+      }
+    },
+    {
+      "mbps": 2.0,
+      "single": {
+        "htmlEndMs": 70971,
+        "firstPaintMs": 71328,
+        "hdMs": 74956,
+        "width": 3120,
+        "controlsMs": 74335,
+        "transferBytes": 17717918,
+        "requests": 1
+      },
+      "static": {
+        "htmlEndMs": 116,
+        "firstPaintMs": 344,
+        "hdMs": 6663,
+        "width": 3120,
+        "controlsMs": 3903,
+        "transferBytes": 1325047,
+        "requests": 10
+      }
+    }
+  ]
+}

@@ -1,8 +1,14 @@
 # 在 Vercel 发布潮境试玩版
 
-[返回首页](../README.md) · [部署配置](../vercel.json) · [限速测试原始数据](validation/hosted.json)
+[在线试玩](https://grid-dispatch-simulation-cockpit.vercel.app/) · [返回首页](../README.md) · [部署配置](../vercel.json) · [限速测试原始数据](validation/hosted.json)
 
 公开试玩使用浏览器算力，支持 5 万母线国调、八省调、推演、故障编排、低频振荡练习、历史回放与本地备份。只发布合成数据。教员分配、正式身份、集中存档和内网只读接入使用[内网服务版](ARCHITECTURE.md#内网部署)。
+
+## 核对线上版本
+
+正式地址为 [grid-dispatch-simulation-cockpit.vercel.app](https://grid-dispatch-simulation-cockpit.vercel.app/)。2026-12-25 的首次拆包版本通过 Vercel CLI 构建并提升到原生产域名。之后推送 Git 并不会自动替代该次发布，除非为项目配置 Git 集成。应以域名当前提供的 HTML 和带哈希的资源为准。
+
+[演练中心顶部](images/challenge-entry.webp)有席位任务、应急挑战和故障编排。打开[应急挑战](images/challenges.webp)能看到 9 个独立场景。在 1440、1280 和 390 像素视口分别通过公网点击并接管「极夜山口」，核对了雪原地图。左下角的切换仅列当前席位。长期开着页面时可先暂停并等待存档，再强制刷新。保留站点存储。
 
 ## 从 GitHub 部署
 
@@ -29,9 +35,25 @@
 - HTML 每次访问重新验证，带内容哈希的 `/assets/` 文件可在浏览器缓存一年。新构建引用新文件名，浏览器可以沿用未变化的图、字体和脚本。Vercel 按客户端能力协商传输压缩。不要手工替换 JS 为 `.gz` 文件。
 - 同一浏览器和站点下用 IndexedDB 保存演练，localStorage 保存座席视角和方案草案。HTTP 缓存命中只影响下载，清除站点存储会删除进度。若浏览器禁止持久存储，界面会提示临时练习。换设备或清理数据前请导出。备份含票号及操作理由，请妥善保管。
 
+| 启动 | 等待高清地形 |
+| --- | --- |
+| ![启动时的电网动画](images/startup.webp) | ![预览和高清图切换](images/progressive.webp) |
+
+## 原生产站与拆包版对照
+
+旧站的 HTML 与 `a15df1b` 的单文件相同。线上虽有 Brotli 压缩，仍需整包下载 17,717,918 B。首个拆包版 `f1f9ca2` 首班 10 个响应体共 1,360,335 B，下降 92.3%。逐项校验生产站的 42 个文件，解压后与该次本地构建一致。生产站首次访问和缓存命中时的时延、CPU 占用差异很大，不宜用单次打开推断固定提速倍数。
+
+下表是同机回环对照。每组 3 次冷启动，使用独立 Chromium 环境，交替测试顺序，所有请求共享带宽，每次请求附加 80 ms。旧站使用当时获取的原始 Brotli 响应体，拆包版使用本机 Brotli 级别 5 与原始 WebP、字体。计时均从导航开始，取各项中位数。可操作以单步键可用为准，高清以国调 3120 像素宽原图解码为准。[分次记录](validation/launch.json)
+
+| 带宽 | 首次绘制，旧 / 新 | 可操作，旧 / 新 | 高清，旧 / 新 |
+| --- | ---: | ---: | ---: |
+| 2 Mbps | 71.32 / 0.38 秒 | 74.33 / 4.72 秒 | 75.04 / 6.82 秒 |
+| 10 Mbps | 14.91 / 0.49 秒 | 17.31 / 3.80 秒 | 18.18 / 5.31 秒 |
+| 50 Mbps | 3.62 / 0.62 秒 | 6.04 / 3.89 秒 | 6.67 / 5.07 秒 |
+
 ## 本地传输实测
 
-Chromium 冷启动，所有请求共享 2 Mbps，每次请求增加 80 ms 等待。场景顺序会影响缓存命中。该组数据只统计各阶段新增的下载。
+拆包版 `f1f9ca2` 的另一组 Chromium 冷启动，所有请求共享 2 Mbps，每次请求增加 80 ms 等待。场景顺序会影响缓存命中。该组数据只统计各阶段新增的下载。
 
 | 阶段 | 下载量 | 实际内容 |
 | --- | ---: | --- |
@@ -56,10 +78,15 @@ npm run preview:vercel -- --host 127.0.0.1
 
 ```sh
 uv sync --frozen
-uv run --frozen python scripts/hosted_test.py --mbps 2 --latency-ms 80 --out var/hosted.json
+mkdir -p var
+git show a15df1b:release/index.html > var/legacy.html
+uv run --frozen python scripts/hosted_test.py --mbps 2 --latency-ms 80 --upgrade-from var/legacy.html --out var/hosted.json
+uv run --frozen python scripts/launch_comparison.py var/legacy.html --mbps 10 50 2 --repeat 3 --out var/launch.json
 ```
 
-脚本只提供构建目录内的静态文件，读 `vercel.json` 的缓存头，为 HTML、CSS、JS 使用 gzip 6。限速由所有请求共享，包含 Worker。统计值为响应体字节，未含握手和报文头。脚本还会模拟雪原大图和 Worker 各一次 HTTP 503，验证重试和班次恢复。[记录](validation/hosted.json)来自本地 Chromium。线上延迟、缓存命中、Brotli 压缩和玩家 CPU 速度会不同。
+历史版文件需有相应 Git 历史。没有旧版时，第一条验收命令可去掉 `--upgrade-from var/legacy.html`，跳过旧档迁移和第二条对照命令。迁移验证会在同一来源先开两个班次并保存未发草案，再替换为新构建，核对时钟、档案、B 方案和备份导出。对照命令默认在本机重压两版 HTML，若另有匹配的原始 Brotli 响应体，可用 `--wire 路径` 校验并复用。不同构建和重压方式会改变字节数。
+
+常规静态验收只提供构建目录内的静态文件，读 `vercel.json` 的缓存头，为 HTML、CSS、JS 使用 gzip 6。限速由所有请求共享，包含 Worker。统计值为响应体字节，未含握手和报文头。脚本还会模拟雪原大图和 Worker 各一次 HTTP 503，验证重试和班次恢复。[记录](validation/hosted.json)来自本地 Chromium。线上延迟、缓存命中、Brotli 压缩和玩家 CPU 速度会不同。
 
 ## 发布后排查
 

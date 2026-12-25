@@ -89,8 +89,8 @@ def compare(grid):
         )
         assert net.converged
 
-        def deviation(field, ref):
-            target = np.array(check[field], dtype=float)[lines + trafos]
+        def deviation(field, ref, sample=check):
+            target = np.array(sample[field], dtype=float)[lines + trafos]
             valid = np.isfinite(target)
             assert valid.any() and np.isfinite(ref[valid]).all()
             return np.max(np.abs(target[valid] - ref[valid]))

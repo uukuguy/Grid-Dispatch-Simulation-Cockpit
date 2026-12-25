@@ -66,7 +66,90 @@
     "efficiency": 69
   },
   "mission": {
-    "version": "practice-2",
+    "version": "practice-3",
+    "training": {
+      "tier": "standard",
+      "version": "practice-tier-1",
+      "response": 60,
+      "hold": 30
+    },
+    "used": 1,
+    "spent": false,
+    "progress": {
+      "list": [
+        {
+          "id": "response",
+          "title": "及时确认首个扰动",
+          "anchor": {
+            "v": 6,
+            "t": 20
+          },
+          "live": true,
+          "missed": false
+        },
+        {
+          "id": "dispatch",
+          "title": "首项调度变更生效",
+          "anchor": {
+            "v": 14,
+            "t": 48
+          },
+          "live": true,
+          "missed": false
+        },
+        {
+          "id": "criterion-0",
+          "title": "重要负荷恢复供电",
+          "anchor": {
+            "v": 14,
+            "t": 48
+          },
+          "live": true,
+          "reading": "重要负荷失供 0.0 MW"
+        },
+        {
+          "id": "supply",
+          "title": "核实全网供电",
+          "anchor": {
+            "v": 14,
+            "t": 48
+          },
+          "live": true,
+          "reading": "失供 0.0 MW"
+        },
+        {
+          "id": "safe",
+          "title": "消除越限与调节缺额",
+          "anchor": {
+            "v": 14,
+            "t": 48
+          },
+          "live": true
+        },
+        {
+          "id": "hold",
+          "title": "连续复稳 30 秒",
+          "anchor": {
+            "v": 22,
+            "t": 80
+          },
+          "live": true
+        },
+        {
+          "id": "handover",
+          "title": "满足全部条件交班",
+          "anchor": {
+            "v": 80,
+            "t": 360
+          },
+          "live": true,
+          "missed": false
+        }
+      ],
+      "reached": 7,
+      "gap": false,
+      "lost": 0
+    },
     "items": [
       {
         "title": "及时响应",
@@ -2581,7 +2664,7 @@
         "ticket": ""
       },
       "actor": "示例学员",
-      "wall": "2026-12-25T20:48:19.238Z",
+      "wall": "2026-12-25T22:37:14.461Z",
       "at": 20,
       "due": 20,
       "effective": 20,
@@ -2660,7 +2743,7 @@
         "ticket": "TG-002"
       },
       "actor": "示例学员",
-      "wall": "2026-12-25T20:48:19.332Z",
+      "wall": "2026-12-25T22:37:14.519Z",
       "at": 45,
       "due": 48,
       "effective": 48,
@@ -2772,7 +2855,7 @@
           "ticket": ""
         },
         "actor": "示例学员",
-        "wall": "2026-12-25T20:48:19.238Z",
+        "wall": "2026-12-25T22:37:14.461Z",
         "at": 20,
         "due": 20,
         "effective": 20,
@@ -2837,7 +2920,7 @@
           "ticket": "TG-002"
         },
         "actor": "示例学员",
-        "wall": "2026-12-25T20:48:19.332Z",
+        "wall": "2026-12-25T22:37:14.519Z",
         "at": 45,
         "due": 48,
         "effective": null,
@@ -2868,7 +2951,7 @@
           "ticket": "TG-002"
         },
         "actor": "示例学员",
-        "wall": "2026-12-25T20:48:19.332Z",
+        "wall": "2026-12-25T22:37:14.519Z",
         "at": 45,
         "due": 48,
         "effective": 48,

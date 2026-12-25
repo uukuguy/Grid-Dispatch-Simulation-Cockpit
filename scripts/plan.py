@@ -1,16 +1,16 @@
 """Transparent one-period LP reference. Reads only the isolated lab model, never sends an order."""
 
-import os
 import json
+import logging
+import os
 import subprocess
 from pathlib import Path
-import logging
 
 root = Path(__file__).resolve().parents[1]
 os.environ.setdefault("MPLCONFIGDIR", str(root / "var/matplotlib"))
 os.environ.setdefault("XDG_CACHE_HOME", str(root / "var/cache"))
-import pypsa
 import highspy
+import pypsa
 
 logging.basicConfig(level=logging.WARNING)
 for name in ["pypsa", "linopy"]:

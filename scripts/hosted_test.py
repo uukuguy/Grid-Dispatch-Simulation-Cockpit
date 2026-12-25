@@ -11,15 +11,19 @@ import mimetypes
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from threading import Lock, Thread
-from time import monotonic, sleep
+from threading import Thread
+from time import monotonic
 from urllib.parse import urlsplit
 
 from play_trial import open_harbor
 from playwright.sync_api import expect, sync_playwright
+from transfer import SharedLink
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--out", type=Path)
+parser.add_argument(
+    "--upgrade-from", type=Path, help="also replace an earlier trusted single-file HTML at the same origin"
+)
 parser.add_argument("--images", type=Path, default=Path("var/hosted"))
 parser.add_argument(
     "--mbps", type=float, default=0, help="shared line rate, decimal Mbit/s; 0 for unlimited"
@@ -28,8 +32,7 @@ parser.add_argument("--latency-ms", type=float, default=0, help="added wait per 
 args = parser.parse_args()
 if args.mbps < 0 or args.latency_ms < 0:
     parser.error("Speed and latency must be nonnegative")
-line = Lock()
-slot = 0.0
+line = SharedLink(args.mbps, args.latency_ms)
 timings = {}
 args.images.mkdir(parents=True, exist_ok=True)
 config = json.loads(Path("vercel.json").read_text())
@@ -51,9 +54,7 @@ class Static(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        global slot
-        if args.latency_ms:
-            sleep(args.latency_ms / 1000)
+        line.start()
         path = urlsplit(self.path).path
         file = resources.get(path)
         if file is None:
@@ -78,18 +79,7 @@ class Static(BaseHTTPRequestHandler):
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Vary", "Accept-Encoding")
         self.end_headers()
-        if not args.mbps:
-            self.wfile.write(body)
-            return
-        # Reserve one 8 KiB chunk at a time on a single link shared by every request,
-        # including worker scripts. Charging per connection would inflate bandwidth.
-        for i in range(0, len(body), 8192):
-            chunk = body[i : i + 8192]
-            with line:
-                slot = max(slot, monotonic()) + len(chunk) * 8 / (args.mbps * 1e6)
-                deadline = slot
-            sleep(max(0, deadline - monotonic()))
-            self.wfile.write(chunk)
+        line.send(self.wfile, body)
 
 
 measurements = {}
@@ -240,6 +230,53 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
         assert not [name for name, size, _ in requests if name.startswith("atlas-") and size > 150000]
         assert not fail_once and not errors, errors
         print("PASS • no backend, restored local time + history, HD and Worker retries")
+        if args.upgrade_from:
+            # Do not touch a user's live browser. Simulate a deployment at the same
+            # URL, keeping the temporary profile and its localStorage and IndexedDB.
+            context.close()
+            context = browser.new_context(
+                viewport={"width": 1440, "height": 900}, locale="zh-CN", reduced_motion="reduce"
+            )
+            context.set_default_timeout(65000)
+            entry = resources["/"]
+            resources["/"] = args.upgrade_from
+            page = visit()
+            expect(page.locator(".missionMain h2")).to_have_text("跨区驰援")
+            click("单步 +5s")
+            expect(page.locator(".simClock strong")).to_have_text("19:30:05")
+            open_harbor(page)
+            click("单步 +5s")
+            click("单步 +5s")
+            expect(page.locator(".simClock strong")).to_have_text("19:30:10")
+            click("方案 B")
+            page.locator(".mapNode[aria-label^=海湾电厂] .nodeBox").click()
+            page.get_by_label("目标值", exact=True).fill("239")
+            click("编入方案")
+            expect(page.locator(".planCard")).to_contain_text("239")
+            page.close()
+            resources["/"] = entry
+            page = visit()
+            expect(page.locator(".missionMain h2")).to_have_text("海湾保供")
+            expect(page.locator(".simClock strong")).to_have_text("19:30:10")
+            expect(page.locator(".planCard")).to_contain_text("239")
+            expect(page.get_by_role("button", name="方案 B", exact=True)).to_have_attribute(
+                "aria-pressed", "true"
+            )
+            loaded("harbor", 3900)
+            click("复盘档案")
+            expect(page.locator(".archive button")).to_have_count(2)
+            expect(page.locator(".localFiles")).to_contain_text("域名")
+            with page.expect_download() as backup:
+                click("导出备份")
+            assert len(json.loads(backup.value.path().read_text())["record"]["shifts"]) == 2
+            page.locator(".archive button").filter(has_text="跨区驰援").first.click()
+            expect(page.locator(".missionMain h2")).to_have_text("跨区驰援")
+            expect(page.locator(".simClock strong")).to_have_text("19:30:05")
+            loaded("atlas", 3120)
+            assert not errors, errors
+            print(
+                "PASS • HTML to static deployment at the same origin retained both shifts, clock and draft B; backup exported"
+            )
         if args.out:
             args.out.parent.mkdir(exist_ok=True, parents=True)
             data = {
@@ -256,6 +293,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
                     "no API or WebSocket",
                 ],
             }
+            if args.upgrade_from:
+                data["checks"].append("same-origin single-file upgrade with 2 shifts, plan B and export")
             single = Path("release/index.html")
             if single.is_file():
                 data["standaloneBytes"] = single.stat().st_size

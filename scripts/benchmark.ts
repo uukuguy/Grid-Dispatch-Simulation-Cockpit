@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { WebSocket } from 'ws'
 import type { Live } from '../engine/runtime'
+import { canDispatch } from '../engine/authority'
 import type { Receipt } from '../engine/commands'
 
 const start = performance.now()
@@ -40,8 +41,15 @@ function distribution(input: number[]) {
 }
 async function profile(model: string) {
   const t0 = now()
-  let o = await request<Live>('episodes', { options: { model, course: 'outage' } })
+  const course = ['lab', 'county', 'harbor', 'union'].includes(model) ? 'load' : 'peak-' + model
+  let o: Live = await request<Live>('episodes', { options: { model, course } })
   const init = ms(now() - t0)
+  const device = o.network.edges.find(
+    (l) => l.kind === 'line' && canDispatch(o.authority, l.id) && l.positions[0] && !l.positions[1]
+  )
+  if (!device) throw Error('No switchable open line on ' + model)
+  const target = device.id + ':T'
+  const edge = (v: Live): Live['network']['edges'][number] => v.network.edges.find((l) => l.id === device.id)!
   const path = 'episodes/' + o.id + '/'
   const ws = new WebSocket(endpoint.replace('http:', 'ws:') + '/api/' + path + 'stream', {
     headers: { cookie },
@@ -69,13 +77,13 @@ async function profile(model: string) {
       roundtrip: number[] = []
     for (let i = 0; i < samples; i++) {
       const closed = !(i % 2)
-      const edge = (v: Live) => v.network.edges.find((l) => l.id === 'L58')!
+
       assert.equal(edge(o).positions[1], !closed)
       const begin = now()
       const sent = await request<{ receipt: Receipt }>(path + 'actions', {
         id: 'perf-' + i,
         version: o.version,
-        intent: { kind: 'switch', target: 'L58:T', closed },
+        intent: { kind: 'switch', target, closed },
         ticket: 'BENCH',
         reason: '基准测试',
       })
@@ -101,6 +109,8 @@ async function profile(model: string) {
     }
     const result = {
       model,
+      course,
+      target,
       buses: o.profile.buses,
       branches: o.branchCount,
       switches: o.switchCount,
@@ -128,7 +138,9 @@ function quota(what: string) {
 try {
   const cases = process.argv.slice(2)
   const runs = []
-  for (const key of cases.length ? cases : ['lab', 'county', 'valley', 'harbor', 'plains', 'metro', 'union'])
+  for (const key of cases.length
+    ? cases
+    : ['lab', 'county', 'valley', 'harbor', 'isles', 'ridge', 'plains', 'works', 'flex', 'metro', 'union'])
     runs.push(await profile(key))
   const env = {
     os: platform(),
@@ -145,7 +157,7 @@ try {
     samples,
     transport: 'Fastify + HTTP + SQLite WAL + WebSocket / loopback',
     method:
-      'L58:T alternating, 2 simulated seconds per action, evening, course outage, 0–40 s, nearest rank P95',
+      'Alternate the standby line end listed in each run, 2 simulated seconds per action, evening peak exercise, 0–40 s, nearest rank P95',
     startupMs: { import: ms(loaded - start), listen: ms(ready - loaded), firstCatalog: ms(warm - ready) },
     runs,
   }
