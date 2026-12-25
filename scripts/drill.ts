@@ -57,7 +57,137 @@ export function drill(course: string, model = modelForCourse(course), trace = fa
     close(key + ':T')
     advance(ep.s.t + 2)
   }
-  if (course.startsWith('peak-')) {
+  const r = scenario.rubric
+  const desk = scenario.course.model
+  if (r?.kind === 'regional') {
+    const tie = (line: string) => {
+      close(line.endsWith(':T') || line.startsWith('C') ? line : line + ':T')
+      advance(ep.s.t + 3)
+    }
+    advance(scenario.events[0].at)
+    acknowledge()
+    switch (course) {
+      case 'quay':
+        tie('L58')
+        advance(155)
+        restore('L48')
+        break
+      case 'fog':
+        add('G1', 32)
+        add('G2', 21)
+        break
+      case 'floodgate':
+        add('G1', -59)
+        add('G4', 37)
+        break
+      case 'spill':
+        tie('L68')
+        add('G1', 23)
+        add('G4', 24)
+        break
+      case 'dust':
+        add('G1', 35)
+        advance(78)
+        acknowledge()
+        add('G2', 80)
+        break
+      case 'collector':
+        tie('L129')
+        break
+      case 'clinic':
+        tie('L713')
+        tie('L714')
+        break
+      case 'compute':
+        add('G3', 43)
+        add('G1', -23)
+        break
+      case 'steel':
+        tie('L810')
+        tie('C78')
+        break
+      case 'oxygen':
+        add('G1', 34)
+        add('G2', 23)
+        break
+      case 'landing':
+        tie('L57')
+        advance(152)
+        restore('L45')
+        break
+      case 'squall':
+        add('G1', 16)
+        add('G2', 19)
+        break
+      case 'mirror':
+        add('G2', 37)
+        add('G3', 18)
+        break
+      case 'ice':
+        add('G3', -103)
+        add('G2', -65)
+        tie('L45')
+        advance(178)
+        restore('L65')
+        break
+      case 'eastlake':
+        tie('L714')
+        add('G1', 36)
+        break
+      case 'twin':
+        add('G1', 60)
+        advance(85)
+        acknowledge()
+        add('G5', 59)
+        add('G4', 37)
+        break
+      default:
+        throw Error('缺少专属教学路径')
+    }
+  } else if (r?.kind === 'restore') {
+    advance(scenario.events[0].at)
+    acknowledge()
+    advance(scenario.events[1].at)
+    restore(r.line)
+  } else if (r?.kind === 'transfer') {
+    advance(25)
+    close(r.tie + ':T')
+    advance(28)
+    if (desk === 'ridge') {
+      add('G3', -89)
+      add('G2', -55)
+      advance(72)
+    }
+    for (const end of [':T', ':F']) {
+      command(
+        { kind: 'switch', target: prefix + r.line + end, closed: false },
+        '已核对转供通道，按票退出检修线路'
+      )
+      advance(ep.s.t + 2)
+    }
+  } else if (r?.kind === 'support') {
+    advance(scenario.events[0].at)
+    acknowledge()
+    const backup: Record<string, string> = {
+      harbor: 'G3',
+      valley: 'G2',
+      plains: 'G2',
+      metro: 'G3',
+      works: 'G1',
+      isles: 'G2',
+      ridge: 'G1',
+      flex: 'G1',
+    }
+    add(backup[desk], r.gain + (desk === 'isles' ? 0.5 : 2))
+  } else if (r?.kind === 'pair') {
+    advance(scenario.events[0].at)
+    const weights = Object.fromEntries(r.units.map((id) => [prefix + id, 1]))
+    const total = r.units.reduce((s, id) => s + ep.grid.initial.output[prefix + id], 0)
+    command(
+      { kind: 'agc', target: 'AGC', weights, enabled: true, mw: Math.round(total + r.gain * multiplier) },
+      '双机共同跟踪新功率计划'
+    )
+  } else if (course.startsWith('peak-')) {
     advance(scenario.events[0].at)
     switch (course) {
       case 'peak-valley':
@@ -149,7 +279,7 @@ export function drill(course: string, model = modelForCourse(course), trace = fa
       case 'load':
         advance(65)
         command(
-          { kind: 'agc', target: 'AGC', weights: { G1: 0.6, G2: 0.4 }, enabled: true, mw: 472 },
+          { kind: 'agc', target: 'AGC', weights: { G1: 0.6, G2: 0.4 }, enabled: true, mw: 472 * multiplier },
           '跟随晚峰，预留向上调节空间'
         )
         advance(160)
@@ -164,6 +294,12 @@ export function drill(course: string, model = modelForCourse(course), trace = fa
         unit('G3', 179)
         unit('G2', 274)
         advance(ep.s.t + 30)
+        if (course === 'outage' && scenario.authority.joint) {
+          // Joint feeders still see low voltage after the main thermal overload
+          // clears. Verify release of the protected circuit before restoring it.
+          advance(175)
+          restore('L24')
+        }
         break
       case 'section':
         advance(20)
@@ -219,10 +355,14 @@ export function drill(course: string, model = modelForCourse(course), trace = fa
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const [course, model] = process.argv.slice(2)
-  if (course === '--verify') {
-    const results = courses.map((id) => {
+  if (course === '--verify' || course === '--joint') {
+    const joint = course === '--joint'
+    const selected = joint
+      ? catalog.filter((c) => c.model !== 'union' && c.models.includes('union')).map((c) => c.id)
+      : courses
+    const results = selected.map((id) => {
       console.error('Verifying ' + id)
-      const ep = drill(id)
+      const ep = drill(id, joint ? 'union' : undefined)
       const r = evaluate(ep)
       assert.equal(r.coverage, 1)
       assert.equal(r.mission?.stars, 3, id)

@@ -1,5 +1,6 @@
 import type { Episode, Frame } from './episode'
 import { ownerOf } from './authority'
+import type { Requirement } from './workbook'
 
 // Each condition is evaluated on measured frames, never on a command's requested set point.
 // Conditions are extra gameplay goals in the synthetic exercises, not grid operating rules.
@@ -47,6 +48,137 @@ export function objective(ep: Episode) {
       (f) => delta(f) >= target,
       (f) => '增发 ' + mw(delta(f)) + ' / 目标 ' + mw(target)
     )
+  const rubric = ep.scenario.rubric
+  const asset = (key: string) =>
+    ep.grid
+      .name(pre + key)
+      .split(' · ')
+      .at(-1)!
+  const detached = (f: Frame, key: string) => {
+    const line = f.m.network.edges.find((e) => e.id === pre + key)
+    return !!line && !line.unavailable && line.positions.length === 2 && line.positions.every((p) => !p)
+  }
+  // Each local target uses the actual province scale and starting dispatch.
+  // Observe the public meter frames, including endpoint positions and MW ramps.
+  if (rubric?.kind === 'restore') {
+    const { line } = rubric
+    return result(
+      '顺序复电',
+      '按票恢复' + asset(line) + '，先首端、后末端',
+      line,
+      (f) => closed(f, line),
+      (f) =>
+        asset(line) +
+        ' · ' +
+        (closed(f, line)
+          ? '双端合位'
+          : f.s.physical.unavailable[pre + line]
+            ? '等待检修释放'
+            : '检查两端分合位')
+    )
+  }
+  if (rubric?.kind === 'transfer') {
+    const { line, tie } = rubric
+    return result(
+      '完成检修转供',
+      '投入' + asset(tie) + '后，断开' + asset(line) + '两端',
+      tie,
+      (f) => closed(f, tie) && detached(f, line),
+      (f) =>
+        asset(tie) +
+        (closed(f, tie) ? '已接通' : '未接通') +
+        ' · ' +
+        asset(line) +
+        (detached(f, line) ? '双端断开' : '待退出')
+    )
+  }
+  if (rubric?.kind === 'support') {
+    const { unit, gain } = rubric
+    const replacement = (f: Frame) => delta(f) - change(f, unit)
+    const goal = Math.round(gain * scale)
+    return result(
+      '接替出力',
+      '除' + asset(unit) + '外，本省其余机组合计增发至少 ' + goal + ' MW',
+      unit,
+      (f) => replacement(f) + 1e-6 >= goal,
+      (f) => '已接替 ' + mw(replacement(f)) + ' / ' + goal + ' MW'
+    )
+  }
+  if (rubric?.kind === 'pair') {
+    const { units, gain } = rubric
+    const pair = (f: Frame) => units.reduce((sum, id) => sum + current(f, id), 0)
+    const goal = Math.round(pair(ep.frames[0]) + gain * scale)
+    return result(
+      '双机跟踪',
+      '仅由' + units.map(asset).join('、') + '参与 AGC，合计目标 ' + goal + ' MW，偏差不超过 0.5 MW',
+      'AGC',
+      (f) => {
+        const a = f.s.agc
+        return (
+          a.enabled &&
+          Object.values(a.weights).filter((w) => w > 0).length === units.length &&
+          units.every((id) => a.weights[pre + id] > 0) &&
+          Math.abs(a.mw - goal) < 0.01 &&
+          a.tracking != null &&
+          Math.abs(a.tracking) <= 0.5 &&
+          Math.abs(pair(f) - goal) <= 0.5
+        )
+      },
+      (f) =>
+        '指定机组 ' + mw(pair(f)) + ' / ' + goal + ' MW · ' + (f.s.agc.enabled ? 'AGC 已投入' : 'AGC 未投入')
+    )
+  }
+  if (rubric?.kind === 'regional') {
+    const measure = (r: Requirement) => {
+      const name = asset(r.id)
+      switch (r.test) {
+        case 'online':
+          return {
+            label: name + '投入',
+            ok: (f: Frame) => closed(f, r.id),
+            read: (f: Frame) => name + (closed(f, r.id) ? '已投入' : '未投入'),
+          }
+        case 'supply':
+          return {
+            label: name + '恢复供电',
+            ok: (f: Frame) => live(f, r.id),
+            read: (f: Frame) => name + (live(f, r.id) ? '有电' : '待恢复'),
+          }
+        case 'relieve': {
+          const loading = (f: Frame) => f.m.network.edges.find((e) => e.id === pre + r.id)?.loading
+          return {
+            label: name + '保持在运且负载率 ≤ ' + r.percent + '%',
+            ok: (f: Frame) => closed(f, r.id) && (loading(f) ?? Infinity) <= r.percent,
+            read: (f: Frame) => name + ' ' + (loading(f)?.toFixed(1) ?? '—') + '%',
+          }
+        }
+        default: {
+          const v = Math.round(r.mw * scale)
+          const changeBy = (f: Frame) =>
+            r.test === 'replace'
+              ? delta(f) - change(f, r.id)
+              : change(f, r.id) * (r.test === 'increase' ? 1 : -1)
+          const label =
+            r.test === 'replace'
+              ? '除' + name + '外合计增发'
+              : name + (r.test === 'increase' ? '增发' : '减发')
+          return {
+            label: label + ' ≥ ' + v + ' MW',
+            ok: (f: Frame) => changeBy(f) + 1e-6 >= v,
+            read: (f: Frame) => label + ' ' + mw(changeBy(f)),
+          }
+        }
+      }
+    }
+    const checks = rubric.requirements.map(measure)
+    return result(
+      rubric.label,
+      checks.map((r) => r.label).join('，'),
+      rubric.requirements[0].id,
+      (f) => checks.every((r) => r.ok(f)),
+      (f) => checks.map((r) => r.read(f)).join(' · ')
+    )
+  }
   switch (course.id) {
     case 'cascade': {
       const drop = Math.ceil(scale * 40),

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { Grid, demoGrid, draw, portfolio } from './model'
 import type { Authority } from './authority'
 import settings from '../data/config.json'
-import lessons from '../data/courses.json'
+import { lessons } from './workbook'
 import samples from '../data/samples.json'
 import rules from '../data/rules.json'
 
@@ -114,23 +114,26 @@ export const DirectorSchema = z
   })
   .strict()
 export type Director = z.infer<typeof DirectorSchema>
-export const courses = lessons.map(({ id, title, area, level, goal, brief, duration, model, kind }) => ({
-  id,
-  model,
-  kind,
-  models:
-    model === 'union'
-      ? ['union']
-      : model === 'county' || model === 'harbor'
-        ? ['county', 'harbor', 'lab', ...(kind === '专属' || kind === '共训' ? ['union'] : [])]
-        : [model, 'union'],
-  title,
-  area,
-  level,
-  goal,
-  brief,
-  duration,
-}))
+export const courses = lessons.map(
+  ({ id, title, area, level, goal, brief, duration, model, kind, topic, rubric }) => ({
+    id,
+    model,
+    kind,
+    topic,
+    models:
+      model === 'union'
+        ? ['union']
+        : !rubric && (model === 'county' || model === 'harbor')
+          ? ['county', 'harbor', 'lab', ...(kind === '专属' || kind === '共训' ? ['union'] : [])]
+          : [model, 'union'],
+    title,
+    area,
+    level,
+    goal,
+    brief,
+    duration,
+  })
+)
 export type Course = (typeof courses)[number]
 export const teaching = rules.map((r) => ({
   ...r,
@@ -309,6 +312,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     opts,
     authority,
     gain,
+    rubric: lesson.rubric ? structuredClone(lesson.rubric) : undefined,
     profile: grid.profile,
     model: grid.model,
     initial: grid.initial,
@@ -316,7 +320,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     course,
     hint: lesson.hint,
     events,
-    generatorVersion: 'tg-2.1',
+    generatorVersion: 'tg-2.2',
     solverVersion: 'NR-1.0',
     rules: selected,
     streams,

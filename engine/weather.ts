@@ -31,7 +31,7 @@ export function stationWeather(name: string, snapshot = 'evening', course = '') 
   const site = ['北川', '中枢', '西岭', '临海', '校核'].includes(name) ? '云港' : name
   if (!Object.hasOwn(stations, site)) throw Error('没有该区域的教学气象观测')
   const series =
-    site === '雪原' && course === 'pass'
+    site === '雪原' && ['pass', 'mirror', 'ice'].includes(course)
       ? snowPass
       : site === '朔原' && course === 'lull'
         ? windLull

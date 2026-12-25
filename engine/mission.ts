@@ -30,7 +30,16 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
   const course = ep.scenario.course.id,
     task = objective(ep),
     isLoad = !!task?.target,
-    sequence = course === 'sequence'
+    rubric = ep.scenario.rubric,
+    sequence = course === 'sequence' || rubric?.kind === 'restore',
+    pre = ep.scenario.authority?.prefix ?? '',
+    lineId = pre + (rubric?.kind === 'restore' ? rubric.line : 'L24'),
+    transfer = rubric?.kind === 'transfer' ? rubric : undefined,
+    pair = rubric?.kind === 'pair'
+  const closed = (frame: Frame, id: string) => {
+    const e = frame.m.network.edges.find((e) => e.id === pre + id)
+    return e && !e.unavailable && e.positions.every(Boolean)
+  }
   const targetGain = task?.target ?? 0
   let first: Stamp | undefined,
     response: Stamp | undefined,
@@ -59,12 +68,16 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     const a = s.alarms.find((a) => a.id === firstAlarm && a.origin === first!.v)
     if (!response) {
       if (
-        isLoad
-          ? !!dispatched && gain >= targetGain
-          : a?.acked != null && a.acked - first.t <= challenge.response
+        transfer
+          ? !!dispatched && closed(frame, transfer.tie) && closed(frame, transfer.line)
+          : pair
+            ? !!dispatched && task?.met(frame)
+            : isLoad
+              ? !!dispatched && gain >= targetGain
+              : a?.acked != null && a.acked - first.t <= challenge.response
       )
         response = stamp(frame)
-      else if (!isLoad && (!a || s.t > first.t + challenge.response)) unresolved = true
+      else if (!transfer && !pair && !isLoad && (!a || s.t > first.t + challenge.response)) unresolved = true
     }
     if (sequence)
       for (const log of frame.log) {
@@ -72,13 +85,15 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
         if (receipt?.status !== 'executed') continue
         const c = receipt.command,
           i = c.intent
-        if (i.kind !== 'switch' || !i.target.startsWith('L24:')) continue
+        if (i.kind !== 'switch' || !i.target.startsWith(lineId + ':')) continue
         if (!response || !c.ticket.trim() || !c.reason.trim() || !i.closed) ordered = 0
-        else if (i.target === 'L24:F') ordered = 1
+        else if (i.target === lineId + ':F') ordered = 1
         else if (ordered === 1) ordered = 2
       }
-    const line = sequence && frame.m.network.edges.find((e) => e.id === 'L24')
-    const live = !sequence || (ordered === 2 && line && !line.unavailable && line.positions.every(Boolean))
+    const line = sequence && frame.m.network.edges.find((e) => e.id === lineId)
+    const live =
+      (!transfer || response) &&
+      (!sequence || (ordered === 2 && line && !line.unavailable && line.positions.every(Boolean)))
     const safe =
       m.valid &&
       !m.hot &&
@@ -120,12 +135,18 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     } else if (isLoad && !response) {
       hint = '本地机组出力较初态增加 ' + targetGain.toFixed(1) + ' MW'
       focus = 'AGC'
+    } else if (transfer && (!response || !closed(f, transfer.tie))) {
+      hint = '先确保原线路在运，再接通' + ep.grid.name(pre + transfer.tie)
+      focus = pre + transfer.tie
+    } else if (transfer && task && !task.met(f)) {
+      hint = '转供已就绪，按票断开' + ep.grid.name(pre + transfer.line) + '两端'
+      focus = pre + transfer.line
     } else if (task && !task.met(f)) {
       hint = task.description
       focus = task.focus
     } else if (sequence && !stable) {
       hint = '核验闭锁、操作票和两端分合位'
-      focus = 'L24'
+      focus = lineId
     } else if (!dispatched) {
       hint = '处置工况变化，核实调度操作效果'
     } else if (met) {
@@ -138,10 +159,14 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
   }
   const items = [
     {
-      title: isLoad ? '跟上晚峰' : '及时响应',
-      description: isLoad
-        ? '负荷扰动后，本地机组实际合计出力较初态增加至少 ' + targetGain.toFixed(1) + ' MW。'
-        : '首个扰动告警出现后 ' + challenge.response + ' 秒内完成确认。',
+      title: transfer ? '备用就绪' : pair ? '投入双机' : isLoad ? '跟上晚峰' : '及时响应',
+      description: transfer
+        ? '负荷回落后，保持检修线路投入，先接通' + ep.grid.name(pre + transfer.tie) + '。'
+        : pair
+          ? '负荷变化后仅投入两台指定机组，跟踪计划值，合计偏差不超过 0.5 MW。'
+          : isLoad
+            ? '负荷扰动后，本地机组实际合计出力较初态增加至少 ' + targetGain.toFixed(1) + ' MW。'
+            : '首个扰动告警出现后 ' + challenge.response + ' 秒内完成确认。',
       done: !!response,
       missed: !response && unresolved,
       anchor: response,
@@ -150,7 +175,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       title: sequence ? '顺序复电' : task && !isLoad ? task.title : '持续复稳',
       description:
         (sequence
-          ? '确认告警，填写票号和理由，按首端、末端次序复电。'
+          ? '确认告警，填写票号和理由，按首端、末端次序恢复' + ep.grid.name(lineId) + '。'
           : task
             ? task.description + '。'
             : '完成有效调度。') +
@@ -176,7 +201,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
           title: task.title,
           description: task.description,
           reading: task.reading(f),
-          met: !!first && task.met(f),
+          met: !!first && (!transfer || !!response) && (!sequence || ordered === 2) && task.met(f),
           focus: task.focus,
         }
       : undefined,

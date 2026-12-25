@@ -1,0 +1,58 @@
+[
+  {
+    "model": "harbor",
+    "maintenance": { "tie": "L58", "line": "L48", "site": "南港码头" },
+    "restore": { "line": "L36", "release": 85 },
+    "support": { "unit": "G2", "fraction": 0.66, "gain": 35 },
+    "agc": { "units": ["G1", "G2"], "gain": 27 }
+  },
+  {
+    "model": "valley",
+    "maintenance": { "tie": "L68", "line": "L69", "site": "冷湖铝业" },
+    "restore": { "line": "L28", "release": 110 },
+    "support": { "unit": "G3", "fraction": 0.73, "gain": 39 },
+    "agc": { "units": ["G2", "G4"], "gain": 36 }
+  },
+  {
+    "model": "plains",
+    "maintenance": { "tie": "L129", "line": "L49", "site": "西部汇集站" },
+    "restore": { "line": "L45", "release": 80 },
+    "support": { "unit": "G4", "fraction": 0.40, "gain": 40 },
+    "agc": { "units": ["G2", "G6"], "gain": 45 }
+  },
+  {
+    "model": "metro",
+    "maintenance": { "tie": "L714", "line": "L45", "site": "西城商务区" },
+    "restore": { "line": "L1211", "release": 75 },
+    "support": { "unit": "G2", "fraction": 0.64, "gain": 43 },
+    "agc": { "units": ["G1", "G3"], "gain": 54 }
+  },
+  {
+    "model": "works",
+    "maintenance": { "tie": "L810", "line": "L45", "site": "精密园" },
+    "restore": { "line": "L34", "release": 95 },
+    "support": { "unit": "G2", "fraction": 0.62, "gain": 44 },
+    "agc": { "units": ["G1", "G2"], "gain": 38 }
+  },
+  {
+    "model": "isles",
+    "maintenance": { "tie": "L57", "line": "L310", "site": "北湾登陆站" },
+    "restore": { "line": "L45", "release": 135 },
+    "support": { "unit": "G3", "fraction": 0.44, "gain": 46 },
+    "agc": { "units": ["G1", "G2"], "gain": 31 }
+  },
+  {
+    "model": "ridge",
+    "maintenance": { "tie": "L45", "line": "L49", "site": "北山口" },
+    "restore": { "line": "L26", "release": 125 },
+    "support": { "unit": "G2", "fraction": 0.67, "gain": 41 },
+    "agc": { "units": ["G1", "G2"], "gain": 26 }
+  },
+  {
+    "model": "flex",
+    "maintenance": { "tie": "L714", "line": "L812", "site": "双城新区" },
+    "restore": { "line": "L34", "release": 90 },
+    "support": { "unit": "G4", "fraction": 0.38, "gain": 47 },
+    "agc": { "units": ["G1", "G5"], "gain": 72 }
+  }
+]
