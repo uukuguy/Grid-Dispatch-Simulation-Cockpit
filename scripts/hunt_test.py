@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from play_trial import open_harbor
 
 url = sys.argv[1] if len(sys.argv) > 1 else "offline"
 out = Path(os.getenv("SHOTS", "var/hunt"))
@@ -39,6 +40,7 @@ with sync_playwright() as pw:
 
     try:
         page.goto(url)
+        open_harbor(page)
         btn("振荡传播")
         btn("湾枢线振荡功率")
         btn("量测工具")

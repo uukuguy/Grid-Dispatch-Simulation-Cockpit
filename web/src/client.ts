@@ -60,7 +60,12 @@ export async function call<T>(op: string, id?: string, data?: unknown): Promise<
     '/api/' + url + query,
     get
       ? { cache: 'no-store' }
-      : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data ?? {}) }
+      : {
+          method: 'POST',
+          keepalive: op === 'pause',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data ?? {}),
+        }
   )
   if (response.ok && op === 'field') return (await response.arrayBuffer()) as T
   const result = await response.json()

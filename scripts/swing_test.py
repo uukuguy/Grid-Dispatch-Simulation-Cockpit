@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
+from play_trial import open_harbor
 
 target = sys.argv[1] if len(sys.argv) > 1 else "offline"
 out = Path(os.getenv("SHOTS", "var/swing"))
@@ -43,6 +44,7 @@ with sync_playwright() as pw:
 
     try:
         page.goto(url)
+        open_harbor(page)
         expect(page.locator(".mapNode").first).to_be_visible()
         btn("振荡传播")
         expect(page.locator(".wavePin")).to_have_count(9)

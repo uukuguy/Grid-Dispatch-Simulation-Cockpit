@@ -43,6 +43,7 @@ with sync_playwright() as pw:
     try:
         expect(page.locator(".planning")).to_be_visible()
         btn("演练中心")
+        btn("云港省调")
         expect(page.locator(".course")).to_have_count(3)
         shot("academy")
         page.locator('[data-kind="共训"]').click()

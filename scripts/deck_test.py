@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from play_trial import open_harbor
 
 url = sys.argv[1] if len(sys.argv) > 1 else "offline"
 images = Path(os.environ.get("SHOTS", "var/deck"))
@@ -23,6 +24,7 @@ with sync_playwright() as pw:
         )
         ctx.set_offline(True)
     page.goto(url)
+    open_harbor(page)
 
     def btn(name):
         page.get_by_role("button", name=name, exact=True).first.click()

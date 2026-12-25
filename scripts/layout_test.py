@@ -66,7 +66,7 @@ with sync_playwright() as pw:
         )
         ctx.set_offline(True)
     page.goto(target)
-    expect(page.locator(".mapNode").first).to_be_visible()
+    expect(page.locator(".province")).to_have_count(8)
     sizes = [(1440, 900), (1280, 720), (1920, 1080), (1024, 768), (768, 1024), (390, 844), (850, 395)]
     modes = sys.argv[1:] or [
         "harbor",
@@ -79,7 +79,7 @@ with sync_playwright() as pw:
         "flex",
         "union",
     ]
-    current = "harbor"
+    current = "union"
     for model in modes:
         resize(1440, 900)
         if model != current:

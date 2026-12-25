@@ -92,9 +92,13 @@ export function FullNetwork(props: MapProps) {
     [error, fail] = useState(''),
     [retry, reload] = useState(0)
   const [counts, setCounts] = useState([0, 0]),
-    [layer, setLayer] = useState<FieldLayer>('voltage')
+    [layer, setLayer] = useState<FieldLayer>(props.lens?.layer ?? 'voltage')
   const [viewport, resize] = useState(0),
-    [camera, settle] = useState<Camera>(home)
+    [camera, settle] = useState<Camera>(props.lens?.view === 'all' ? props.lens.camera : home)
+  useEffect(
+    () => props.remember?.({ view: 'all', area: props.area, camera, layer }),
+    [camera, layer, props.area, props.remember]
+  )
   const [hover, tip] = useState<{ index: number; x: number; y: number }>()
   const wrapper = useRef<HTMLDivElement>(null),
     base = useRef<HTMLCanvasElement>(null),

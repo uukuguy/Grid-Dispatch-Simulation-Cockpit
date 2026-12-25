@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+from play_trial import open_harbor
 
 target = sys.argv[1] if len(sys.argv) > 1 else "offline"
 out = Path(os.getenv("SHOTS", "var/navigation"))
@@ -48,6 +49,7 @@ with sync_playwright() as pw:
 
     try:
         page.goto(target)
+        open_harbor(page)
         expect(page.locator(".missionMain h2")).to_have_text("海湾保供")
         expect(page.locator(".gridIdentity")).to_contain_text("云港沿海电网")
         expect(page.locator(".gridIdentity")).to_contain_text("2,304")

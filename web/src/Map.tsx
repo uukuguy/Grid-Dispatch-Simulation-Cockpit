@@ -33,6 +33,7 @@ import districts from '../../data/region-layouts.json'
 import { placeLabels, type LabelPath } from './labelLayout'
 import { FullNetwork } from './FullNetwork'
 import { Modes } from './MapModes'
+import type { Lens } from './progress'
 import harbor from './art/harbor.webp'
 import atlas from './art/atlas.webp'
 import harborMotion from './scene.json'
@@ -136,6 +137,8 @@ const colors: Record<string, string> = {
   B8: '#c2b0ff',
 }
 export type MapProps = {
+  lens?: Lens
+  remember?: (lens: Lens) => void
   redispatch?: {
     ids: string[]
     pair?: { from: string; to: string }
@@ -511,10 +514,11 @@ function LocalMap(props: MapProps) {
     grip.current = undefined
     draw(undefined)
   }, [reset, view, area, o.id])
+  const initial = props.lens?.view === view && props.lens.area === area ? props.lens : undefined
   const [dim, setDim] = useState([1000, 730]),
-    [camera, setCam] = useState({ x: 0, y: 0, k: 1 })
+    [camera, setCam] = useState(initial?.camera ?? { x: 0, y: 0, k: 1 })
   const [hover, setHover] = useState('')
-  const [expanded, expand] = useState(false)
+  const [expanded, expand] = useState(initial?.expanded ?? false)
   const [dragging, setDrag] = useState(false)
   useLayoutEffect(() => {
     const ro = new ResizeObserver((entries) => {
@@ -525,7 +529,15 @@ function LocalMap(props: MapProps) {
     return () => ro.disconnect()
   }, [])
   const home = () => setCam({ x: 0, y: 0, k: 1 })
-  useEffect(home, [view, area, reset])
+  const lastView = useRef({ view, area, reset })
+  useLayoutEffect(() => {
+    const prev = lastView.current
+    if (prev.view !== view || prev.area !== area || prev.reset !== reset) home()
+    lastView.current = { view, area, reset }
+  }, [view, area, reset])
+  useEffect(() => {
+    if (!dragging) props.remember?.({ view, area, camera, expanded })
+  }, [view, area, camera, expanded, dragging, props.remember])
   const [width, height] = dim
   const portrait = width <= 560 && height > 450
   const compact = height < 370
@@ -647,10 +659,6 @@ function LocalMap(props: MapProps) {
     for (const c of ranked.slice(0, 4)) changed.set(c.key, c.caption)
     return changed
   }, [plan, allLines])
-  useEffect(() => {
-    expand(false)
-    setHover('')
-  }, [o.id])
   const scene = view === 'scene',
     national = view === 'national'
   const provinceIndex = area ? Number(area[1]) : 0

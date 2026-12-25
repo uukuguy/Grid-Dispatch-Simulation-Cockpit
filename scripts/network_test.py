@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from play_trial import open_harbor
 
 target = sys.argv[1] if len(sys.argv) > 1 else "offline"
 folder = Path(os.environ.get("SHOTS", "var/network"))
@@ -27,6 +28,7 @@ with sync_playwright() as p:
         )
         c.set_offline(True)
     page.goto(url)
+    open_harbor(page)
 
     def btn(t):
         page.get_by_role("button", name=t, exact=True).first.click()

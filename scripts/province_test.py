@@ -58,9 +58,8 @@ with sync_playwright() as pw:
         expect(page.locator(".missionTitle")).to_contain_text(role)
 
     try:
-        expect(page.locator(".mapNode").first).to_be_visible()
+        expect(page.locator(".province")).to_have_count(8)
         button("单令模式")
-        select_course("intertie")
         scope("跨区驰援", "云港协同")
         expect(page.locator(".mapModes").first).not_to_contain_text("云港")
         page.locator(".skip").click()

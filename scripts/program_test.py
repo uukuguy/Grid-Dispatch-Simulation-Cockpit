@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from play_trial import open_harbor
 
 url = sys.argv[1] if len(sys.argv) > 1 else "offline"
 out = Path(os.getenv("SHOTS", "var/program"))
@@ -35,6 +36,7 @@ with sync_playwright() as pw:
 
     try:
         page.goto(url)
+        open_harbor(page)
         btn("演练中心")
         btn("故障编排")
         first = page.get_by_role("group", name="事件 1")

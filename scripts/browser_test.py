@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
+from play_trial import open_harbor
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -69,6 +70,7 @@ with sync_playwright() as pw:
         if offline:
             ctx.set_offline(True)
         page.goto(url)
+        open_harbor(page)
         expect(page.locator(".deviceHero h2")).to_have_text("海湾电厂")
         assert not errors, errors
         snap("01-cockpit")

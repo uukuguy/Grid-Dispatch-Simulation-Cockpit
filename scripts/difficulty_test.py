@@ -42,6 +42,7 @@ with sync_playwright() as pw:
     try:
         page.goto(url)
         btn("演练中心")
+        btn("云港省调")
         page.locator('[data-course="outage"]').click()
         choose("跟班")
         expect(page.locator(".tierField")).to_contain_text("15 秒")

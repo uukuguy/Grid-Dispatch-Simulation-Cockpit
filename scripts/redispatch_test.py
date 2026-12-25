@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from play_trial import open_harbor
 
 url = sys.argv[1] if len(sys.argv) > 1 else "offline"
 out = Path(os.environ.get("SHOTS", "var/transfers"))
@@ -23,6 +24,7 @@ with sync_playwright() as pw:
         )
         ctx.set_offline(True)
     page.goto(url)
+    open_harbor(page)
 
     def snap(name):
         page.wait_for_timeout(270)

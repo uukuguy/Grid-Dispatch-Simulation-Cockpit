@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { PlanMemory } from './progress'
 import {
   ArrowLeft,
   ArrowRight,
@@ -47,10 +48,12 @@ export function usePlans(o: Live | undefined, watchOnly: boolean, pause: () => v
     edit(false)
     show(!!fresh(lanes[index]))
   }
-  function reset() {
-    set(empty())
+  function reset(saved?: PlanMemory) {
+    // Only intent drafts survive a reload. Predictions need a new solve at the restored version.
+    set(saved ? [{ steps: saved.steps[0] }, { steps: saved.steps[1] }] : empty())
+    if (saved) direct(saved.single)
     form(undefined)
-    pick(0)
+    pick(saved?.lane ?? 0)
     show(false)
     edit(false)
     review(false)

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import {
@@ -38,27 +38,13 @@ import { Brand, Modal, IconButton, type Panel, type View, splitId, prefix, nameO
 import { Dialogs } from './Dialogs'
 import { sound } from './audio'
 
+import { scopeKey, save, read, restoreWorkspace, resumeTarget, saveWorkspace, type Lens } from './progress'
 const defaultOptions: Create = {
-  model: 'harbor',
+  model: 'union',
   snapshot: 'evening',
   mode: 'practice',
-  course: 'outage',
+  course: 'intertie',
   seed: 20261224,
-}
-const storageKey = offline ? 'tide-file' : 'tide-server'
-const read = (key: string) => {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-function save(key: string, x: string) {
-  try {
-    localStorage.setItem(key, x)
-  } catch {
-    /* session only */
-  }
 }
 function App() {
   const [catalog, setCatalog] = useState<Catalog>()
@@ -87,6 +73,8 @@ function App() {
   const [replaying, setReplaying] = useState(false)
   const [filter, setFilter] = useState({ region: '', kv: '', flows: true, labels: true })
   const [mobile, setMobile] = useState(false)
+  const [lens, remember] = useState<Lens>()
+  const preferenceFailure = useRef(false)
   const latest = useRef<Live | undefined>(undefined),
     audioEnabled = useRef(audio),
     requested = useRef(0)
@@ -158,10 +146,11 @@ function App() {
     latest.current = next
     setLive(next)
   }
-  function enter(next: Live, initial?: View) {
-    plans.reset()
+  function enter(next: Live, initial?: View, actor = catalog?.actor.id) {
+    const saved = actor ? restoreWorkspace(scopeKey(actor, offline), next) : undefined
+    plans.reset(saved?.plans)
+    remember(saved?.lens)
     accept(next)
-    save(storageKey, next.id)
     setPast(undefined)
     setReport(undefined)
     setReplaying(false)
@@ -180,38 +169,51 @@ function App() {
       storage: 'G1',
     }
     setView(
-      national
-        ? initial === 'all'
-          ? 'all'
-          : 'national'
-        : (initial ?? (next.profile.id === 'lab' ? 'wiring' : 'scene'))
+      saved?.view ??
+        (national
+          ? initial === 'all'
+            ? 'all'
+            : 'national'
+          : (initial ?? (next.profile.id === 'lab' ? 'wiring' : 'scene')))
     )
     const incident =
       (next.mission?.budget || next.mission?.training.tier === 'guided') &&
       next.alarms.find((a) => a.acked === null && /^(trip|derate):/.test(a.id))
     setSelected(
-      incident ? incident.target : region + (defaultAsset[next.course.id] ?? (national ? 'D10' : 'G2'))
+      saved?.selected ??
+        (incident ? incident.target : region + (defaultAsset[next.course.id] ?? (national ? 'D10' : 'G2')))
     )
-    setArea(region)
+    setArea(saved?.area ?? region)
     setLibraryDesk(undefined)
     setMobile(false)
     home((v) => v + 1)
     setPanel(null)
-    setFilter({ region: '', kv: '', flows: true, labels: true })
+    setFilter(saved?.filter ?? { region: '', kv: '', flows: true, labels: true })
   }
   useEffect(() => {
     void (async () => {
       try {
         const c = await call<Catalog>('models')
         setCatalog(c)
-        const id = read(storageKey)
         const list = await call<Listing[]>('list')
-        const last = list.find((s) => s.id === id)
-        const res = last
+        const last = resumeTarget(list, c.actor.id, offline)
+        let res = last
           ? await call<Live>('observation', last.id)
           : await call<Live>('new', undefined, { options: defaultOptions })
-        enter(res)
-        if (!c.persistent) notify('本次为临时练习，浏览器未开放持久存储', 'error')
+        if (res.mode === 'practice' && res.phase === 'running' && res.canPause)
+          res = await call<Live>('pause', res.id, {})
+        enter(res, undefined, c.actor.id)
+        if (!c.persistent) notify('临时练习 · 请在复盘档案下载备份，关闭页面后记录会丢失', 'error')
+        else if (last)
+          notify(
+            '已恢复 · ' +
+              res.authority.label +
+              ' · ' +
+              res.course.title +
+              ' · ' +
+              (res.phase === 'paused' ? '已暂停' : '查看记录'),
+            'ok'
+          )
       } catch (e) {
         setError((e as Error).message)
       }
@@ -231,9 +233,64 @@ function App() {
   const ended = !!o && ['finished', 'truncated'].includes(o.phase),
     readOnly = ended || !!past || busy || !up
   const plans = usePlans(o, !!past || ended || !up || o?.phase === 'exception', () => run('pause'))
+  useLayoutEffect(() => {
+    if (!catalog || !live || past) return
+    const key = scopeKey(catalog.actor.id, offline)
+    const pointer = save(key, live.id)
+    const stored =
+      live.mode !== 'practice' ||
+      saveWorkspace(key, live.id, {
+        area,
+        view,
+        selected,
+        filter,
+        lens,
+        plans: {
+          single: plans.single,
+          lane: plans.lane,
+          steps: [plans.lanes[0].steps, plans.lanes[1].steps],
+        },
+      })
+    if ((!pointer || !stored) && !preferenceFailure.current) {
+      preferenceFailure.current = true
+      notify('浏览器未能保存视角与草案，请检查本地存储权限和可用空间', 'error')
+    }
+  }, [catalog, live?.id, past, area, view, selected, filter, lens, plans.single, plans.lane, plans.lanes])
+  useEffect(() => {
+    let pausing = false
+    const suspend = () => {
+      const current = latest.current
+      if (
+        pausing ||
+        !current ||
+        current.mode !== 'practice' ||
+        current.phase !== 'running' ||
+        !current.canPause
+      )
+        return
+      pausing = true
+      void call<Live>('pause', current.id, {})
+        .then((next) => {
+          if (latest.current?.id === next.id) accept(next)
+        })
+        .catch(() => notify('切到后台时未能暂停，请核对最新进度', 'error'))
+        .finally(() => {
+          pausing = false
+        })
+    }
+    const onVisibility = () => {
+      if (document.hidden) suspend()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', suspend)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', suspend)
+    }
+  }, [])
   function open(p: Panel) {
     if (
-      (p === 'waves' || p === 'library' || p === 'quick' || p === 'guide') &&
+      (p === 'waves' || p === 'library' || p === 'quick' || p === 'guide' || p === 'archive') &&
       !past &&
       live?.phase === 'running' &&
       live.canPause
@@ -454,7 +511,10 @@ function App() {
   }
   function archive(id: string, finished: boolean) {
     void work(async () => {
-      const res = await call<Live>('observation', id)
+      if (live?.phase === 'running' && live.canPause) await call('pause', live.id, {})
+      let res = await call<Live>('observation', id)
+      if (res.mode === 'practice' && res.phase === 'running' && res.canPause)
+        res = await call<Live>('pause', res.id, {})
       enter(res)
       if (finished) await getReport(res)
     })
@@ -586,8 +646,11 @@ function App() {
         <div className="field">
           <div className="board">
             <GridMap
+              key={o.id}
               {...{
                 o,
+                lens,
+                remember: past ? undefined : remember,
                 view,
                 setView: changeView,
                 showProvince,
