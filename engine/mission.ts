@@ -1,11 +1,10 @@
 import type { Episode, Frame } from './episode'
 import { objective } from './objective'
+import { checkpoints, stamp, type Stamp } from './checkpoints'
 
 // Practice milestones only consume the observations at or before the displayed version.
 // They have no authority over the physical simulation, compliance findings or exam marks.
-export const challenge = { hold: 30, response: 60, loadGain: 0.04, version: 'practice-2' }
-type Stamp = { v: number; t: number }
-const stamp = (f: Frame): Stamp => ({ v: f.s.v, t: f.s.t })
+export const challenge = { hold: 30, response: 60, loadGain: 0.04, version: 'practice-3' }
 export function changed(f: Frame, prev: Frame) {
   for (const l of f.log) {
     const a = l.receipt
@@ -29,6 +28,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
   const f = frames[v]
   const course = ep.scenario.course.id,
     task = objective(ep),
+    milestones = checkpoints(ep.scenario, task),
     isLoad = !!task?.target,
     rubric = ep.scenario.rubric,
     sequence = course === 'sequence' || rubric?.kind === 'restore',
@@ -127,6 +127,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     exposed = !!incident && (!withinLimits || !!targetMissed)
     if (!dispatched || !live || !safe || s.pending.length || targetMissed) stable = undefined
     else if (!stable) stable = stamp(frame)
+    if (dispatched) milestones.verify(frame, ordered, safe, !!stable && s.t - stable.t >= challenge.hold)
   }
   const m = f.m.summary
   const hold = stable ? f.s.t - stable.t : 0
@@ -228,6 +229,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
   ]
   return {
     version: challenge.version,
+    progress: milestones.finish(f, response, unresolved, dispatched, challenge.hold, full, complete),
     budget: incident
       ? { exposure, used, exposed, spent, riskSeconds: incident.riskSeconds, orders: incident.orders }
       : undefined,

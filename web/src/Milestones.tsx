@@ -1,4 +1,17 @@
-import { Star, Flag, ArrowUpRight, Timer, BadgeCheck, Play, Trophy } from 'lucide-react'
+import './progress.css'
+import {
+  Check,
+  RotateCcw,
+  Circle,
+  Minus,
+  Star,
+  Flag,
+  ArrowUpRight,
+  Timer,
+  BadgeCheck,
+  Play,
+  Trophy,
+} from 'lucide-react'
 import type { Mission } from '../../engine/mission'
 import { time, num, type Panel } from './ui'
 import type { Live } from '../../engine/runtime'
@@ -13,6 +26,84 @@ export function Stars({ value }: { value: number }) {
         <Star key={n} className={value >= n ? 'lit' : ''} strokeWidth={1.8} />
       ))}
     </span>
+  )
+}
+
+export function StageCount({ goal }: { goal: Mission }) {
+  const { reached, list, lost } = goal.progress
+  return (
+    <span
+      className={'stageCount' + (lost ? ' slipped' : '')}
+      aria-label={
+        '已达成 ' + reached + ' / ' + list.length + ' 项' + (lost ? '，其中 ' + lost + ' 项待恢复' : '')
+      }
+      title={lost ? lost + ' 项已达成后回落' : '阶段目标'}
+    >
+      {lost > 0 && <RotateCcw size={12} />}
+      <b>{reached}</b>/{list.length}
+    </span>
+  )
+}
+
+function Checkpoints({ goal, seek }: { goal: Mission; seek?: (v: number) => void }) {
+  const { list, lost, gap } = goal.progress
+  return (
+    <section className="objectives" aria-label="阶段目标">
+      <div className="phaseHead">
+        <strong>
+          阶段目标 <StageCount goal={goal} />
+        </strong>
+        <small>
+          {gap
+            ? '遥测中断 · 复稳重新计时'
+            : lost
+              ? lost + ' 项回落，需重新满足'
+              : seek
+                ? '点击时间回放首次达成'
+                : '记录首次达成时间'}
+        </small>
+      </div>
+      <div className="phaseBar" aria-hidden="true">
+        {list.map((p) => (
+          <i key={p.id} data-state={p.live ? 'live' : p.anchor ? 'lost' : p.missed ? 'missed' : 'pending'} />
+        ))}
+      </div>
+      <ol>
+        {list.map((p) => {
+          const state = p.live ? 'live' : p.anchor ? 'lost' : p.missed ? 'missed' : 'pending'
+          const Icon = p.live ? Check : p.anchor ? RotateCcw : p.missed ? Minus : Circle
+          const lapse = gap ? '待复核' : p.id === 'hold' ? '中断' : '回落'
+          const label = p.live ? '达成' : p.anchor ? lapse : p.missed ? '错过' : '未完成'
+          return (
+            <li key={p.id} data-state={state}>
+              <Icon size={15} aria-label={label} />
+              <span>
+                {p.title}
+                {p.reading && p.reading !== p.title && !p.reading.startsWith(p.title + ' ') ? (
+                  <small>{p.reading}</small>
+                ) : null}
+              </span>
+              {p.anchor ? (
+                <>
+                  {!p.live && <em>{lapse}</em>}
+                  {seek ? (
+                    <button title={'回放首次达成 · ' + p.title} onClick={() => seek(p.anchor!.v)}>
+                      {time(p.anchor.t)}
+                      <Play size={12} />
+                    </button>
+                  ) : (
+                    <time>{time(p.anchor.t)}</time>
+                  )}
+                </>
+              ) : (
+                <em>{p.missed ? '已错过' : seek ? '未达成' : '待核实'}</em>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      <small>按实际回报记录。首次达成会保留，交班星以交班时状态为准。</small>
+    </section>
   )
 }
 
@@ -39,6 +130,7 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
           {goal.budget.spent && <p className="amber">本局已超出三星限额，仍可继续恢复供电。</p>}
         </div>
       )}
+      <Checkpoints goal={goal} seek={seek} />
       {goal.items.map((item, n) => {
         const Icon = icons[n]
         const canPlay = !!(seek && item.anchor)
@@ -91,17 +183,22 @@ export function TaskPrompt({ o, open }: { o: Live; open: (panel: Panel) => void 
     ? '已交班 · 查看复盘'
     : risks.length
       ? risks.join(' · ')
-      : goal.budget && goal.detail && !goal.detail.met
-        ? goal.detail.reading
-        : goal.hold > 0
-          ? '连续复稳 ' + Math.min(goal.hold, goal.required) + ' / ' + goal.required + ' 秒'
-          : o.course.goal
+      : goal.progress.gap
+        ? '遥测缺失 · 复稳计时中断'
+        : goal.progress.lost && !goal.hold
+          ? '目标回落 · ' + goal.progress.list.find((p) => p.anchor && !p.live)?.title
+          : (goal.budget || goal.dispatched) && goal.detail && !goal.detail.met
+            ? goal.detail.reading
+            : goal.hold > 0
+              ? '连续复稳 ' + Math.min(goal.hold, goal.required) + ' / ' + goal.required + ' 秒'
+              : o.course.goal
   return (
     <button
       className={'taskPrompt ' + (risks.length ? 'amber' : goal.hold > 0 ? 'mint' : '')}
       title={line}
       onClick={() => open(goal.complete ? 'report' : 'guide')}
     >
+      <StageCount goal={goal} />
       <span>{line}</span>
       <ArrowUpRight />
     </button>

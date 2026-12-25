@@ -4,6 +4,7 @@ import type { Requirement } from './workbook'
 
 // Each condition is evaluated on measured frames, never on a command's requested set point.
 // Conditions are extra gameplay goals in the synthetic exercises, not grid operating rules.
+export type Criterion = { label: string; ok: (f: Frame) => boolean; read: (f: Frame) => string }
 export function objective(ep: Episode) {
   const { authority: desk, course, gain } = ep.scenario,
     base = ep.frames[0].m
@@ -29,8 +30,10 @@ export function objective(ep: Episode) {
     description: string,
     focus: string,
     met: (f: Frame) => boolean,
-    reading: (f: Frame) => string
+    reading: (f: Frame) => string,
+    steps: Criterion[] = [{ label: description, ok: met, read: reading }]
   ) => ({
+    steps,
     title,
     description,
     focus: focus === 'AGC' ? focus : pre + focus,
@@ -40,6 +43,25 @@ export function objective(ep: Episode) {
     delta,
   })
   const mw = (p: number) => (Number.isFinite(p) ? p.toFixed(1) + ' MW' : '量测待核')
+  const split = (title: string, description: string, focus: string, steps: Criterion[]) =>
+    result(
+      title,
+      description,
+      focus,
+      (f) => steps.every((s) => s.ok(f)),
+      (f) => steps.map((s) => s.read(f)).join(' · '),
+      steps
+    )
+  const yesNo = (label: string, ok: (f: Frame) => boolean): Criterion => ({
+    label,
+    ok,
+    read: (f) => label + (ok(f) ? ' ✓' : ' 待核'),
+  })
+  const minimum = (label: string, value: (f: Frame) => number, threshold: number): Criterion => ({
+    label: label + ' ≥ ' + mw(threshold),
+    ok: (f) => value(f) >= threshold,
+    read: (f) => label + ' ' + mw(value(f)),
+  })
   const crisis = ep.scenario.rubric
   if (crisis?.kind === 'incident') {
     const value = (f: Frame) =>
@@ -57,7 +79,14 @@ export function objective(ep: Episode) {
       'SYSTEM',
       (f) => value(f) <= crisis.limit + 1e-6,
       (f) =>
-        label + ' ' + (Number.isFinite(value(f)) ? value(f).toFixed(1) : '—') + ' / ' + crisis.limit + unit
+        label + ' ' + (Number.isFinite(value(f)) ? value(f).toFixed(1) : '—') + ' / ' + crisis.limit + unit,
+      [
+        {
+          label: label + ' ≤ ' + crisis.limit + unit,
+          ok: (f) => value(f) <= crisis.limit + 1e-6,
+          read: (f) => label + ' ' + (Number.isFinite(value(f)) ? value(f).toFixed(1) + unit : '—'),
+        },
+      ]
     )
   }
   if (target > 0)
@@ -191,33 +220,30 @@ export function objective(ep: Episode) {
       }
     }
     const checks = rubric.requirements.map(measure)
-    return result(
-      rubric.label,
-      checks.map((r) => r.label).join('，'),
-      rubric.requirements[0].id,
-      (f) => checks.every((r) => r.ok(f)),
-      (f) => checks.map((r) => r.read(f)).join(' · ')
-    )
+    return split(rubric.label, checks.map((r) => r.label).join('，'), rubric.requirements[0].id, checks)
   }
   switch (course.id) {
     case 'cascade': {
       const drop = Math.ceil(scale * 40),
         gain = Math.ceil(scale * 30)
-      return result(
-        '梯级调配',
-        '高坝减发至少 ' + drop + ' MW，青峡与江湾合计增发至少 ' + gain + ' MW',
-        'G3',
-        (f) => change(f, 'G3') <= -drop && change(f, 'G2') + change(f, 'G4') >= gain,
-        (f) => '高坝减发 ' + mw(-change(f, 'G3')) + ' · 下游增发 ' + mw(change(f, 'G2') + change(f, 'G4'))
-      )
+      return split('梯级调配', '高坝减发至少 ' + drop + ' MW，青峡与江湾合计增发至少 ' + gain + ' MW', 'G3', [
+        minimum('高坝减发', (f) => -change(f, 'G3'), drop),
+        minimum('下游增发', (f) => change(f, 'G2') + change(f, 'G4'), gain),
+      ])
     }
     case 'lull':
-      return result(
+      return split(
         '风电补缺',
-        '苍原热电增发至少 ' + Math.round(65 * scale) + ' MW，本地出力缺额低于初始负荷的 4%',
+        '苍原热电增发至少 ' + Math.round(65 * scale) + ' MW，本地出力缺额不超过初始负荷的 4%',
         'G2',
-        (f) => change(f, 'G2') >= Math.round(65 * scale) && delta(f) >= -demand * 0.04,
-        (f) => '热电增发 ' + mw(change(f, 'G2')) + ' · 缺额 ' + mw(Math.max(0, -delta(f)))
+        [
+          minimum('热电增发', (f) => change(f, 'G2'), Math.round(65 * scale)),
+          {
+            label: '本地出力缺额 ≤ 初始负荷的 4%',
+            ok: (f) => delta(f) >= -demand * 0.04,
+            read: (f) => '缺额 ' + mw(Math.max(0, -delta(f))),
+          },
+        ]
       )
     case 'downtown':
       return result(
@@ -236,72 +262,53 @@ export function objective(ep: Episode) {
         (f) => '精密园失供 ' + mw(f.m.zones[pre + 'B8']?.unserved)
       )
     case 'island':
-      return result(
-        '群岛复电',
-        '由南湾恢复离岛医院、南屿城区及海洋观测站供电',
-        'L57',
-        (f) => closed(f, 'L57') && ['B8', 'B11', 'B12'].every((k) => live(f, k)),
-        (f) => '备用海缆 ' + (closed(f, 'L57') ? '已接通' : '未接通')
-      )
+      return split('群岛复电', '由南湾恢复离岛医院、南屿城区及海洋观测站供电', 'L57', [
+        yesNo('备用海缆接通', (f) => closed(f, 'L57')),
+        ...['B8', 'B11', 'B12'].map((k) => yesNo(asset(k) + '复电', (f) => live(f, k))),
+      ])
     case 'pass': {
       const flow = (f: Frame) => f.m.sections.find((s) => s.id === pre + 'RIDGE')?.flow ?? NaN
       const goal = Math.floor(flow(ep.frames[0]) * 0.88)
-      return result(
-        '越岭分流',
-        '投入山口备用线，越岭外送降至 ' + goal + ' MW 以内',
-        'L45',
-        (f) => closed(f, 'L45') && Math.abs(flow(f)) <= goal,
-        (f) => '越岭外送 ' + mw(flow(f)) + ' / ' + goal + ' MW'
+      return split('越岭分流', '投入山口备用线，越岭外送降至 ' + goal + ' MW 以内', 'L45', [
+        yesNo('山口备用线投入', (f) => closed(f, 'L45')),
+        {
+          label: '越岭外送 ≤ ' + goal + ' MW',
+          ok: (f) => Math.abs(flow(f)) <= goal,
+          read: (f) => '越岭外送 ' + mw(flow(f)) + ' / ' + goal + ' MW',
+        },
+      ])
+    }
+    case 'storage': {
+      const pump = Math.round(20 * scale),
+        other = Math.round(10 * scale)
+      return split(
+        '联合调峰',
+        '星河上下库各增发至少 ' + pump + ' MW，常规电源合计增发至少 ' + other + ' MW',
+        'G1',
+        [
+          minimum('上库增发', (f) => change(f, 'G1'), pump),
+          minimum('下库增发', (f) => change(f, 'G5'), pump),
+          minimum('常规电源增发', (f) => change(f, 'G2') + change(f, 'G4'), other),
+        ]
       )
     }
-    case 'storage':
-      return result(
-        '联合调峰',
-        '星河上下库各增发至少 ' +
-          Math.round(20 * scale) +
-          ' MW，常规电源合计增发至少 ' +
-          Math.round(10 * scale) +
-          ' MW',
-        'G1',
-        (f) =>
-          Math.min(change(f, 'G1'), change(f, 'G5')) >= Math.round(20 * scale) &&
-          change(f, 'G2') + change(f, 'G4') >= Math.round(10 * scale),
-        (f) => '上库增发 ' + mw(change(f, 'G1')) + ' · 下库增发 ' + mw(change(f, 'G5'))
-      )
-    case 'intertie':
-      return result(
-        '受端驰援',
-        '云港增发至少 180 MW，恢复云港交流受入断面裕度',
-        'EAST',
-        (f) =>
-          ['G1', 'G2', 'G3'].reduce((s, id) => s + change(f, id), 0) >= 180 &&
-          Math.abs(f.m.sections.find((s) => s.id === 'EAST')?.flow ?? Infinity) <= 340,
-        (f) => '云港增发 ' + mw(['G1', 'G2', 'G3'].reduce((s, id) => s + change(f, id), 0)) + ' / 180 MW'
-      )
+    case 'intertie': {
+      const flow = (f: Frame) => Math.abs(f.m.sections.find((s) => s.id === 'EAST')?.flow ?? NaN)
+      return split('受端驰援', '云港增发至少 180 MW，恢复云港交流受入断面裕度', 'EAST', [
+        minimum('云港增发', (f) => ['G1', 'G2', 'G3'].reduce((s, id) => s + change(f, id), 0), 180),
+        { label: '云港交流受入 ≤ 340 MW', ok: (f) => flow(f) <= 340, read: (f) => '交流受入 ' + mw(flow(f)) },
+      ])
+    }
     case 'northbound':
-      return result(
-        '交直流协同',
-        '朔星直流实送至少 480 MW，星岚科创燃机增发至少 160 MW',
-        'D23',
-        (f) => (f.m.dc.find((d) => d.id === 'D23')?.p ?? -Infinity) >= 480 && change(f, 'A3-G3') >= 160,
-        (f) =>
-          '朔星实送 ' +
-          mw(f.m.dc.find((d) => d.id === 'D23')?.p ?? NaN) +
-          ' · 燃机增发 ' +
-          mw(change(f, 'A3-G3'))
-      )
+      return split('交直流协同', '朔星直流实送至少 480 MW，星岚科创燃机增发至少 160 MW', 'D23', [
+        minimum('朔星实送', (f) => f.m.dc.find((d) => d.id === 'D23')?.p ?? NaN, 480),
+        minimum('燃机增发', (f) => change(f, 'A3-G3'), 160),
+      ])
     case 'loop':
-      return result(
-        '北环复联',
-        '恢复雪原朔原交流线，岚港直流实送至少 555 MW',
-        'X62',
-        (f) => closed(f, 'X62') && (f.m.dc.find((d) => d.id === 'D10')?.p ?? -Infinity) >= 555,
-        (f) =>
-          '北环' +
-          (closed(f, 'X62') ? '已联通' : '未复联') +
-          ' · 岚港实送 ' +
-          mw(f.m.dc.find((d) => d.id === 'D10')?.p ?? NaN)
-      )
+      return split('北环复联', '恢复雪原朔原交流线，岚港直流实送至少 555 MW', 'X62', [
+        yesNo('北环联通', (f) => closed(f, 'X62')),
+        minimum('岚港实送', (f) => f.m.dc.find((d) => d.id === 'D10')?.p ?? NaN, 555),
+      ])
     default:
       return undefined
   }

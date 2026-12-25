@@ -115,6 +115,32 @@ function App() {
         if (audioEnabled.current) sound('start')
         notify('已连续复稳 ' + next.mission.required + ' 秒 · 继续监视至交班', 'ok')
       }
+      const goal = next.mission
+      if (
+        goal &&
+        prior.mission &&
+        next.phase !== 'truncated' &&
+        next.phase !== 'finished' &&
+        !goal.items[1].done
+      ) {
+        const prev = prior.mission.progress
+        const passed = goal.progress.list.filter(
+          (p, i) => p.anchor && !prev.list[i]?.anchor && p.id.startsWith('criterion-')
+        )
+        const lost = goal.progress.list.find((p, i) => p.anchor && !p.live && prev.list[i]?.live)
+        if (lost) notify('需重新核实 · ' + lost.title)
+        else if (passed.length)
+          notify(
+            '达成 ' +
+              goal.progress.reached +
+              '/' +
+              goal.progress.list.length +
+              ' · ' +
+              passed[0].title +
+              (passed.length > 1 ? ' 等 ' + passed.length + ' 项' : ''),
+            'ok'
+          )
+      }
       const r = next.receipts.find(
         (r) =>
           ['failed', 'executed'].includes(r.status) &&

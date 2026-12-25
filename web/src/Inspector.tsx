@@ -1,6 +1,6 @@
 import { EventStrip } from './Hud'
 import { deskContext, provinceMeasurements } from './province'
-import { Stars, TaskPrompt } from './Milestones'
+import { Stars, TaskPrompt, StageCount } from './Milestones'
 import { PlanBoard, type Plans } from './Plans'
 import { blocked } from '../../engine/authority'
 import { call } from './client'
@@ -503,6 +503,7 @@ export function Inspector({
             <h2>{o.course.title}</h2>
             {o.mission ? (
               <button className="starsButton" onClick={() => open('guide')} title="查看练习进度">
+                <StageCount goal={o.mission} />
                 <Stars value={o.mission.stars} />
               </button>
             ) : (
