@@ -1,0 +1,176 @@
+import type { Episode, Frame } from './episode'
+
+// Practice milestones only consume the observations at or before the displayed version.
+// They have no authority over the physical simulation, compliance findings or exam marks.
+export const challenge = { hold: 30, response: 60, loadGain: 0.04, version: 'practice-1' }
+type Stamp = { v: number; t: number }
+const stamp = (f: Frame): Stamp => ({ v: f.s.v, t: f.s.t })
+export function changed(f: Frame, prev: Frame) {
+  for (const l of f.log) {
+    const a = l.receipt
+    if (!a || a.status !== 'executed') continue
+    const i = a.command.intent
+    if (i.kind === 'switch') return true
+    if (i.kind === 'generator' || i.kind === 'dc') {
+      const asset =
+        i.kind === 'generator'
+          ? prev.m.units.find((u) => u.id === i.target)
+          : prev.m.dc.find((d) => d.id === i.target)
+      if (asset && Math.abs(i.mw - asset.target) > 0.01) return true
+    }
+    if (i.kind === 'agc' && i.enabled && Math.abs(f.s.agc.tracking ?? 0) > 0.01) return true
+  }
+  return false
+}
+export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
+  if (ep.exam || ep.scenario.source === '教员编排') return undefined
+  const { frames } = ep
+  const f = frames[v]
+  const course = ep.scenario.course.id,
+    isLoad = course === 'load',
+    sequence = course === 'sequence'
+  const targetGain = frames[0].m.summary.demand * challenge.loadGain
+  let first: Stamp | undefined,
+    response: Stamp | undefined,
+    dispatched: Stamp | undefined,
+    stable: Stamp | undefined
+  let ordered = 0
+  let firstAlarm = '',
+    firstDevice = '',
+    unresolved = false,
+    invalid = false
+  for (let j = 1; j <= v; j++) {
+    const frame = frames[j],
+      m = frame.m.summary,
+      s = frame.s
+    const disturbance = frame.log.find((l) => l.kind === 'disturbance')
+    if (!first && disturbance) {
+      first = stamp(frame)
+      const alarm = s.alarms.find((a) => a.target === disturbance.target && a.origin === j)
+      firstAlarm = alarm?.id ?? ''
+      firstDevice = disturbance.target
+    }
+    if (!m.valid || m.unknown > 0 || m.unverified) invalid = true
+    if (!dispatched && (first || isLoad) && changed(frame, frames[j - 1])) dispatched = stamp(frame)
+    if (!first) continue
+    const gain = (m.generation ?? -Infinity) - (frames[0].m.summary.generation ?? 0)
+    const a = s.alarms.find((a) => a.id === firstAlarm && a.origin === first!.v)
+    if (!response) {
+      if (
+        isLoad
+          ? !!dispatched && gain >= targetGain
+          : a?.acked != null && a.acked - first.t <= challenge.response
+      )
+        response = stamp(frame)
+      else if (!isLoad && (!a || s.t > first.t + challenge.response)) unresolved = true
+    }
+    if (sequence)
+      for (const log of frame.log) {
+        const receipt = log.receipt
+        if (receipt?.status !== 'executed') continue
+        const c = receipt.command,
+          i = c.intent
+        if (i.kind !== 'switch' || !i.target.startsWith('L24:')) continue
+        if (!response || !c.ticket.trim() || !c.reason.trim() || !i.closed) ordered = 0
+        else if (i.target === 'L24:F') ordered = 1
+        else if (ordered === 1) ordered = 2
+      }
+    const line = sequence && frame.m.network.edges.find((e) => e.id === 'L24')
+    const live = !sequence || (ordered === 2 && line && !line.unavailable && line.positions.every(Boolean))
+    const safe =
+      m.valid &&
+      !m.hot &&
+      !m.voltageCount &&
+      !m.exchangeExceeded &&
+      !m.reserveLow &&
+      !m.unserved &&
+      !m.unknown &&
+      !m.unverified &&
+      !Object.values(s.physical.missing).some(Boolean) &&
+      Math.abs(s.agc.shortfall) < 1e-5
+    if (!dispatched || !live || !safe || s.pending.length) stable = undefined
+    else if (!stable) stable = stamp(frame)
+  }
+  const m = f.m.summary
+  const hold = stable ? f.s.t - stable.t : 0
+  const met = hold >= challenge.hold
+  const complete = f.s.t === ep.scenario.config.duration && f.s.phase === 'truncated'
+  const full = !!(met && response && complete && !invalid && !ruleViolation && ep.scenario.rules.length)
+  const current = f.s.alarms.find((a) => a.id === firstAlarm && a.origin === first?.v)
+  const risk = f.s.alarms.find((a) =>
+    /^(heat|loss|voltage|section|quality|exchange|qexchange|reserve|agc|island|solver)/.test(a.id)
+  )
+  let focus: string | undefined
+  let hint = ep.scenario.course.goal
+  if (first) {
+    if (!response && current && current.acked === null && !unresolved) {
+      hint = '确认首个扰动告警 · 剩余 ' + Math.max(0, challenge.response - (f.s.t - first.t)) + ' 秒'
+      focus = firstDevice
+    } else if (!m.valid || m.unknown || m.unverified) {
+      hint = '供电结果待核，检查求解和孤岛状态'
+      focus = risk?.target
+    } else if (m.unserved > 0) {
+      hint = '核对失供区域，优先恢复重要负荷'
+      focus = f.s.alarms.find((a) => a.id.startsWith('loss:'))?.target
+    } else if (risk) {
+      hint = risk.text
+      focus = risk.target
+    } else if (isLoad && !response) {
+      hint = '本地机组出力较初态增加 ' + targetGain.toFixed(1) + ' MW'
+      focus = 'AGC'
+    } else if (sequence && !stable) {
+      hint = '核验闭锁、操作票和两端分合位'
+      focus = 'L24'
+    } else if (!dispatched) {
+      hint = '处置工况变化，核实调度操作效果'
+    } else if (met) {
+      hint = complete ? '本班已结束 · 查看练习成果' : '主网已复稳，继续监视至交班'
+    } else if (stable) {
+      hint = '连续复稳 ' + hold + ' / ' + challenge.hold + ' 秒'
+    } else if (f.s.pending.length) {
+      hint = '指令待执行，关注生效时刻'
+    }
+  }
+  const items = [
+    {
+      title: isLoad ? '跟上晚峰' : '及时响应',
+      description: isLoad
+        ? '负荷扰动后，本地机组实际合计出力较初态增加至少 ' + targetGain.toFixed(1) + ' MW。'
+        : '首个扰动告警出现后 ' + challenge.response + ' 秒内完成确认。',
+      done: !!response,
+      missed: !response && unresolved,
+      anchor: response,
+    },
+    {
+      title: sequence ? '顺序复电' : '持续复稳',
+      description:
+        (sequence ? '确认告警，填写票号和理由，按首端、末端次序复电。' : '完成有效调度。') +
+        '保持全网供电且已建模指标无越限 ' +
+        challenge.hold +
+        ' 秒。',
+      done: met,
+      missed: false,
+      anchor: met ? stable : undefined,
+    },
+    {
+      title: '守到交班',
+      description: '值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。',
+      done: full,
+      missed: invalid || ruleViolation,
+      anchor: full ? stamp(f) : undefined,
+    },
+  ]
+  return {
+    version: challenge.version,
+    items,
+    stars: items.filter((i) => i.done).length,
+    first,
+    hold,
+    required: challenge.hold,
+    dispatched,
+    hint,
+    focus,
+    complete,
+  }
+}
+export type Mission = NonNullable<ReturnType<typeof mission>>

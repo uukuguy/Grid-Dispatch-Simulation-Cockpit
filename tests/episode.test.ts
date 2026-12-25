@@ -84,7 +84,7 @@ test('ENS is integrated over known intervals; acknowledging never repairs a line
   e.command(cmd(e, { kind: 'ack', target: 'trip:L65' }))
   assert.ok(e.s.physical.unavailable.L65)
   e.advance(5)
-  assert.ok(Math.abs(evaluate(e).metrics.ens - (m.unserved * 5) / 3600) < 1e-8)
+  assert.ok(Math.abs(evaluate(e).metrics.ens! - (m.unserved * 5) / 3600) < 1e-8)
   e.command(cmd(e, close('C45')))
   e.advance(3)
   assert.equal(e.current.m.summary.unserved, 0)

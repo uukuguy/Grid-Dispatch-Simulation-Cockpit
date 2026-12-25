@@ -1,3 +1,4 @@
+import { mission, changed } from './mission'
 import { publicProfile } from './model'
 import type { Episode, Frame } from './episode'
 import type { Scenario } from './scenario'
@@ -131,7 +132,12 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
     outage = 0,
     agc = 0,
     initialLoss = 0,
-    expanded = 0
+    expanded = 0,
+    missingSeconds = 0,
+    unknownFrames = 0,
+    islandSeconds = 0,
+    unverifiedSeconds = 0,
+    emergencySeconds = 0
   let heatPenalty = 0,
     voltagePenalty = 0,
     peak = 0,
@@ -154,9 +160,14 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
     const delta = Math.max(0, m.unserved - (prior?.unserved ?? 0))
     if (incident || i === 0) initialLoss += delta
     else if (f.log.some((l) => l.kind === 'device')) expanded += delta
-    if (f.s.alarms.length) firstAlert = first(firstAlert, t)
-    if (firstAlert !== null && f.log.some((l) => l.receipt?.status === 'executed'))
-      response = first(response, t - firstAlert)
+    if (cfg.version === 'training-S1') {
+      if (f.s.alarms.length) firstAlert = first(firstAlert, t)
+      if (firstAlert !== null && f.log.some((l) => l.receipt?.status === 'executed'))
+        response = first(response, t - firstAlert)
+    } else {
+      if (firstAlert !== null && i && changed(f, ep.frames[i - 1])) response = first(response, t - firstAlert)
+      if (f.s.alarms.length) firstAlert = first(firstAlert, t)
+    }
     const pending = new Set(open.keys())
     for (const a of f.s.alarms) {
       pending.delete(a.id)
@@ -168,7 +179,16 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
       open.get(a.id)!.end = next
     }
     for (const id of pending) open.delete(id)
-    if (!m.valid || m.unknown > 0) unknownSeconds += dt
+    const gap = !m.valid || m.unknown > 0 || m.unverified > 0
+    if (gap) {
+      unknownSeconds += dt
+      unknownFrames++
+    }
+    if (f.s.alarms.some((a) => a.id.startsWith('quality:'))) missingSeconds += dt
+    if (m.islands) islandSeconds += dt
+    if (m.unverified) unverifiedSeconds += dt
+    if (m.valid && f.s.alarms.some((a) => a.level === 'critical' && /^(heat|voltage):/.test(a.id)))
+      emergencySeconds += dt
     if (m.unserved > 0) {
       lossBegan = first(lossBegan, t)
       restored = null
@@ -197,13 +217,22 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
       v: f.s.v,
       peak: m.peak,
       minV: m.minV,
-      unserved: m.unserved,
+      unserved: gap ? null : m.unserved,
+      knownUnserved: m.unserved,
       unknown: m.unknown,
       demand: m.demand,
       generation: m.generation,
       external: m.external,
       reserve: m.reserve,
       valid: m.valid,
+      maxV: m.maxV,
+      exchangeViolation: m.exchangeExceeded,
+      externalQ: m.externalQ,
+      losses: m.losses,
+      islands: m.islands,
+      unverified: m.unverified,
+      agcError: f.s.agc.tracking,
+      limitsExceeded: { thermal: m.hot, voltage: m.voltageCount, reserve: m.reserveLow },
       alarmCount: f.s.alarms.length,
       ens,
     }
@@ -217,14 +246,16 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
     reserve / cfg.reserveSeconds +
     outage / cfg.outageSeconds
   const coverage = ep.s.t ? 1 - unknownSeconds / ep.s.t : 0
-  const safety = !coverage || unknownSeconds ? null : score(100 * (1 - safetyPenalty))
+  const safety = !coverage || unknownFrames ? null : score(100 * (1 - safetyPenalty))
   const compliance = confirmed.length ? score(100 - violations.length * cfg.rulePoints) : null
-  const recovery = !worst || unknownSeconds ? null : score(100 * (1 - last.m.summary.unserved / worst))
+  const recovery = !worst || unknownFrames ? null : score(100 * (1 - last.m.summary.unserved / worst))
   const efficiency =
-    firstAlert === null || !coverage
+    firstAlert === null || !coverage || unknownFrames
       ? null
       : response === null
-        ? 0
+        ? ep.s.t - firstAlert < cfg.responseSeconds
+          ? null
+          : 0
         : score(100 * (1 - response / cfg.responseSeconds))
   const scores = { safety, compliance, recovery, efficiency }
   const suggestions = [
@@ -234,16 +265,42 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
     ...(violations.length ? ['按证据定位到下令前状态，复查闭锁、告警和操作票。'] : []),
     ...(outage ? ['在同一外生路径分支练习，比较恢复关键负荷所需时间和 ENS。'] : []),
     ...(!confirmed.length ? ['没有足够流程证据，不能据此确认合规。'] : []),
-    ...(unknownSeconds ? ['存在未知区间，指标仅计已知部分，须人工复核。'] : []),
+    ...(unknownFrames ? ['存在未验证电气状态，指标仅计已知部分，须人工复核。'] : []),
+    ...(missingSeconds ? ['量测曾中断。电气指标使用内核真值，需结合实际可见信息复核操作。'] : []),
   ]
   if (!suggestions.length) suggestions.push('复盘关键动作前后的潮流与备用，并用相同工况比较其他策略。')
   const actions = timeline
     .filter((l) => l.receipt && l.receipt.status !== 'pending')
-    .map((l) => ({
-      ...l.receipt!,
-      before: curve[Math.max(0, l.v - 1)],
-      after: curve[l.v],
-    }))
+    .map((l) => {
+      const a = l.receipt!,
+        intent = a.command.intent
+      const before = Math.max(0, l.v - 1)
+      const tracking = a.status === 'executed' && ['generator', 'agc', 'dc'].includes(intent.kind)
+      let last = l.v
+      // A response window is observational, and stops before the next intervention.
+      if (tracking) {
+        while (last + 1 < ep.frames.length && curve[last + 1].t <= l.t + 15) {
+          const next = ep.frames[last + 1]
+          if (next.log.some((x) => x.kind === 'disturbance' || x.kind === 'device')) break
+          last++
+        }
+      }
+      function power(index: number) {
+        const f = ep.frames[index]
+        if (intent.kind === 'agc') {
+          const units = f.m.units.filter((u) => intent.weights[u.id] > 0)
+          return units.length && units.every((u) => u.p !== null) ? units.reduce((v, u) => v + u.p!, 0) : null
+        }
+        return [...f.m.units, ...f.m.dc].find((u) => u.id === intent.target)?.p ?? null
+      }
+      return {
+        ...a,
+        label: l.text,
+        before: curve[before],
+        after: curve[l.v],
+        followUp: tracking ? { state: curve[last], pBefore: power(before), pAfter: power(last) } : undefined,
+      }
+    })
   return {
     id: ep.id,
     parent: ep.parent,
@@ -260,12 +317,16 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
     elapsed: ep.s.t,
     note: '已建模安全指标评价 · 合成教学细则，不作正式合规认证',
     status:
-      !coverage || !last.m.summary.valid
+      !coverage || !last.m.summary.valid || !!last.m.summary.unverified
         ? '需复核'
-        : unknownSeconds || !confirmed.length || conditions.some((f) => f.verdict === '无法判定')
+        : unknownFrames ||
+            missingSeconds ||
+            !confirmed.length ||
+            conditions.some((f) => f.verdict === '无法判定')
           ? '部分可评价'
           : '可评价',
     scores,
+    mission: mission(ep, ep.s.v, !!violations.length),
     coverage,
     notAssessed,
     conditions,
@@ -276,9 +337,16 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
     timeline,
     suggestions,
     metrics: {
-      ens,
-      importantEns,
+      ens: unknownFrames ? null : ens,
+      importantEns: unknownFrames ? null : importantEns,
+      knownEns: ens,
+      knownImportantEns: importantEns,
+      unknownFrames,
       unknownSeconds,
+      missingSeconds,
+      islandSeconds,
+      unverifiedSeconds,
+      emergencySeconds,
       thermal,
       voltage,
       exchange,

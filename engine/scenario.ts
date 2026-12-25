@@ -132,15 +132,24 @@ export function validateEvent(g: Grid, d: Disturbance, duration: number) {
   const e = g.edge(d.target),
     gen = g.model.generators.some((u) => u.id === d.target),
     dc = g.model.dc.some((x) => x.id === d.target)
-  const key = d.target.split(':')[0]
+  const [key, side, ...more] = d.target.split(':')
+  const breaker = g.edge(key)
+  const lockable =
+    gen ||
+    dc ||
+    !!(
+      breaker &&
+      !more.length &&
+      (side === undefined || (breaker.kind === 'line' && (side === 'F' || side === 'T')))
+    )
   const valid = {
     trip: e?.kind === 'line' || e?.kind === 'transformer' || dc || gen,
-    repair: !!e || gen || dc,
+    repair: e?.kind === 'line' || e?.kind === 'transformer' || gen || dc,
     open: e?.kind === 'coupler',
     derate: gen && d.value !== undefined && d.value <= 1 && d.value > 0,
     load: d.target === 'SYSTEM' && d.value !== undefined && d.value >= 0.5 && d.value <= 1.5,
-    lock: !!g.edge(key) || gen || dc,
-    unlock: !!g.edge(key) || gen || dc,
+    lock: lockable,
+    unlock: lockable,
     telemetry: !!g.bus(d.target),
     restoreTelemetry: !!g.bus(d.target),
   }
@@ -165,6 +174,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     level: director.level ?? lesson.level,
     goal: director.objective ?? lesson.goal,
   }
+  if (director.rules?.some((id) => !teaching.some((r) => r.id === id))) throw Error('指定教学规则不存在')
   const selected = teaching.filter((r) => director.rules === undefined || director.rules.includes(r.id))
   let events = lesson.events.map((e) => EventSchema.parse(e)),
     source = '合成教学脚本',
@@ -234,7 +244,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     course,
     hint: lesson.hint,
     events,
-    generatorVersion: 'tg-1.0',
+    generatorVersion: 'tg-1.1',
     solverVersion: 'NR-1.0',
     rules: selected,
     streams,

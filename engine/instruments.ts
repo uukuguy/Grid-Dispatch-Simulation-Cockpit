@@ -184,8 +184,10 @@ export function meters(g: Grid, s: Controls, r: PowerResult, cfg: Scenario['conf
     const connected = supplied && d.online
     if (connected) {
       generation += d.p
-      reserve += Math.max(0, d.cap - d.p)
-      down += Math.max(0, d.p - u.min)
+      if (!interlocked(g, s, u.id)) {
+        reserve += Math.max(0, d.cap - d.p)
+        down += Math.max(0, d.p - u.min)
+      }
     }
     if (d.online && d.cap < u.max - 0.001)
       warn('derate:' + u.id, 'warning', u.id, u.name + ' · 可用上限 ' + d.cap.toFixed(1) + ' MW')
@@ -198,7 +200,7 @@ export function meters(g: Grid, s: Controls, r: PowerResult, cfg: Scenario['conf
       lock: interlocked(g, s, u.id),
     }
   })
-  const reserveLow = reserve < lim.reserve
+  const reserveLow = r.valid && reserve < lim.reserve
   if (reserveLow) warn('reserve', 'warning', 'AGC', '上调备用不足 · ' + reserve.toFixed(1) + ' MW')
   const dc = g.model.dc.map((d) => ({
     ...d,

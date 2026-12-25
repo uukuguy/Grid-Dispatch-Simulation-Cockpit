@@ -10,7 +10,8 @@
     "start": "tsx server/index.ts",
     "test": "tsx --test tests/*.test.ts",
     "import": "tsx scripts/import_snapshot.ts",
-    "bench": "tsx scripts/benchmark.ts"
+    "bench": "tsx scripts/benchmark.ts",
+    "drill": "tsx scripts/drill.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.6",

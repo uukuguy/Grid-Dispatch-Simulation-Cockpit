@@ -2,7 +2,8 @@ import { publicProfile } from './model'
 import { z } from 'zod'
 import { portfolio, initialStates, type Profile } from './model'
 import { Episode, type Observation, type Archive } from './episode'
-import { evaluate, type Review } from './evaluation'
+import { mission, type Mission } from './mission'
+import { evaluate, findings, type Review } from './evaluation'
 import {
   generate,
   courses,
@@ -26,6 +27,8 @@ export type Listing = {
   updated: string
   version: number
   parent?: string
+  stars?: number
+  lessonId?: string
 }
 export type RecordData = { archive: Archive; owner: string; reviews: Review[] }
 export interface Store {
@@ -86,12 +89,21 @@ export function listing(room: Room): Listing {
     updated: new Date().toISOString(),
     version: s.v,
     parent: ep.parent?.id,
+    lessonId: ep.exam ? undefined : ep.scenario.course.id,
+    stars:
+      ep.end && !ep.exam
+        ? mission(
+            ep,
+            ep.s.v,
+            findings(ep).some((f) => f.verdict === '不符合')
+          )?.stars
+        : undefined,
   }
 }
 export function trend(e: Episode, v = e.s.v) {
   return e.frames.slice(Math.max(0, v - 90), v + 1).map((f) => ({
     t: f.s.t,
-    loss: f.m.summary.unserved,
+    loss: f.m.summary.valid && !f.m.summary.unverified ? f.m.summary.unserved : null,
     load: f.m.summary.demand,
     generation: f.m.summary.generation,
     reserve: f.m.summary.reserve,
@@ -103,10 +115,15 @@ export function trend(e: Episode, v = e.s.v) {
   }))
 }
 export type Trends = ReturnType<typeof trend>
-export type Live = Observation & { trends: Trends }
+export type Live = Observation & { trends: Trends; mission?: Mission }
 function observe(e: Episode, v = e.s.v): Live {
   const obs = e.observe(v)
-  return { ...obs, trends: trend(e, obs.meterVersion) }
+  const final = !e.exam && e.end && obs.meterVersion === e.s.v
+  return {
+    ...obs,
+    trends: trend(e, obs.meterVersion),
+    mission: mission(e, obs.meterVersion, final && findings(e).some((f) => f.verdict === '不符合')),
+  }
 }
 export class Runtime {
   private rooms = new Map<string, Room>()

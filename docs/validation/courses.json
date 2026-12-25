@@ -1,0 +1,194 @@
+[
+  {
+    "id": "outage",
+    "course": "海湾保供",
+    "model": "harbor",
+    "version": "CN-SYN-1.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 360,
+    "versions": 88,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 15,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 91,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "load",
+    "course": "晚峰爬坡",
+    "model": "harbor",
+    "version": "CN-SYN-1.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 66,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "sequence",
+    "course": "复电操作票",
+    "model": "harbor",
+    "version": "CN-SYN-1.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 71,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 34,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 78,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 64
+    }
+  },
+  {
+    "id": "section",
+    "course": "双母线转供",
+    "model": "harbor",
+    "version": "CN-SYN-1.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 360,
+    "versions": 81,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.17610833333333317,
+    "thermalSeconds": 3,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 96,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 69
+    }
+  },
+  {
+    "id": "reserve",
+    "course": "备用告急",
+    "model": "harbor",
+    "version": "CN-SYN-1.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 420,
+    "versions": 94,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 58,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "history",
+    "course": "夏夜复演",
+    "model": "harbor",
+    "version": "CN-SYN-1.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 480,
+    "versions": 112,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 15,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 91,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "storm",
+    "course": "雷暴过境",
+    "model": "harbor",
+    "version": "CN-SYN-1.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 540,
+    "versions": 140,
+    "commands": 10,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 169,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 0,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "intertie",
+    "course": "跨区驰援",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-1.1",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 480,
+    "versions": 116,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 93,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  }
+]
