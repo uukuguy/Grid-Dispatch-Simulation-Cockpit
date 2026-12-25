@@ -67,6 +67,13 @@ export default defineConfig(({ mode }) => {
     root: resolve('web'),
     base: './',
     publicDir: false,
+    // Only the hosted trial emits a separate file. Importing two different ?worker
+    // URLs would also emit an unused second solver in the service and file builds.
+    resolve: {
+      alias: {
+        'trial-solver?worker': resolve('web/src/local.worker.ts') + (hosted ? '?worker' : '?worker&inline'),
+      },
+    },
     plugins: [
       react(),
       ...(hosted ? [earlyPaint()] : []),

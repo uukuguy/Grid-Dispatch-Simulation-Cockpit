@@ -3,11 +3,7 @@ import type { Request, ResponseMessage, Live } from '../../engine/runtime'
 // independently, while a file:// page must carry its own inline worker.
 export const hosted = import.meta.env.MODE === 'vercel'
 export const offline = hosted || import.meta.env.MODE === 'standalone'
-const launch = hosted
-  ? import('./local.worker?worker').then((m) => new m.default())
-  : offline
-    ? import('./local.worker?worker&inline').then((m) => new m.default())
-    : null
+const launch = offline ? import('trial-solver?worker').then((m) => new m.default()) : null
 let seq = 0
 let active = '',
   notify: (data: Live) => void = () => {},

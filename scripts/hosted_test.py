@@ -224,6 +224,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
         page.locator(".terrainRetry").click()
         loaded("ridge", 2730)
         assert not fail_once and not errors, errors
+        page.wait_for_load_state("networkidle")
         # Purge the browser cache, keeping the actual IndexedDB records and current desk.
         # A failed worker fetch must surface even if it happens before the first RPC.
         page.context.new_cdp_session(page).send("Network.clearBrowserCache")
@@ -231,9 +232,11 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
         page.reload()
         expect(page.get_by_role("alert")).to_contain_text("仿真引擎")
         expect(page.locator("#appBoot")).to_have_count(0)
+        page.wait_for_load_state("networkidle")
         click("重新连接")
         expect(page.locator(".missionMain h2")).to_have_text("镜场覆雪")
         loaded("ridge", 2730)
+        page.wait_for_load_state("networkidle")
         assert not [name for name, size, _ in requests if name.startswith("atlas-") and size > 150000]
         assert not fail_once and not errors, errors
         print("PASS • no backend, restored local time + history, HD and Worker retries")

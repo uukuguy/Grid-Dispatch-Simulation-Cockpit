@@ -13,6 +13,9 @@ for (const css of html.matchAll(/<style\b.*?>([\s\S]*?)<\/style>/gi)) {
 }
 assert.ok(html.includes('id="third-party-licenses"'))
 assert.ok(html.includes('试玩版'))
+assert.ok(html.includes('id="appBoot"'))
+assert.ok(!html.includes('local.worker-'), 'The file trial must not request an external simulation worker')
+assert.ok(html.includes('new Worker('), 'Missing inline solver')
 assert.ok(html.includes(readFileSync('web/src/art/atlas.webp').toString('base64')))
 console.log('Verified standalone resources and notices.')
 
