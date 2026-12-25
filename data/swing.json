@@ -1,0 +1,13 @@
+{
+  "version": "teaching-swing-1",
+  "baseHz": 50,
+  "step": 0.005,
+  "sampleHz": 50,
+  "duration": 20,
+  "areaH": { "A0": 4.6, "A1": 4.2, "A2": 3.3, "A3": 4.9, "A4": 5.1, "A5": 4.0, "A6": 4.4, "A7": 4.7 },
+  "unitH": { "风": 2.4, "光": 2.6, "水": 4.0, "抽": 4.2, "燃": 4.8, "火": 5.3, "热": 5.1 },
+  "externalMVA": 465,
+  "externalH": 5,
+  "damping": { "weak": 0.14, "normal": 0.42, "strong": 0.95 },
+  "displayThresholdMhz": 2
+}
