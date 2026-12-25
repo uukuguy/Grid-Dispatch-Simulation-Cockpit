@@ -26,6 +26,9 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import layout from '../../data/layout.json'
+import districts from '../../data/region-layouts.json'
+import { FullNetwork } from './FullNetwork'
+import { Modes } from './MapModes'
 import harbor from './art/harbor.webp'
 import atlas from './art/atlas.webp'
 import valley from './art/valley.webp'
@@ -118,7 +121,8 @@ export type MapProps = {
   area: string
   setArea: (a: string) => void
   selected: string
-  select: (id: string) => void
+  select: (id: string, focus?: boolean) => void
+  setFilter: (value: MapProps['filter']) => void
   open: (p: Panel) => void
   motionOn: boolean
   filter: { region: string; kv: string; flows: boolean; labels: boolean }
@@ -174,16 +178,24 @@ function paths(o: Live, view: View, area: string, selected: string, points: Reco
   }
   for (const e of o.network.edges) {
     if (view === 'national' ? !/^X/.test(e.id) : prefix(e.id) !== area) continue
-    if (view === 'scene' && e.kind === 'coupler') continue
+    if (view === 'scene' && e.id === area + 'C45') continue
     add(e.id, e.from, e.to, e.p, e.loading, e.unavailable || !e.positions.every(Boolean), e)
   }
   if (view === 'national')
     for (const d of o.dc) add(d.id, d.from, d.to, d.p, d.p == null ? null : (d.p / d.limit) * 100, !d.online)
   return list
 }
-function stations(o: Live, view: View) {
+function stations(o: Live, view: View, area: string) {
   if (view === 'national')
     return Object.fromEntries(o.areas.map((a, i) => ['U' + i, [60 + a.x * 1080, 47 + a.y * 668] as XY]))
+  const name = o.areas[area ? Number(area[1]) : 0]?.name ?? o.profile.short
+  const layout = (districts as unknown as Record<string, Record<string, XY>>)[name]
+  if (
+    layout &&
+    (o.network.buses.some((b) => b.id === area + 'B10') ||
+      (name === '雪原' && !o.network.buses.some((b) => b.id === area + 'B7')))
+  )
+    return layout
   if (view === 'wiring')
     return {
       B1: [183, 155],
@@ -340,6 +352,9 @@ function Motion({
 // All artwork is drawn in the same 1200 × 720 projection as data/layout.json.
 const landscapes: Record<string, string> = { tree: valley, comb: plains, mesh: metro }
 export default function GridMap(props: MapProps) {
+  return props.view === 'all' ? <FullNetwork key={props.o.id} {...props} /> : <LocalMap {...props} />
+}
+function LocalMap(props: MapProps) {
   const { o, view, setView, area, setArea, selected, select, open, filter, reset } = props
   const el = useRef<HTMLDivElement>(null)
   const fingers = useRef(new Map<number, XY>())
@@ -421,7 +436,7 @@ export default function GridMap(props: MapProps) {
     drag.current = gesture()
     if (!drag.current) setDrag(false)
   }
-  const points = useMemo(() => stations(o, view), [view, o.id])
+  const points = useMemo(() => stations(o, view, area), [view, area, o.id])
   const lines = useMemo(() => paths(o, view, area, selected, points), [o, view, area, selected, points])
   const scene = view === 'scene',
     national = view === 'national'
@@ -432,8 +447,9 @@ export default function GridMap(props: MapProps) {
   const localExchange = o.network.edges.find((e) => e.id === 'TU' + provinceIndex)
   const shown = lines.find((e) => e.id === hover)
   const key = splitId(selected.split(':')[0])
-  const selection = busMap[key] ?? key
-  const centered = selection === 'B4' || selection === 'B5' || selection === 'C45'
+  const selection = splitId(o.units.find((u) => u.id === selected)?.bus ?? key)
+  const twin = !!o.network.edges.find((e) => e.id === area + 'C45' && e.kind === 'coupler')
+  const centered = twin && (selection === 'B4' || selection === 'B5' || selection === 'C45')
   const major = o.alarms.filter((a) => a.acked === null && a.level === 'critical')
   const allowed = (k: string) => {
     const b = o.network.buses.find((b) => b.id === area + k)
@@ -503,13 +519,13 @@ export default function GridMap(props: MapProps) {
             Object.entries(points).map(([id, [x, y]]) => {
               const zone = o.zones[area + id]
               const on = centered ? ['B4', 'B5'].includes(id) : selection === id
-              if (id === 'B5') return null
+              if (twin && id === 'B5') return null
               return (
                 <div
                   key={id}
                   style={
                     {
-                      left: id === 'B4' ? 595 : x,
+                      left: twin && id === 'B4' ? 595 : x,
                       top: y - 4,
                       '--rad': id === 'B1' ? 155 : id === 'B6' ? 200 : id === 'B2' || id === 'B8' ? 195 : 176,
                     } as CSSProperties
@@ -679,17 +695,25 @@ export default function GridMap(props: MapProps) {
                 )
               })
             : Object.entries(points).map(([id, [x, y]]) => {
-                if (scene && id === 'B5') return null
+                if (scene && twin && id === 'B5') return null
                 const bid = area + id,
-                  asset = area + (genMap[id] ?? id),
+                  asset = o.units.find((u) => u.bus === bid)?.id ?? bid,
                   b = o.network.buses.find((b) => b.id === bid)
                 if (!b) return null
                 const u = o.units.find((u) => u.id === asset),
                   z = o.zones[bid]
-                const center = scene && id === 'B4',
+                const center = scene && twin && id === 'B4',
                   on = center ? centered : selection === id
                 const alarm = o.alarms.some((a) => a.target === bid || a.target === asset)
-                const icon = nodeIcon[id],
+                const icon = u
+                    ? nodeIcon[/风/.test(u.type) ? 'B6' : /水|抽蓄/.test(u.type) ? 'B1' : 'B2']
+                    : id === 'B9'
+                      ? nodeIcon.B9
+                      : b.critical
+                        ? nodeIcon.B7
+                        : /工业|园区|钢铁|铝业|冶炼/.test(b.name)
+                          ? nodeIcon.B8
+                          : nodeIcon.B3,
                   Icon = alarm ? TriangleAlert : (icon ?? RadioTower)
                 const value = !scene
                   ? b.missing
@@ -756,7 +780,7 @@ export default function GridMap(props: MapProps) {
                   </button>
                 )
               })}
-          {scene && (
+          {scene && twin && (
             <button
               className={'tieChip ' + (key === 'C45' ? 'chosen' : '')}
               aria-label={o.network.edges.find((x) => x.id === area + 'C45')?.name + '开关'}
@@ -800,27 +824,7 @@ export default function GridMap(props: MapProps) {
         </IconButton>
       </div>
       <div className="mapBottom">
-        <div className="mapModes">
-          {o.areas.length > 0 && (
-            <button className={national ? 'selected' : ''} onClick={() => setView('national')}>
-              <Earth />
-              国调
-            </button>
-          )}
-          <button className={scene ? 'selected' : ''} onClick={() => setView('scene')}>
-            <MapIcon />
-            {o.areas.length ? '省调' : '沙盘'}
-          </button>
-          <button className={view === 'wiring' ? 'selected' : ''} onClick={() => setView('wiring')}>
-            <Workflow />
-            单线图
-          </button>
-        </div>
-        {o.areas.length > 0 && !national && (
-          <button className="areaChip" onClick={() => setView('national')}>
-            {o.areas[area ? Number(area[1]) : 0].name}省<ChevronDown size={13} />
-          </button>
-        )}
+        <Modes {...props} />
         <div className="legend">
           <span>
             <i />

@@ -15,6 +15,7 @@ import {
   Focus,
   Fullscreen,
   Gamepad2,
+  ListChecks,
   History,
   Hourglass,
   Layers,
@@ -92,6 +93,10 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
         <button onClick={() => open('library')}>
           <Gamepad2 />
           演练中心
+        </button>
+        <button className="dispatchNav" onClick={() => open('dispatch')} title="调度指令 (C)">
+          <ListChecks />
+          调度指令
         </button>
         <button className={replay ? 'active' : ''} onClick={() => open('archive')}>
           <History />

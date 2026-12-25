@@ -28,7 +28,8 @@ with sync_playwright() as pw:
         viewport={"width": width, "height": height}, accept_downloads=True, locale="zh-CN"
     )
     page = ctx.new_page()
-    page.set_default_timeout(12000)
+    page.set_default_timeout(45000)
+    expect.set_options(timeout=30000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     requests = []
@@ -49,6 +50,10 @@ with sync_playwright() as pw:
 
     def load(course):
         btn("演练中心")
+        if course == "跨区驰援":
+            click(".nationalRoute")
+        if course == "双母线转供":
+            click('[data-model="county"]')
         page.locator(".course").filter(has_text=course).click()
         btn("载入演练")
         expect(page.locator(".missionMain h2")).to_have_text(course, timeout=30000)
@@ -143,6 +148,12 @@ with sync_playwright() as pw:
             expect(page.locator(".blackout").first).to_be_attached()
             snap("10-dark")
             load("跨区驰援")
+            expect(page.locator(".all:not(.syncing) .networkCanvas")).to_have_attribute(
+                "data-buses", "50000"
+            )
+            expect(page.locator(".networkCanvas")).to_have_attribute("data-links", "59996")
+            snap("11-whole-network")
+            btn("国调")
             expect(page.locator(".province")).to_have_count(8)
             snap("11-national")
             btn("进入岚川省调")

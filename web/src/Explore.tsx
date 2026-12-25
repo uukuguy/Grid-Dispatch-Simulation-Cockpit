@@ -34,12 +34,22 @@ import { call } from './client'
 import { SwitchButtons } from './Inspector'
 
 type Hit = { id: string; name: string; group: string; zone: string }
-export function SearchBox({ o, open, select, net, home }: DialogProps) {
+export function SearchBox({ o, open, select, net, home, view }: DialogProps) {
   const [q, set] = useState(''),
-    [list, show] = useState<Hit[]>([]),
+    [results, show] = useState<{ q: string; items: Hit[] }>(),
+    [queued, queue] = useState<string>(),
     [error, fail] = useState('')
+  const pending = results?.q !== q
+  const list = pending ? [] : results.items
+  useEffect(() => {
+    if (queued === q && !pending) {
+      queue(undefined)
+      if (list.length) visit(list[0])
+    }
+  }, [queued, q, results])
   useEffect(() => {
     let live = true
+    fail('')
     const timer = setTimeout(
       () =>
         call<Hit[]>('search', o.id, { q: q.trim() })
@@ -49,9 +59,15 @@ export function SearchBox({ o, open, select, net, home }: DialogProps) {
               .filter((a) => (a.name + a.id).toLowerCase().includes(q.trim().toLowerCase()))
               .map((u) => ({ id: u.id, name: u.name, group: 'core', zone: '' }))
             const items = [...units, ...hits]
-            show(items.sort((a, b) => Number(b.id === q.toUpperCase()) - Number(a.id === q.toUpperCase())))
+            const exact = q.trim().toUpperCase()
+            show({ q, items: items.sort((a, b) => Number(b.id === exact) - Number(a.id === exact)) })
           })
-          .catch((e) => fail(e.message)),
+          .catch((e) => {
+            if (live) {
+              fail(e.message)
+              show({ q, items: [] })
+            }
+          }),
       100
     )
     return () => {
@@ -60,7 +76,7 @@ export function SearchBox({ o, open, select, net, home }: DialogProps) {
     }
   }, [q, o.id])
   function visit(h: Hit) {
-    if (h.group === 'core') {
+    if (h.group === 'core' || view === 'all') {
       open(null)
       home()
       select(h.id)
@@ -74,9 +90,15 @@ export function SearchBox({ o, open, select, net, home }: DialogProps) {
           placeholder="站点名称、设备编号或馈线编号"
           autoFocus
           value={q}
-          onChange={(e) => set(e.target.value)}
+          onChange={(e) => {
+            set(e.target.value)
+            queue(undefined)
+          }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && list[0]) visit(list[0])
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+              e.preventDefault()
+              queue(q)
+            }
           }}
         />
       </div>
@@ -89,7 +111,7 @@ export function SearchBox({ o, open, select, net, home }: DialogProps) {
             <ChevronRight />
           </button>
         ))}
-        {!list.length && <Empty text={error || '未找到匹配设备'} />}
+        {!list.length && <Empty text={pending ? '检索中…' : error || '未找到匹配设备'} />}
       </div>
     </Modal>
   )
@@ -333,6 +355,8 @@ export function Charts({ o, open, selected, select }: DialogProps) {
   const [choice, choose] = useState(selected)
   const e = o.network.edges.findIndex((e) => e.id === choice),
     g = o.units.findIndex((u) => u.id === choice)
+  const dc = o.dc.findIndex((d) => d.id === choice),
+    section = o.sections.findIndex((x) => x.id === choice)
   const bus = g >= 0 ? o.units[g].bus : choice
   const b = o.network.buses.findIndex((b) => b.id === bus)
   const labels: [string, string] = [clock(o, trend[0].t), clock(o, trend.at(-1)!.t)]
@@ -354,6 +378,7 @@ export function Charts({ o, open, selected, select }: DialogProps) {
         </div>
         <Plot
           data={data}
+          times={trend.map((t) => t.t)}
           ghost={ghost}
           color={color}
           height={84}
@@ -379,61 +404,88 @@ export function Charts({ o, open, selected, select }: DialogProps) {
       <div className="between">
         <select aria-label="趋势设备" value={choice} onChange={(e) => choose(e.target.value)}>
           <option value="SYSTEM">主网负荷</option>
-          {[...o.units, ...o.network.buses, ...o.network.edges.filter((l) => l.kind !== 'coupler')].map(
-            (u) => (
-              <option value={u.id} key={u.id}>
-                {u.name} · {u.id}
-              </option>
-            )
-          )}
+          {[
+            ...o.units,
+            ...o.dc,
+            ...o.sections,
+            ...o.network.buses,
+            ...o.network.edges.filter((l) => l.kind !== 'coupler'),
+          ].map((u) => (
+            <option value={u.id} key={u.id}>
+              {u.name} · {u.id}
+            </option>
+          ))}
         </select>
         <small>
           最近 {trend.length} 个状态 · 量测 {clock(o, o.measuredAt)}
         </small>
       </div>
       <div className="chartGrid">
-        {g >= 0
+        {dc >= 0
           ? chart(
-              '实际出力 / 虚线为目标',
-              trend.map((t) => t.units[g][0]),
+              '直流输送 / 虚线为计划',
+              trend.map((t) => t.dc[dc][0]),
               'MW',
-              'var(--mint)',
-              trend.map((t) => t.units[g][1])
+              'var(--cyan)',
+              trend.map((t) => t.dc[dc][1])
             )
-          : e >= 0
+          : section >= 0
             ? chart(
-                '首端有功',
-                trend.map((t) => t.flows[e][0]),
+                '断面潮流 / 虚线为正向限额',
+                trend.map((t) => t.sections[section]),
                 'MW',
-                'var(--mint)'
+                'var(--mint)',
+                trend.map(() => o.sections[section].limit)
               )
-            : chart(
-                '系统负荷 / 虚线为本地发电',
-                trend.map((t) => t.load),
-                'MW',
-                'var(--cyan)',
-                trend.map((t) => t.generation)
-              )}
-        {b >= 0
+            : g >= 0
+              ? chart(
+                  '实际出力 / 虚线为目标',
+                  trend.map((t) => t.units[g][0]),
+                  'MW',
+                  'var(--mint)',
+                  trend.map((t) => t.units[g][1])
+                )
+              : e >= 0
+                ? chart(
+                    '首端有功',
+                    trend.map((t) => t.flows[e][0]),
+                    'MW',
+                    'var(--mint)'
+                  )
+                : chart(
+                    '系统负荷 / 虚线为本地发电',
+                    trend.map((t) => t.load),
+                    'MW',
+                    'var(--cyan)',
+                    trend.map((t) => t.generation)
+                  )}
+        {section >= 0 || dc >= 0
           ? chart(
-              '母线电压',
-              trend.map((t) => t.voltage[b]),
-              'pu',
+              '外部交换',
+              trend.map((t) => t.exchange),
+              'MW',
               'var(--cyan)'
             )
-          : e >= 0
+          : b >= 0
             ? chart(
-                '支路负载率',
-                trend.map((t) => t.flows[e][1]),
-                '%',
-                'var(--amber)'
+                '母线电压',
+                trend.map((t) => t.voltage[b]),
+                'pu',
+                'var(--cyan)'
               )
-            : chart(
-                '最高负载率',
-                trend.map((t) => t.peak),
-                '%',
-                'var(--amber)'
-              )}
+            : e >= 0
+              ? chart(
+                  '支路负载率',
+                  trend.map((t) => t.flows[e][1]),
+                  '%',
+                  'var(--amber)'
+                )
+              : chart(
+                  '最高负载率',
+                  trend.map((t) => t.peak),
+                  '%',
+                  'var(--amber)'
+                )}
         {chart(
           '上调备用',
           trend.map((t) => t.reserve),

@@ -1,0 +1,260 @@
+.modal.dispatch {
+  width: min(1000px, 96vw);
+}
+.dispatchIntro strong,
+.orderTabs,
+.orderAction > .between,
+.receiptList button,
+.orderFind,
+.orderList button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dispatch .dispatchIntro strong {
+  color: #c6efe7;
+  font-size: 15px;
+}
+.dispatchIntro svg {
+  width: 19px;
+  height: 19px;
+  color: var(--mint);
+}
+.dispatch .orderTabs {
+  display: grid;
+  grid-template-columns: repeat(7, auto);
+  margin: 16px 0 18px;
+  gap: 6px;
+}
+.orderTabs button {
+  background: #132738;
+  color: #b5c9d7;
+  padding: 10px 7px;
+  border-radius: 6px;
+  border: 1px solid #294255;
+  font-size: 13px;
+  gap: 6px;
+}
+.orderTabs b {
+  font: 600 14px var(--num);
+}
+.orderTabs svg,
+.orderFind svg,
+.orderList svg {
+  width: 15px;
+  height: 15px;
+}
+.orderTabs button:hover,
+.orderList button:hover {
+  background: #1b3444;
+}
+.orderTabs [aria-pressed='true'],
+.orderList [aria-pressed='true'] {
+  background: #173f45;
+  border-color: #45cfbc;
+  color: var(--mint);
+}
+.dispatchSplit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 23px;
+}
+.dispatchSplit > div {
+  min-width: 0;
+}
+.orderFind {
+  border-radius: 6px;
+  background: #081521;
+  border: 1px solid #304557;
+  padding: 0 14px;
+  color: #93b2c9;
+}
+.orderFind input {
+  background: none;
+  color: var(--text);
+  padding: 10px 2px;
+  border: 0;
+  outline: none;
+  flex: 1;
+  min-width: 0;
+}
+.orderFind:focus-within {
+  border-color: var(--mint);
+}
+.orderList,
+.receiptList {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  gap: 6px;
+  height: min(318px, 42dvh);
+  scrollbar-width: thin;
+}
+.orderList button,
+.receiptList button {
+  background: #152535;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 7px;
+  border: 1px solid #273e50;
+  text-align: left;
+  justify-content: flex-start;
+  min-height: 57px;
+  flex-shrink: 0;
+}
+.orderList button > div {
+  display: grid;
+  gap: 4px;
+  overflow: hidden;
+}
+.orderList b {
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.orderList button small {
+  font-size: 12px;
+}
+.orderList button span,
+.receiptList button span {
+  margin-left: auto;
+  font-size: 13px;
+}
+.orderList button svg,
+.orderFind svg {
+  color: #91a7bb;
+  flex-shrink: 0;
+}
+.orderList p,
+.orderEmpty p {
+  background: #0d1c29;
+  padding: 17px;
+  border-radius: 7px;
+}
+.orderAction {
+  padding: 18px;
+  border: 1px solid #294559;
+  background: #0a1825;
+  border-radius: 9px;
+}
+.orderAction .between button {
+  color: var(--mint);
+  font-size: 12px;
+}
+.orderAction .between small {
+  font: 500 14px var(--num);
+  color: #90aec0;
+}
+.dispatch .orderAction h3 {
+  font-size: 21px;
+  margin-top: 6px;
+}
+.orderAction p {
+  line-height: 1.65;
+  margin: 12px 0;
+}
+.orderAction > .primary {
+  width: 100%;
+  margin-top: 15px;
+}
+.orderAction .miniGrid {
+  margin-bottom: 18px;
+}
+.orderEmpty {
+  text-align: center;
+  padding: 48px 0;
+  color: #88b4ca;
+}
+.dispatch .modalFoot > small {
+  margin-right: auto;
+}
+nav button.dispatchNav {
+  color: #a8ddde;
+}
+@media (max-width: 1250px) {
+  nav button.dispatchNav {
+    display: none;
+  }
+  .topbar .modelChoice {
+    font-size: 13px;
+  }
+}
+@media (max-width: 920px) {
+  .dispatch .orderTabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .dispatchSplit {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .dispatch .orderTabs {
+    gap: 4px;
+    margin: 8px 0 11px;
+  }
+  .orderTabs button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 6px 2px;
+  }
+  .orderTabs svg,
+  .dispatchIntro small,
+  .dispatch .modalFoot > small {
+    display: none;
+  }
+  .orderAction {
+    padding: 12px;
+  }
+  .orderList {
+    height: min(150px, 25dvh);
+    margin-top: 5px;
+  }
+  .orderList button {
+    min-height: 47px;
+    padding: 6px 9px;
+  }
+  .receiptList button {
+    flex-wrap: wrap;
+  }
+  .dispatch .modalBody {
+    padding: 12px;
+  }
+  .dispatch .modalHead {
+    margin-bottom: 11px;
+  }
+  .dispatch .orderAction h3 {
+    font-size: 17px;
+  }
+  .dispatch .miniGrid {
+    margin-block: 10px;
+  }
+  .dispatch .orderAction .edit {
+    padding: 10px;
+    margin-bottom: 0;
+  }
+}
+.dispatch .orderAction .miniGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 10px;
+}
+.dispatch .orderAction .miniGrid b {
+  white-space: nowrap;
+}
+.dispatch .orderAction .miniGrid span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+@media (max-width: 450px) {
+  .dispatch .orderAction .miniGrid {
+    font-size: 11px;
+  }
+  .dispatch .orderAction .miniGrid span {
+    display: grid;
+  }
+}

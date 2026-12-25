@@ -3987,3 +3987,39 @@ dialog .toast {
     text-overflow: ellipsis;
   }
 }
+.brand > div {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+}
+.brand .trialMark {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: #ffda99;
+  border: 1px solid #bf955268;
+  background: linear-gradient(115deg, #332d23, #27251d);
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 5px;
+  margin-left: 8px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+@media (max-width: 1180px) {
+  .brand small {
+    display: none;
+  }
+  .brand .trialMark {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #ffda99;
+    background: transparent;
+    border: 0;
+    margin: 2px 0 0;
+    padding: 0;
+    line-height: 1;
+  }
+}

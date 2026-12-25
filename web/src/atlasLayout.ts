@@ -180,9 +180,13 @@ export function positionAtlas(graph: Atlas, areas: Area[]) {
     })
     const seeds = idx.map((b, j) => {
       const code = graph.buses[b][0].split('-').at(-1)!
-      const region=(districts as Record<string,Record<string,number[]>>)[areas[i]?.name??graph.territory]
-      const xy=region?.[code]
-      const [x, y] = xy?[xy[0]/600-1,xy[1]/360-1]:sites[code] ?? [Math.cos(j * 2.4), Math.sin(j * 2.4)]
+      const region = (districts as Record<string, Record<string, number[]>>)[
+        areas[i]?.name ?? graph.territory
+      ]
+      const xy = region?.[code]
+      const [x, y] = xy
+        ? [xy[0] / 600 - 1, xy[1] / 360 - 1]
+        : (sites[code] ?? [Math.cos(j * 2.4), Math.sin(j * 2.4)])
       return project(shape, center, x, y, Math.min(0.86, Math.hypot(x, y) * 0.95))
     })
     const polygons = partition(shape, seeds, 1)

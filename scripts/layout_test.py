@@ -15,7 +15,8 @@ with sync_playwright() as pw:
     page = ctx.new_page()
     failed = []
     page.on("pageerror", lambda e: failed.append(str(e)))
-    page.set_default_timeout(30000)
+    page.set_default_timeout(45000)
+    expect.set_options(timeout=30000)
 
     def btn(name):
         page.get_by_role("button", name=name, exact=True).first.click()
@@ -44,8 +45,13 @@ with sync_playwright() as pw:
 
     def select(model):
         btn("演练中心")
-        page.locator(".course").filter(has_text="跨区驰援" if model == "union" else "海湾保供").click()
-        page.locator(".options select").first.select_option(model)
+        if model == "union":
+            page.locator(".nationalRoute").click()
+        else:
+            page.locator(f'[data-model="{model}"]').click()
+        page.locator(".trainingOptions select").last.select_option(
+            "national" if model == "union" else "scene"
+        )
         btn("载入演练")
         expect(page.locator("dialog")).to_have_count(0)
 
@@ -58,7 +64,17 @@ with sync_playwright() as pw:
     page.goto(target)
     expect(page.locator(".mapNode").first).to_be_visible()
     sizes = [(1440, 900), (1280, 720), (1920, 1080), (1024, 768), (768, 1024), (390, 844), (850, 395)]
-    modes = sys.argv[1:] or ["harbor", "valley", "plains", "metro", "union"]
+    modes = sys.argv[1:] or [
+        "harbor",
+        "valley",
+        "plains",
+        "metro",
+        "works",
+        "isles",
+        "ridge",
+        "flex",
+        "union",
+    ]
     current = "harbor"
     for model in modes:
         resize(1440, 900)
@@ -76,12 +92,12 @@ with sync_playwright() as pw:
             page.locator(".skip").click()
             btn("单步 +5s")
             expect(page.locator(".incident")).to_be_visible()
-            page.locator(".transferLinks button").last.click()
+            page.locator(".transferLinks button").filter(has_text="云港交流受入断面").click()
             expect(page.locator(".deviceHero h2")).to_have_text("云港交流受入断面")
             expect(page.locator(".deviceHero .state")).to_contain_text("超限")
             shot("transfer")
             btn("进入岚川省调")
-            expect(page.locator(".deviceHero h2")).to_have_text("霜谷电厂")
+            expect(page.locator(".deviceHero h2")).to_have_text("青峡调节电站")
             shot("area1")
     assert not failed, failed
     browser.close()

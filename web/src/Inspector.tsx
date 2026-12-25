@@ -1,3 +1,7 @@
+import { Stars, TaskPrompt } from './Milestones'
+import { blocked } from '../../engine/authority'
+import { call } from './client'
+import type { NetworkPage } from '../../engine/instruments'
 import { useState, useEffect, type CSSProperties } from 'react'
 import {
   Activity,
@@ -54,7 +58,7 @@ type Props = {
   open: (p: Panel) => void
   order: (i: Intent) => void
   readOnly: boolean
-  net: (id: string) => void
+  net: (id: string, group?: string, asset?: string) => void
 }
 export function Range({
   value,
@@ -143,7 +147,7 @@ export function SwitchButtons({
       {e.positions.slice(0, e.kind === 'coupler' ? 1 : 2).map((closed, i) => {
         const id = e.kind === 'coupler' ? e.id : e.id + (i ? ':T' : ':F')
         const title = e.kind === 'coupler' ? '母联断路器' : i ? '末端断路器' : '首端断路器'
-        const locked = e.locks[i] || (!closed && e.unavailable ? '故障闭锁' : '')
+        const locked = blocked(o.authority, id) || e.locks[i] || (!closed && e.unavailable ? '故障闭锁' : '')
         const pending = o.pending.find((p) => p.command.intent.target === id)
         return (
           <div className="breaker" key={id}>
@@ -280,11 +284,34 @@ function TransferLinks({ o, select, selected }: Pick<Props, 'o' | 'selected' | '
   )
 }
 export function Inspector({ o, selected, select, open, order, readOnly, net }: Props) {
-  const key = splitId(selected),
-    bus = prefix(selected) + (busMap[key] ?? key)
+  const key = splitId(selected)
   const unit = o.units.find((u) => u.id === selected || u.bus === selected)
-  const b = o.network.buses.find((x) => x.id === bus)
-  const e = o.network.edges.find((x) => x.id === selected)
+  const bus = unit?.bus ?? selected
+  const gid = selected.match(/^(?:T|F)?((?:A\d+-)?B\d+D\d+)/)?.[1]
+  const [district, showDistrict] = useState<NetworkPage & { version: number; episode: string }>()
+  const [problem, detailsError] = useState('')
+  useEffect(() => {
+    if (!gid) return
+    let active = true
+    detailsError('')
+    void call<NetworkPage & { version: number }>('detail', o.id, { group: gid, v: o.version })
+      .then((p) => {
+        if (active) showDistrict({ ...p, episode: o.id })
+      })
+      .catch((e) => {
+        if (active) detailsError(e.message)
+      })
+    return () => {
+      active = false
+    }
+  }, [o.version, o.id, gid])
+  const detail =
+    gid && district?.episode === o.id && district.version === o.version && district.id === gid
+      ? district
+      : undefined
+  const page = detail ?? o.network
+  const b = page.buses.find((x) => x.id === bus)
+  const e = page.edges.find((x) => x.id === selected)
   const dc = o.dc.find((d) => d.id === selected)
   const section = o.sections.find((x) => x.id === selected)
   const prov = selected.match(/^T?U(\d)$/)?.[1]
@@ -296,11 +323,21 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
   useEffect(() => {
     set(asset?.target ?? 0)
   }, [selected, asset?.target])
-  const zone = o.zones[bus]
+  const zone =
+    detail && b
+      ? {
+          demand: b.demand,
+          unknown: b.supply === 2,
+          unserved: b.supply === 0 ? b.demand : 0,
+          count: 1,
+          groups: 0,
+        }
+      : o.zones[bus]
   const pending = o.pending.find(
     (a) => a.command.intent.target.split(':')[0] === selected || a.command.intent.target === unit?.id
   )
   const lock =
+    blocked(o.authority, selected) ||
     asset?.lock ||
     (!asset?.online
       ? '设备离线'
@@ -335,11 +372,28 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                     : e
                       ? lineStatus(e)
                       : '运行中'
-  const title = (known?.name ?? section?.name ?? '监视断面').split(' · ').at(-1)
-  const linked = o.network.edges.filter((l) => l.from === bus || l.to === bus)
+  const title =
+    (gid ? known?.name : (known?.name ?? section?.name)?.split(' · ').at(-1)) ??
+    (gid ? '同步量测中' : '监视断面')
+  const linked = page.edges.filter((l) => l.from === bus || l.to === bus)
+  const coupler = linked.find((l) => l.kind === 'coupler')
   const go = () => open('chart')
   const assoc = o.alarms.find((a) => a.acked === null && (a.target === selected || a.target === bus))
-  const idPic = /^U/.test(bus) ? 'B9' : splitId(bus) === 'B5' ? 'B4' : splitId(bus)
+  const idPic = unit
+    ? /风/.test(unit.type)
+      ? 'B6'
+      : /水|抽蓄/.test(unit.type)
+        ? 'B1'
+        : 'B2'
+    : /^U/.test(bus) || splitId(bus) === 'B9'
+      ? 'B9'
+      : b?.critical
+        ? 'B7'
+        : /工业|产业|园区|制造|钢铁/.test(title ?? '')
+          ? 'B8'
+          : coupler
+            ? 'B4'
+            : 'B3'
   const activeKey = asset?.id ?? selected
   const latest = o.receipts.find((a) => a.command.intent.target.split(':')[0] === activeKey)
   const min = unit?.min ?? 0
@@ -350,7 +404,11 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
         <div className="missionTitle">
           <span>
             <Crosshair size={16} />
-            演练任务
+            {o.authority?.joint
+              ? o.authority.desks
+                  .map((d) => (d === 'N' ? '国调' : o.areas.find((a) => a.id === d)?.name + '省调'))
+                  .join(' · ')
+              : (o.authority?.label ?? '演练任务')}
           </span>
           <button onClick={() => open('library')} title="切换演练">
             切换演练
@@ -359,14 +417,27 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
         </div>
         <div className="missionMain">
           <h2>{o.course.title}</h2>
-          <div className={'difficulty l' + o.course.level} title={'难度 ' + o.course.level + ' / 5'}>
-            {[1, 2, 3, 4, 5].map((i) => (
-              <i className={i <= o.course.level ? 'lit' : ''} key={i} />
-            ))}
-          </div>
+          {o.mission ? (
+            <button className="starsButton" onClick={() => open('guide')} title="查看练习进度">
+              <Stars value={o.mission.stars} />
+            </button>
+          ) : (
+            <div className={'difficulty l' + o.course.level} title={'难度 ' + o.course.level + ' / 5'}>
+              {[1, 2, 3, 4, 5].map((i) => (
+                <i className={i <= o.course.level ? 'lit' : ''} key={i} />
+              ))}
+            </div>
+          )}
         </div>
-        <p>{o.course.goal}</p>
-        <div className="missionTrack">
+        {o.mission ? <TaskPrompt goal={o.mission} select={select} /> : <p>{o.course.goal}</p>}
+        <div
+          className="missionTrack"
+          role="progressbar"
+          aria-label="值守时间"
+          aria-valuemin={0}
+          aria-valuemax={o.duration}
+          aria-valuenow={o.t}
+        >
           <div style={{ width: (100 * o.t) / o.duration + '%' }} />
         </div>
         <div className="missionFoot">
@@ -381,9 +452,9 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
       </section>
       <section className="device">
         <div className="deviceCap">
-          <span>
-            <Settings2 /> 设备控制
-          </span>
+          <button className="commandOpen" title="调度指令 (C)" onClick={() => open('dispatch')}>
+            <Settings2 /> 调度指令 <ChevronRight />
+          </button>
           <button onClick={() => open('actions')} title="操作记录">
             <Hourglass />
             {o.pending.length ? '待执行 ' + o.pending.length : '操作记录'} <ChevronRight />
@@ -397,9 +468,15 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                 {b
                   ? prov !== undefined
                     ? '换流枢纽'
-                    : idPic === 'B9' && o.areas.length
-                      ? '省间联络'
-                      : nodeTitle[idPic]
+                    : unit
+                      ? unit.type + '机组'
+                      : detail
+                        ? b.kv + ' kV 母线'
+                        : idPic === 'B9'
+                          ? o.areas.length
+                            ? '省间联络'
+                            : '外部联络'
+                          : b.kv + ' kV · ' + (nodeTitle[idPic] ?? '变电站')
                   : section
                     ? '监视断面'
                     : dc
@@ -433,6 +510,14 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
             )}
             {!b && <RadioTower className="heroIcon" strokeWidth={1} />}
           </div>
+          {gid && !detail && <div className="note">{problem || '正在同步区域设备量测'}</div>}
+          {detail && (
+            <button className="agcLink more" onClick={() => net(detail.zone, detail.id, selected)}>
+              <Waypoints />
+              查看区域接线<span>{detail.id}</span>
+              <ChevronRight />
+            </button>
+          )}
           {assoc && (
             <button
               className="attention"
@@ -488,10 +573,10 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                   <ArrowRight />
                 </div>
               )}
-              {unit && (
+              {(unit || dc) && (
                 <button className="trendLink" onClick={go}>
                   <Activity />
-                  出力趋势
+                  {unit ? '出力趋势' : '直流输送与计划趋势'}
                   <ArrowUpRight />
                 </button>
               )}
@@ -499,6 +584,7 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                 <button className="tinyPlot" onClick={go}>
                   <Plot
                     height={42}
+                    times={o.trends.map((t) => t.t)}
                     data={o.trends.map((t) => t.units[o.units.indexOf(unit)]?.[0] ?? null)}
                     ghost={o.trends.map((t) => t.units[o.units.indexOf(unit)]?.[1] ?? null)}
                     ticks
@@ -560,7 +646,7 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                 <>
                   <div className="readingRow">
                     <Metric label="母线电压" value={num(b.vm == null ? null : b.kv * b.vm)} unit="kV" />
-                    <Metric label="区域负荷" value={num(zone.demand)} unit="MW" />
+                    <Metric label={detail ? '本母线负荷' : '区域负荷'} value={num(zone.demand)} unit="MW" />
                   </div>
                   <div className="miniGrid">
                     <span>
@@ -570,21 +656,18 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                       失供 <b>{num(zone.unknown || !o.summary.valid ? null : zone.unserved)} MW</b>
                     </span>
                   </div>
-                  <button className="trendLink" onClick={go}>
-                    <Activity />
-                    电压与负荷趋势
-                    <ArrowUpRight />
-                  </button>
+                  {!detail && (
+                    <button className="trendLink" onClick={go}>
+                      <Activity />
+                      电压与负荷趋势
+                      <ArrowUpRight />
+                    </button>
+                  )}
                 </>
               )}
-              {bus.endsWith('B4') && (
+              {coupler && (
                 <div className="edit">
-                  <SwitchButtons
-                    edge={o.network.edges.find((x) => x.id === prefix(bus) + 'C45')!}
-                    order={order}
-                    readOnly={readOnly}
-                    o={o}
-                  />
+                  <SwitchButtons edge={coupler} order={order} readOnly={readOnly} o={o} />
                 </div>
               )}
               {zone.groups > 0 && (
@@ -628,11 +711,13 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                       容量 <b>{num(e.rate, 0)} MVA</b>
                     </span>
                   </div>
-                  <button className="trendLink" onClick={go}>
-                    <ChartNoAxesCombined />
-                    支路潮流趋势
-                    <ArrowUpRight />
-                  </button>
+                  {!detail && (
+                    <button className="trendLink" onClick={go}>
+                      <ChartNoAxesCombined />
+                      支路潮流趋势
+                      <ArrowUpRight />
+                    </button>
+                  )}
                 </>
               ) : (
                 <p className="note">断开后分段运行。未验证的有源孤岛禁止直接并列。</p>
@@ -649,9 +734,13 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
             </>
           )}
           {known && o.areas.length > 0 && <TransferLinks o={o} select={select} selected={selected} />}
-          {!known && (
+          {!known && !gid && (
             <>
-              <p className="note">监视跨区输电与外部交换，限额来自教学模型。</p>
+              <button className="trendLink" onClick={go}>
+                <Activity />
+                断面潮流趋势
+                <ArrowUpRight />
+              </button>
               {o.sections
                 .filter((sec) => sec.id === selected)
                 .map((sec) => (

@@ -87,7 +87,7 @@ function Pocket({
       <button className="pocketMission" onClick={guide}>
         <div>
           <strong>{o.course.title}</strong>
-          <span>{o.course.goal}</span>
+          <span>{o.mission?.hint ?? o.course.goal}</span>
         </div>
         <div>
           <b>
@@ -162,6 +162,16 @@ function App() {
         audioEnabled.current
       )
         sound('alarm')
+      if (next.phase === 'truncated' && prior.phase !== next.phase) {
+        if (audioEnabled.current) sound('end')
+        notify(
+          '本班到时 · ' + (next.mission ? next.mission.stars + ' 星练习成果 · ' : '') + '可查看演练报告',
+          'ok'
+        )
+      } else if (next.mission?.items[1].done && !prior.mission?.items[1].done) {
+        if (audioEnabled.current) sound('start')
+        notify('已连续复稳 ' + next.mission.required + ' 秒 · 继续监视至交班', 'ok')
+      }
       const r = next.receipts.find(
         (r) =>
           ['failed', 'executed'].includes(r.status) &&
@@ -179,15 +189,29 @@ function App() {
     latest.current = next
     setLive(next)
   }
-  function enter(next: Live) {
+  function enter(next: Live, initial?: View) {
     accept(next)
     save(storageKey, next.id)
     setPast(undefined)
     setReport(undefined)
     setReplaying(false)
-    setView(next.areas.length ? 'national' : 'scene')
-    setSelected(next.areas.length ? 'D10' : 'G2')
-    setArea('')
+    const lead = next.authority?.lead
+    const national = next.areas.length > 0 && (!lead || lead === 'N')
+    const region = next.authority?.prefix ?? ''
+    const defaultAsset: Record<string, string> = {
+      northbound: 'D23',
+      loop: 'X62',
+      cascade: 'G3',
+      lull: 'G3',
+      downtown: 'B7',
+      process: 'B8',
+      island: 'B12',
+      pass: 'L49',
+      storage: 'G1',
+    }
+    setView(initial ?? (next.profile.buses >= 3000 ? 'all' : 'scene'))
+    setSelected(region + (defaultAsset[next.course.id] ?? (national ? 'D10' : 'G2')))
+    setArea(region)
     setMobile(false)
     home((v) => v + 1)
     setPanel(null)
@@ -243,19 +267,30 @@ function App() {
       return
     }
     const id = raw.split(':')[0]
+    const feeder = id.match(/^(?:F|T)?((?:A\d-)?B\d+)D(\d+)/)
     const device = o.network.edges.find((e) => e.id === id)
     if (
+      !feeder &&
       !device &&
       !o.units.some((u) => u.id === id) &&
       !o.network.buses.some((b) => b.id === id) &&
       !o.dc.some((d) => d.id === id) &&
       !o.sections.some((s) => s.id === id)
     ) {
-      const match = id.match(/^(?:F|T)?((?:A\d-)?B\d+)D(\d+)/)
-      if (match) net(match[1], match[1] + 'D' + match[2], id)
       return
     }
-    if (focus) {
+    if (view === 'all') {
+      const root = feeder?.[1] ?? id
+      if (!/^(D\d|X|TU|U\d)/.test(root)) setArea(prefix(root))
+      else if (/^T?U\d/.test(root)) setArea(root.endsWith('0') ? '' : 'A' + root.slice(-1) + '-')
+      if (focus) {
+        if (filter.kv || filter.region) setFilter({ ...filter, kv: '', region: '' })
+        home((v) => v + 1)
+      }
+    } else if (feeder) {
+      net(feeder[1], feeder[1] + 'D' + feeder[2], id)
+      return
+    } else if (focus) {
       if (o.areas.length && (/^(D\d|X|TU|U\d)/.test(id) || o.sections.some((s) => s.id === id)))
         setView('national')
       else if (!o.sections.some((s) => s.id === id)) {
@@ -264,13 +299,21 @@ function App() {
       }
     }
     setSelected(id)
-    setMobile(true)
+    setMobile(focus || view !== 'all')
     if (audio) sound('tap')
   }
   function changeView(next: View) {
-    if (next === 'national' && view !== 'national') {
+    if (next === 'all') {
+      setFilter({ ...filter, region: '', kv: '' })
+    } else if (next === 'national' && view !== 'national') {
       setSelected('TU' + (area ? area[1] : '0'))
-    } else if (view === 'national' && next !== 'national') {
+    } else if (
+      view === 'national' ||
+      (view === 'all' &&
+        (/^(D\d|X|TU|U\d)/.test(selected) ||
+          selected.includes('D0') ||
+          o?.sections.some((s) => s.id === selected)))
+    ) {
       const id = selected.match(/^T?U(\d)$/)?.[1]
       const region = id ? (id === '0' ? '' : 'A' + id + '-') : area
       setArea(region)
@@ -341,6 +384,9 @@ function App() {
         e.preventDefault()
         if (!e.repeat) toggle()
       }
+      if (e.code === 'KeyG' && !e.repeat)
+        changeView(view === 'all' ? (o?.areas.length ? 'national' : 'scene') : 'all')
+      if (e.code === 'KeyC' && !e.repeat) open('dispatch')
       if (e.key === '/') {
         e.preventDefault()
         open('search')
@@ -374,12 +420,12 @@ function App() {
     const h = setTimeout(() => void seek(past.version + 1), 550)
     return () => clearTimeout(h)
   }, [past, replaying])
-  function start(options: Create, director?: Director) {
+  function start(options: Create, director?: Director, initial?: View) {
     if (!live) return
     void work(async () => {
       if (live.phase === 'running' && live.canPause) await call('pause', live.id, {})
       const next = await call<Live>('new', undefined, { options, director })
-      enter(next)
+      enter(next, initial)
       notify('演练已载入 · ' + next.profile.name, 'ok')
       if (audio) sound('start')
     })
@@ -495,6 +541,7 @@ function App() {
                 open,
                 motionOn: motion && !panel,
                 filter,
+                setFilter,
                 reset,
               }}
             />
@@ -550,6 +597,7 @@ function App() {
           {...shared}
           {...{
             panel,
+            view,
             busy,
             selected,
             readOnly,

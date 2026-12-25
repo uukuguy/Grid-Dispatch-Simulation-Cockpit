@@ -1,3 +1,4 @@
+import { Stars, Milestones } from './Milestones'
 import { useState, useEffect, type ReactNode } from 'react'
 import {
   Activity,
@@ -62,9 +63,13 @@ import {
   intentText,
   pictures,
   type Panel,
+  type View,
 } from './ui'
 import { call, offline } from './client'
 import { Range } from './Inspector'
+import { Library } from './Library'
+import { Dispatch } from './Dispatch'
+import { canDispatch } from '../../engine/authority'
 import { Teacher, Identity } from './Teacher'
 import { Archive, Results, Ledger } from './Results'
 import { Detail, SearchBox, Charts } from './Explore'
@@ -72,6 +77,7 @@ import { Detail, SearchBox, Charts } from './Explore'
 type Filter = { region: string; kv: string; flows: boolean; labels: boolean }
 export type DialogProps = BaseProps & {
   panel: Panel
+  view: View
   selected: string
   intent?: Intent
   busy: boolean
@@ -80,7 +86,7 @@ export type DialogProps = BaseProps & {
   group: string
   focusedAsset: string
   replay: boolean
-  start: (options: Create, director?: Director) => void
+  start: (options: Create, director?: Director, initial?: View) => void
   archive: (id: string, finished: boolean) => void
   branch: (v: number) => void
   select: (id: string) => void
@@ -248,7 +254,8 @@ function Confirm({ o, open, intent: i, busy, send }: DialogProps & { intent: Int
 function AGCPanel({ o, order, readOnly, open }: DialogProps) {
   const [weights, set] = useState({ ...o.agc.weights }),
     [mw, change] = useState(o.agc.mw)
-  const chosen = o.units.filter((g) => weights[g.id] > 0 && g.online)
+  const local = o.units.filter((g) => canDispatch(o.authority, g.id))
+  const chosen = local.filter((g) => weights[g.id] > 0 && g.connected && !g.lock)
   const cap = chosen.reduce((s, u) => s + u.cap, 0),
     floor = chosen.reduce((s, u) => s + u.min, 0)
   const now = chosen.reduce((s, u) => s + (u.p ?? 0), 0)
@@ -262,11 +269,12 @@ function AGCPanel({ o, order, readOnly, open }: DialogProps) {
         <Metric label="调节缺口" value={num(o.agc.shortfall)} unit="MW" />
       </div>
       <div className="agcUnits">
-        {o.units.map((u) => (
+        {!local.length && <div className="note">本席无可调机组。</div>}
+        {local.map((u) => (
           <div key={u.id} className="between">
             <CheckField
               label={u.name}
-              disabled={readOnly || !u.online || !!u.lock}
+              disabled={readOnly || ((!u.connected || !!u.lock) && !weights[u.id])}
               value={weights[u.id] > 0}
               set={(enabled) => set({ ...weights, [u.id]: enabled ? u.weight || 1 : 0 })}
             />
@@ -276,7 +284,7 @@ function AGCPanel({ o, order, readOnly, open }: DialogProps) {
             <input
               aria-label={u.name + '参与系数'}
               type="number"
-              disabled={readOnly || !u.online}
+              disabled={readOnly || !u.connected || !!u.lock}
               value={weights[u.id] || 0}
               min="0"
               max="1000"
@@ -308,119 +316,6 @@ function AGCPanel({ o, order, readOnly, open }: DialogProps) {
     </Modal>
   )
 }
-const courseIcons = [UtilityPole, Activity, Network, Factory, ClipboardCheck, History, CloudLightning, Earth]
-export function Library(p: DialogProps) {
-  const { catalog, start, busy, open, o } = p
-  const [id, choose] = useState(o.course.id === 'exam' ? 'load' : o.course.id)
-  const [model, setModel] = useState(o.profile.id),
-    [snap, setSnap] = useState(catalog.snapshots.find((s) => s.name === o.snapshot)?.id ?? 'evening')
-  const [seed, setSeed] = useState(20261224)
-  const c = catalog.courses.find((c) => c.id === id)!,
-    m = catalog.models.find((m) => m.id === model)!
-  const setCourse = (k: string) => {
-    choose(k)
-    if (k === 'intertie') setModel('union')
-  }
-  return (
-    <Modal title="演练中心" kicker="MISSION SELECT" close={() => open(null)} wide cls="library">
-      <div className="libGrid">
-        <div>
-          <div className="between">
-            <h3>选择任务</h3>
-            <small>{catalog.courses.length} 项合成演练</small>
-          </div>
-          <div className="courseGrid">
-            {catalog.courses.map((a, i) => {
-              const Icon = courseIcons[i]
-              return (
-                <button
-                  key={a.id}
-                  onClick={() => setCourse(a.id)}
-                  className={'course ' + (id === a.id ? 'pick' : '')}
-                  aria-pressed={id === a.id}
-                >
-                  <Icon />
-                  <div>
-                    <b>{a.title}</b>
-                    <span>
-                      {a.area} · {time(a.duration)} · Lv.{a.level}
-                    </span>
-                  </div>
-                  {id === a.id && <Check />}
-                </button>
-              )
-            })}
-          </div>
-          <div className="brief">
-            <h3>{c.title}</h3>
-            <p>{c.brief}</p>
-            <span>
-              <Focus />
-              {c.goal}
-            </span>
-          </div>
-        </div>
-        <div className="options">
-          <h3>电网与工况</h3>
-          <Field name="演练电网">
-            <select
-              value={model}
-              onChange={(e) => {
-                setModel(e.target.value)
-                if (id === 'intertie' && e.target.value !== 'union') choose('outage')
-              }}
-            >
-              {catalog.models.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} · {m.buses.toLocaleString()} 母线
-                </option>
-              ))}
-            </select>
-          </Field>
-          <div className="netSummary">
-            <b>{m.type}</b>
-            <p>{m.description}</p>
-          </div>
-          <Field name="初始快照">
-            <select value={snap} onChange={(e) => setSnap(e.target.value)}>
-              {catalog.snapshots.map((s) => (
-                <option value={s.id} key={s.id}>
-                  {s.name} · {s.timestamp.slice(11, 16)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field name="场景种子">
-            <input
-              type="number"
-              min="0"
-              max="4294967295"
-              value={seed}
-              onChange={(e) => setSeed(Number(e.target.value))}
-            />
-          </Field>
-          <small>{offline ? '单文件版 · 本地练习' : '练习模式'} · 使用合成数据</small>
-        </div>
-      </div>
-      <div className="modalFoot">
-        {teacherRole(p) && (
-          <button className="secondary" onClick={() => open('teacher')}>
-            <GraduationCap />
-            教员控制台
-          </button>
-        )}
-        <button
-          className="primary"
-          disabled={busy || !Number.isInteger(seed) || seed < 0 || seed > 4294967295}
-          onClick={() => start({ course: c.id, model, snapshot: snap, seed, mode: 'practice' })}
-        >
-          <Play />
-          {busy ? '载入中' : '载入演练'}
-        </button>
-      </div>
-    </Modal>
-  )
-}
 function Guide({ o, open, run, busy, replay }: DialogProps) {
   return (
     <Modal
@@ -435,6 +330,7 @@ function Guide({ o, open, run, busy, replay }: DialogProps) {
           {o.course.goal}
         </span>
       </div>
+      {o.mission && <Milestones goal={o.mission} />}
       {o.hint && (
         <>
           <h3>值班提示</h3>
@@ -519,6 +415,8 @@ export function Dialogs(p: DialogProps) {
   const { o, open, panel, filter: f, setFilter, busy, run, catalog } = p
   const close = () => open(null)
   switch (panel) {
+    case 'dispatch':
+      return <Dispatch {...p} />
     case 'confirm':
       return p.intent ? <Confirm {...p} intent={p.intent} /> : null
     case 'agc':
@@ -565,6 +463,14 @@ export function Dialogs(p: DialogProps) {
             <Metric label="当前告警" value={o.alarms.length} />
             <Metric label="待执行" value={o.pending.length} />
           </div>
+          {!reset && o.mission && (
+            <div className="shiftWarning">
+              <Stars value={o.mission.stars} />
+              <span>
+                距交班还有 {time(Math.max(0, o.duration - o.t))}。现在结束将保留当前进度，无法取得交班星。
+              </span>
+            </div>
+          )}
           <div className="modalFoot">
             <button className="secondary" onClick={close}>
               取消
@@ -588,10 +494,17 @@ export function Dialogs(p: DialogProps) {
                 ))}
               </select>
             </Field>
-            <Field name="主网电压">
+            <Field name="母线电压等级">
               <select value={f.kv} onChange={(e) => setFilter({ ...f, kv: e.target.value })}>
                 <option value="">全部等级</option>
-                {[...new Set(o.network.buses.map((b) => b.kv))].map((k) => (
+                {[
+                  ...new Set([
+                    ...o.network.buses.map((b) => b.kv),
+                    ...(p.view === 'all' && o.profile.buses > o.network.buses.length
+                      ? [o.areas.length ? 110 : ['valley', 'ridge'].includes(o.profile.id) ? 110 : 35]
+                      : []),
+                  ]),
+                ].map((k) => (
                   <option key={k} value={k}>
                     {k} kV
                   </option>
@@ -601,7 +514,7 @@ export function Dialogs(p: DialogProps) {
           </div>
           <CheckField label="显示主网功率标签" value={f.flows} set={(v) => setFilter({ ...f, flows: v })} />
           <CheckField label="显示完整站点名称" value={f.labels} set={(v) => setFilter({ ...f, labels: v })} />
-          <p>筛选只改变可见度。下级母线在站点的「区域接线」中查看。</p>
+          <p>筛选只改变显示。全网图可查看和筛选下级母线，沙盘和单线图显示骨干站点。</p>
           <div className="modalFoot">
             <button
               className="secondary"

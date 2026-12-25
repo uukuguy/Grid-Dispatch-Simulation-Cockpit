@@ -1,0 +1,370 @@
+/* Multi-scale electrical drawing. The interaction canvas leaves fixed room
+   for the cockpit instruments and uses CSS transforms only while moving. */
+.map.all {
+  --above: 84px;
+  --below: 60px;
+  background-color: #07111d;
+  background-image:
+    linear-gradient(90deg, #4591bb0b 1px, transparent 1px), linear-gradient(#4591bb0b 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 52%, #133751 0%, #091a2a 58%, #060f18 97%);
+  background-size:
+    32px 32px,
+    32px 32px,
+    cover;
+}
+.all .atlasArea {
+  position: absolute;
+  inset: calc(var(--above) + 35px) 16px var(--below) 64px;
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+  outline-offset: 2px;
+}
+.all .atlasArea:active {
+  cursor: grabbing;
+}
+.atlasArea canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.syncing .atlasArea canvas {
+  opacity: 0.32;
+}
+.atlasBar,
+.atlasPalette,
+.atlasBar span,
+.voltageKey,
+.voltageKey span,
+.map .atlasDrill {
+  display: flex;
+  align-items: center;
+}
+.map .atlasBar {
+  position: absolute;
+  top: var(--above);
+  left: 24px;
+  right: 21px;
+  gap: 15px;
+  z-index: 4;
+  height: 26px;
+  color: #c2d3e0;
+  font-size: 12px;
+}
+.atlasBar > b {
+  color: var(--mint);
+  border-left: 3px solid currentColor;
+  padding-left: 8px;
+  font-weight: 600;
+}
+.atlasBar span {
+  gap: 5px;
+}
+.atlasBar .atlasVersion {
+  font-family: var(--num);
+  color: #91aac2;
+}
+.atlasBar strong {
+  font: 600 17px var(--num);
+  color: #ebfaff;
+}
+.atlasBar .gridAlert {
+  border-radius: 6px;
+  border: 1px solid #9a464c;
+  background: #45202a;
+  color: #ffd8c8;
+  padding: 5px 10px;
+  max-width: 30%;
+  overflow: hidden;
+}
+.atlasBar .atlasPalette {
+  margin-left: auto;
+  border-radius: 6px;
+  padding: 2px;
+  background: #0c1d2c;
+  gap: 1px;
+  border: 1px solid #2a455a;
+}
+.atlasPalette button {
+  color: #a3b9ce;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+.atlasPalette [aria-pressed='true'] {
+  background: #1c4352;
+  color: #84e7e9;
+}
+.map .atlasDrill {
+  position: absolute;
+  right: 20px;
+  bottom: calc(var(--below) + 2px);
+  border: 1px solid #376474;
+  background: #0a2734ed;
+  gap: 5px;
+  color: #ccf1f6;
+  padding: 7px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.atlasDrill svg {
+  width: 15px;
+  height: 15px;
+  color: var(--mint);
+}
+.map .atlasWait,
+.map .atlasTip {
+  position: absolute;
+  pointer-events: none;
+  display: grid;
+  gap: 4px;
+  color: #dceefa;
+  background: #091a27f7;
+  box-shadow: 0 8px 35px #0007;
+  padding: 11px 15px;
+  border: 1px solid #456f89;
+  border-radius: 7px;
+  font-size: 12px;
+  min-width: 165px;
+  max-width: 245px;
+}
+.map .atlasWait {
+  top: 50%;
+  left: 50%;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+.atlasTip strong {
+  font-size: 14px;
+  color: white;
+}
+.atlasTip span {
+  color: var(--mint);
+}
+.atlasTip small {
+  font: 500 12px var(--num);
+  color: #b1c6d9;
+}
+.map.all .mapTools small {
+  text-align: center;
+  padding: 2px 0 4px;
+  font: 600 12px var(--num);
+  color: var(--mint);
+}
+.mapModes .crumb {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+.map .mapModes .atlasMode:not(.selected) {
+  color: #9be0f6;
+  background: #143144;
+}
+.map .mapModes .atlasMode em {
+  font: 600 14px var(--num);
+}
+.map .mapModes {
+  gap: 2px;
+  flex-shrink: 0;
+}
+.map .mapModes button:hover,
+.map .atlasDrill:hover,
+.voltageKey button:hover {
+  color: #a8fdec;
+  background: #134150;
+}
+.map .mapBottom {
+  gap: 14px;
+}
+.voltageKey {
+  margin-left: auto;
+  gap: 12px;
+  color: #c1d2e1;
+}
+.voltageKey button,
+.voltageKey span {
+  padding: 4px 2px;
+  gap: 5px;
+  font: 500 13px var(--num);
+  white-space: nowrap;
+}
+.voltageKey button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px 0 var(--mint);
+}
+.voltageKey button small {
+  font: 500 11px var(--num);
+  color: #98afc6;
+}
+.voltageKey i {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+}
+@media (max-width: 1440px) {
+  .voltageKey {
+    gap: 8px;
+  }
+  .voltageKey button small {
+    display: none;
+  }
+}
+@media (max-width: 1260px) and (min-width: 961px), (max-width: 898px) {
+  .map .mapModes button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .map .mapBottom {
+    gap: 8px;
+  }
+  .map .weather {
+    display: none;
+  }
+  .map .voltageKey {
+    gap: 5px;
+  }
+  .voltageKey button {
+    font-size: 12px;
+  }
+  .map .mapModes .crumb {
+    display: none;
+  }
+  .atlasBar .atlasVersion {
+    display: none;
+  }
+  .map .mapModes button span {
+    display: none;
+  }
+  .map .atlasBar {
+    gap: 9px;
+  }
+}
+@media (max-height: 825px) {
+  .map.all {
+    --above: 69px;
+    --below: 52px;
+  }
+  .map.all .mapTools {
+    top: 55%;
+  }
+}
+@media (max-width: 1140px) and (min-width: 961px), (max-width: 730px) {
+  .map .mapModes button svg {
+    display: none;
+  }
+  .map .mapModes button {
+    padding-inline: 8px;
+  }
+  .map .mapModes .atlasMode em {
+    font-size: 12px;
+  }
+  .map .legend,
+  .map .weather {
+    display: none;
+  }
+  .atlasBar .atlasPalette {
+    display: none;
+  }
+  .map .atlasBar .gridAlert {
+    margin-left: auto;
+    max-width: 40%;
+  }
+}
+@media (max-width: 660px) {
+  .map.all {
+    --above: 66px;
+    --below: 79px;
+  }
+  .map .mapModes button {
+    padding: 7px;
+    gap: 3px;
+  }
+  .map .mapModes {
+    gap: 0;
+  }
+  .map .voltageKey {
+    position: absolute;
+    bottom: 44px;
+    left: 0;
+    gap: 10px;
+  }
+  .map .voltageKey button {
+    font-size: 11px;
+  }
+  .map .atlasBar {
+    left: 12px;
+    right: 8px;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .atlasBar strong {
+    font-size: 15px;
+  }
+  .map .atlasBar .gridAlert {
+    font-size: 0;
+    padding: 3px;
+    gap: 0;
+  }
+  .map.all .mapTools {
+    display: flex;
+    top: calc(var(--above) + 35px);
+    transform: none;
+    left: 7px;
+    padding: 2px;
+  }
+  .all .atlasArea {
+    left: 41px;
+    right: 5px;
+  }
+  .map .atlasDrill {
+    font-size: 11px;
+    padding: 5px 7px;
+    right: 9px;
+    gap: 2px;
+  }
+  .map .mapModes .atlasMode em {
+    display: none;
+  }
+  .map .atlasTip {
+    max-width: 180px;
+  }
+}
+@media (max-width: 560px) and (min-height: 710px) {
+  .map.all {
+    --above: 122px;
+    --below: 152px;
+  }
+}
+@media (max-height: 600px) {
+  .map.all {
+    --above: 49px;
+    --below: 42px;
+  }
+  .map .atlasBar {
+    top: 44px;
+  }
+  .all .atlasArea {
+    top: 67px;
+    left: 50px;
+  }
+  .map.all .mapTools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    top: 55%;
+    left: 7px;
+    transform: translateY(-50%);
+  }
+  .map.all .mapTools hr,
+  .map.all .mapTools small,
+  .map .atlasDrill {
+    display: none;
+  }
+  .map .mapBottom {
+    bottom: 4px;
+  }
+  .map .voltageKey {
+    display: none;
+  }
+}

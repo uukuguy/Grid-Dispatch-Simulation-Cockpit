@@ -118,11 +118,16 @@ export function Teacher(p: DialogProps) {
   const [tab, choose] = useState(0),
     [truth, set] = useState<Truth>(),
     [error, fail] = useState('')
-  const [target, asset] = useState('L24'),
+  const exampleLine =
+    o.network.edges.find((e) => e.id === 'L24')?.id ?? o.network.edges.find((e) => e.kind === 'line')!.id
+  const [target, asset] = useState(exampleLine),
     [at, when] = useState(o.t + 20),
     [kind, what] = useState<Disturbance['type']>('trip'),
     [value, mult] = useState(0.7)
-  const [course, plan] = useState('outage'),
+  const [course, plan] = useState(
+      catalog.courses.find((c) => c.id === o.course.id)?.id ??
+        catalog.courses.find((c) => c.models.includes(o.profile.id))!.id
+    ),
     [exam, mode] = useState(false),
     [pause, allow] = useState(false),
     [duration, limit] = useState(600)
@@ -157,12 +162,12 @@ export function Teacher(p: DialogProps) {
                 t === 'load'
                   ? 'SYSTEM'
                   : t === 'open'
-                    ? 'C45'
+                    ? (o.network.edges.find((e) => e.kind === 'coupler')?.id ?? '')
                     : t === 'derate'
                       ? 'G2'
                       : t.toLowerCase().includes('telemetry')
                         ? 'B3'
-                        : 'L24'
+                        : exampleLine
               )
             }}
           >
@@ -248,7 +253,7 @@ export function Teacher(p: DialogProps) {
             <Field name="基础任务">
               <select value={course} onChange={(e) => plan(e.target.value)}>
                 {catalog.courses
-                  .filter((c) => c.area !== '国调' || o.areas.length > 0)
+                  .filter((c) => c.models.includes(o.profile.id))
                   .map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.title}

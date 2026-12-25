@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useState, useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import {
   X,
   TriangleAlert,
@@ -119,6 +119,7 @@ export function Brand() {
       <div>
         <b>潮境</b>
         <small>TIDAL GRID</small>
+        <span className="trialMark">试玩版</span>
       </div>
     </div>
   )
@@ -205,6 +206,7 @@ export function Modal({
 type Point = number | null
 export function Plot({
   data,
+  times,
   color = 'var(--mint)',
   ghost,
   height = 64,
@@ -215,6 +217,7 @@ export function Plot({
   max,
 }: {
   data: Point[]
+  times?: number[]
   ghost?: Point[]
   height?: number
   color?: string
@@ -229,7 +232,22 @@ export function Plot({
   const low = min ?? Math.min(...values),
     high = max ?? Math.max(...values)
   const range = Math.max(1e-6, high - low)
-  const x = (i: number) => (data.length > 1 ? 3 + (i / (data.length - 1)) * 293 : 3)
+  const [cursor, setCursor] = useState<number | null>(null)
+  const seconds = times && times.length === data.length ? times.at(-1)! - times[0] : 0
+  const x = (i: number) =>
+    seconds
+      ? 3 + ((times![i] - times![0]) * 293) / seconds
+      : data.length > 1
+        ? 3 + (i / (data.length - 1)) * 293
+        : 3
+  function pick(clientX: number, rect: DOMRect) {
+    if (!labels || !times) return
+    const u = (300 * (clientX - rect.left)) / rect.width
+    let pos = 0
+    for (let i = 1; i < times.length; i++) if (Math.abs(x(i) - u) <= Math.abs(x(pos) - u)) pos = i
+    setCursor(pos)
+  }
+  const index = cursor === null ? null : Math.min(cursor, data.length - 1)
   const y = (v: number) => (high === low ? height / 2 : height - 7 - ((height - 14) * (v - low)) / range)
   const lines = (a: Point[]) => {
     const groups: string[][] = []
@@ -244,7 +262,15 @@ export function Plot({
   const last = data.at(-1)
   return (
     <div className="plot" style={{ '--chart': color } as CSSProperties}>
-      <svg viewBox={'0 0 300 ' + height} preserveAspectRatio="none" width="100%" height={height} aria-hidden>
+      <svg
+        viewBox={'0 0 300 ' + height}
+        preserveAspectRatio="none"
+        width="100%"
+        height={height}
+        aria-hidden
+        onPointerMove={(e) => pick(e.clientX, e.currentTarget.getBoundingClientRect())}
+        onPointerLeave={() => setCursor(null)}
+      >
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
             <stop stopColor={color} stopOpacity=".27" />
@@ -290,7 +316,16 @@ export function Plot({
             />
           ))}
         {last != null && <circle cx={x(data.length - 1)} cy={y(last)} fill={color} r="3" />}
+        {index != null && (
+          <line x1={x(index)} x2={x(index)} y1="0" y2={height} stroke="currentColor" strokeDasharray="3 3" />
+        )}
       </svg>
+      {index != null && times && (
+        <span className="chartCrosshair" style={{ left: Math.max(16, Math.min(84, x(index) / 3)) + '%' }}>
+          {time(times[index])} · {num(data[index], 3)}
+          {ghost ? ' / ' + num(ghost[index], 2) : ''}
+        </span>
+      )}
       {data.length < 2 && <span className="plotEmpty">{empty}</span>}
       {labels && (
         <div className="ends">
@@ -324,8 +359,9 @@ export function Metric({
 export const alertIcon = { info: Info, warning: TriangleAlert, critical: TriangleAlert, ok: CheckCircle2 }
 export const fallbackIcon = Factory
 export const loadIcon = ArrowDownToLine
-export type View = 'scene' | 'wiring' | 'national'
+export type View = 'scene' | 'wiring' | 'national' | 'all'
 export type Panel =
+  | 'dispatch'
   | 'library'
   | 'archive'
   | 'guide'
