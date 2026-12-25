@@ -372,6 +372,7 @@ export const fallbackIcon = Factory
 export const loadIcon = ArrowDownToLine
 export type View = 'scene' | 'wiring' | 'national' | 'all'
 export type Panel =
+  | 'waves'
   | 'dispatch'
   | 'library'
   | 'archive'

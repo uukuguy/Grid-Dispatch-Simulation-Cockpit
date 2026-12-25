@@ -206,7 +206,7 @@ function paths(o: Live, view: View, area: string, selected: string, points: Reco
     for (const d of o.dc) add(d.id, d.from, d.to, d.p, d.p == null ? null : (d.p / d.limit) * 100, !d.online)
   return list
 }
-function stations(o: Live, view: View, area: string) {
+export function stations(o: Live, view: View, area: string) {
   if (view === 'national')
     return Object.fromEntries(o.areas.map((a, i) => ['U' + i, [60 + a.x * 1080, 47 + a.y * 668] as XY]))
   const name = o.areas[area ? Number(area[1]) : 0]?.name ?? o.profile.short
@@ -415,7 +415,7 @@ const landscapes = import.meta.glob<string>(['./art/*.webp', '!./art/B*.webp', '
   import: 'default',
 })
 const tracks = import.meta.glob<SceneMotion>('./scenes/*.json', { eager: true, import: 'default' })
-function scenery(o: Live, area: string) {
+export function scenery(o: Live, area: string) {
   const key = places[localName(o, area)]?.model ?? 'harbor'
   const image = landscapes['./art/' + key + '.webp']
   return {

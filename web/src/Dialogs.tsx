@@ -69,6 +69,7 @@ import {
 } from './ui'
 import { call, offline } from './client'
 import { Range } from './Inspector'
+import { Oscillations } from './Oscillations'
 import { Library } from './Library'
 import { Dispatch } from './Dispatch'
 import { canDispatch } from '../../engine/authority'
@@ -423,6 +424,8 @@ export function Dialogs(p: DialogProps) {
   const { o, open, panel, filter: f, setFilter, busy, run, catalog } = p
   const close = () => open(null)
   switch (panel) {
+    case 'waves':
+      return <Oscillations {...p} />
     case 'provinces':
       return <ProvincePicker {...p} />
     case 'territory':

@@ -272,6 +272,7 @@ function App() {
   const ended = !!o && ['finished', 'truncated'].includes(o.phase),
     readOnly = ended || !!past || busy || !up
   function open(p: Panel) {
+    if (p === 'waves' && !past && live?.phase === 'running' && live.canPause) run('pause')
     if (p) setReplaying(false)
     if (p === 'report' && !report && live) {
       void getReport(live)
@@ -433,6 +434,7 @@ function App() {
       }
       if (e.code === 'KeyG' && !e.repeat)
         changeView(view === 'all' ? (o?.areas.length ? 'national' : 'scene') : 'all')
+      if (e.code === 'KeyO' && !e.repeat) open('waves')
       if (e.code === 'KeyC' && !e.repeat) open('dispatch')
       if (e.key === '/') {
         e.preventDefault()

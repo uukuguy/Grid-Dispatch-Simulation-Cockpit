@@ -91,3 +91,62 @@ test('the eight area and station-level views are derived from the measured topol
   changed.network.buses.find((b) => b.id === 'A6-B2')!.missing = true
   assert.throws(() => swingGraph(changed, 'A6'), /待核/)
 })
+
+test('frequency and phase readout distinguish a calibrated antiphase sinusoid from missing channels', async () => {
+  const { analyseSwing } = await import('../engine/swingAnalysis')
+  const tone = Array.from({ length: 1001 }, (_, i) => 8 * Math.sin((2 * Math.PI * i * 0.5) / 50))
+  const signal = {
+    origin: 'teaching' as const,
+    frequency: [tone, tone.map((x) => -x), tone.map(() => null)],
+    flow: [],
+    length: tone.length,
+    hz: 50,
+  }
+  const stats = analyseSwing(signal, 0, 0.5)
+  assert.ok(Math.abs(Math.abs(stats.readings[1].phase!) - 180) < 1e-6)
+  assert.ok(Math.abs(analyseSwing(signal, 0).frequency - 0.5) < 0.03)
+  assert.equal(stats.readings[2].phase, null)
+  assert.equal(stats.readings[2].crossing, null)
+})
+test('archived PMU windows cannot mix versions, cross as_of, fill gaps or silently fall back to simulation', async () => {
+  const { readPmu } = await import('../engine/pmu')
+  const net = two(),
+    q = { scope: 'test', topologyVersion: 0, startMs: 100, endMs: 140, asOfMs: 150 }
+  const window = {
+    schema: 'pmu-window-1',
+    count: 3,
+    nominalHz: 50,
+    samplesPerSec: 50,
+    startMs: 100,
+    scope: 'test',
+    topologyVersion: 0,
+    publishedMs: 149,
+    frequencyHz: [{ asset: 'x', values: [50, 50.001, null] }],
+    incrementalMW: [{ asset: 'xy', values: [0, -1, 1] }],
+  }
+  const read = (body: unknown) => readPmu({ readWindow: async () => body }, q, net)
+  const t = await read(window)
+  assert.equal(t.origin, 'pmu')
+  assert.deepEqual(t.frequency[1], [null, null, null])
+  assert.ok(Math.abs(t.frequency[0][1]! - 1) < 1e-10)
+  assert.equal(t.frequency[0][2], null)
+  assert.equal(t.flow[0][1], -1)
+  await assert.rejects(read({ ...window, publishedMs: 151 }), /时标/)
+  await assert.rejects(read({ ...window, topologyVersion: 1 }), /版本/)
+  await assert.rejects(
+    read({ ...window, frequencyHz: [...window.frequencyHz, ...window.frequencyHz] }),
+    /映射/
+  )
+  await assert.rejects(
+    readPmu(
+      {
+        readWindow: async () => {
+          throw Error('未连接')
+        },
+      },
+      q,
+      net
+    ),
+    /未连接/
+  )
+})

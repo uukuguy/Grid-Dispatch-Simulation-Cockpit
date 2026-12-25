@@ -1,0 +1,718 @@
+.topbar nav .waveNav span {
+  margin-left: -9px;
+}
+@media (max-width: 1439px) {
+  .topbar nav {
+    gap: clamp(8px, 1.25vw, 18px);
+  }
+}
+@media (max-width: 1040px) {
+  .topbar nav {
+    gap: 5px;
+  }
+  .topbar nav .waveNav span {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .topbar nav {
+    gap: 3px;
+  }
+  .topbar nav button {
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 380px) {
+  .topbar nav button {
+    font-size: 11px;
+  }
+  .topbar nav .waveNav {
+    font-size: 0;
+    gap: 0;
+  }
+  .topbar nav .waveNav svg {
+    display: block;
+    width: 16px;
+  }
+}
+.modal.waves.wide {
+  --wave-line: #2b4052;
+  width: min(1230px, 97vw);
+  max-height: 96dvh;
+  overflow: auto;
+  background: radial-gradient(ellipse at 0 0, #142c3c, #0a1622 52%);
+}
+.waves .modalBody {
+  position: relative;
+  padding: 18px 22px 14px;
+}
+.waves .modalHead {
+  margin-bottom: 0;
+  padding-bottom: 12px;
+}
+.waves .modalHead h2 {
+  font-size: 21px;
+  letter-spacing: 1px;
+}
+.waves .eyebrow {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+}
+.waves small,
+.waves p {
+  color: #96b0c5;
+}
+.waves em {
+  font-style: normal;
+  font-size: 0.82em;
+  color: #a6bbcc;
+}
+.waves select,
+.waveSetup button,
+.waveControls button,
+.waveScope button {
+  height: 32px;
+  min-width: 0;
+  font-size: 13px;
+  color: #e2effd;
+  border-radius: 6px;
+  border: 1px solid #354e61;
+  background: #112638;
+  padding: 0 10px;
+}
+.waves select {
+  padding-right: 25px;
+  max-width: 188px;
+}
+.waves button:hover {
+  color: #7af4db;
+  border-color: #5cbfae;
+}
+.waves button svg,
+.waves label svg {
+  width: 16px;
+  height: 16px;
+}
+.waveScope,
+.waveSetup,
+.waveSetup label,
+.waveScope label,
+.waveToggle,
+.waveControls,
+.waveLegend,
+.waveCaption,
+.waveMeters header,
+.waveFoot,
+.traceKey {
+  display: flex;
+  align-items: center;
+}
+.waveScope {
+  position: absolute;
+  right: 80px;
+  top: 22px;
+  gap: 16px;
+}
+.waveScope strong {
+  font-size: 15px;
+  color: var(--mint);
+}
+.waveScope span {
+  font-size: 12px;
+  color: #a9c0d1;
+}
+.waveScope label {
+  gap: 8px;
+  color: var(--mint);
+}
+.waveScope label select {
+  color: var(--mint);
+  font-weight: 600;
+  border-color: #2a665e;
+}
+.waveScope button {
+  gap: 4px;
+  color: var(--mint);
+}
+.waveSetup {
+  gap: 20px;
+  padding: 12px 0;
+  flex-wrap: wrap;
+}
+.waveSetup label {
+  gap: 7px;
+  color: #a9c0d1;
+  font-size: 13px;
+}
+.waveSetup small {
+  margin-left: auto;
+  font-size: 12px;
+  letter-spacing: 0.2px;
+}
+.waveToggle {
+  background: #071320;
+  padding: 3px;
+  border: 1px solid #263e51;
+  border-radius: 8px;
+}
+.waveToggle button {
+  height: 28px;
+  border: none;
+  color: #a0b8ca;
+  background: none;
+}
+.waveToggle button[aria-pressed='true'] {
+  background: #164346;
+  box-shadow: inset 0 0 0 1px #30736c;
+  color: var(--mint);
+}
+.waveWorkbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  border: 1px solid var(--wave-line);
+  border-radius: 11px;
+  overflow: hidden;
+  background: #081420;
+}
+.waveCanvas {
+  position: relative;
+  width: 100%;
+  align-self: center;
+  isolation: isolate;
+}
+.waveTerrain {
+  width: 100%;
+  aspect-ratio: 5/3;
+  overflow: hidden;
+  position: relative;
+  background: #031225;
+}
+.waveTerrain > img {
+  position: absolute;
+  left: -15%;
+  top: -22.22%;
+  width: 130%;
+  height: 144.44%;
+  filter: brightness(0.46) saturate(0.78);
+  max-width: none;
+}
+.waveTerrain:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#03111de8, transparent 14%, transparent 84%, #03111deb);
+  pointer-events: none;
+}
+.waveSvg {
+  height: 100%;
+  width: 100%;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+.wavePin,
+.waveEdge {
+  cursor: pointer;
+  outline: none;
+}
+.wavePin text {
+  text-anchor: middle;
+  pointer-events: none;
+}
+.wavePin:focus-visible rect,
+.wavePin:hover rect {
+  stroke: white;
+  stroke-width: 3px;
+}
+.waveEdge:hover .waveTarget,
+.waveEdge:focus-visible .waveTarget {
+  stroke: #ffffff30;
+}
+.waveLegend,
+.waveCaption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  z-index: 2;
+  gap: 18px;
+  font-size: 12px;
+  color: #d0e4ef;
+  pointer-events: none;
+}
+.waveLegend {
+  top: 12px;
+}
+.waveLegend small {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  color: #b5cee0;
+  gap: 5px;
+}
+.waveLegend small:before,
+.traceKey span:before {
+  display: inline-block;
+  content: '';
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: #67e9ff;
+}
+.waveLegend small + small:before {
+  background: #ffac65;
+}
+.waveLegend span:last-child,
+.waveCaption small {
+  margin-left: auto;
+}
+.waveCaption {
+  bottom: 11px;
+  gap: 7px;
+}
+.waveCaption svg {
+  height: 15px;
+  width: 15px;
+  color: var(--mint);
+}
+.waveCaption small {
+  font-size: 11px;
+}
+.waveMeters {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--wave-line);
+  background: #0c1a28;
+  position: relative;
+}
+.waveMeters header {
+  padding: 15px;
+  gap: 28px;
+  border-bottom: 1px solid var(--wave-line);
+  background: linear-gradient(120deg, #132a3c, #0c1a28);
+}
+.waveMeters header div {
+  flex: 1;
+}
+.waveMeters header small {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.waveMeters header strong {
+  font: 600 26px var(--num);
+  color: var(--mint);
+}
+.waveMeters header div + div strong {
+  color: #c5acff;
+}
+.waveMeters header em {
+  font-size: 14px;
+}
+.waveListHead,
+.waveStations button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 71px 72px;
+  align-items: center;
+  gap: 0;
+  text-align: right;
+  width: 100%;
+  padding: 0 15px;
+}
+.waveListHead {
+  color: #91a8ba;
+  font-size: 11px;
+  padding-block: 10px;
+}
+.waveStations {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  flex-basis: 0;
+}
+.waveStations button {
+  height: min(40px, 4.6vh);
+  min-height: 29px;
+  color: #cbdeed;
+  font-size: 13px;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid #182d3c;
+}
+.waveStations button:hover {
+  background: #192f40;
+}
+.waveStations span {
+  font: 500 15px var(--num);
+  font-variant-numeric: tabular-nums;
+}
+.waveStations span:first-child,
+.waveListHead span:first-child {
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font: inherit;
+}
+.waveStations span:nth-child(2) {
+  font-size: 14px;
+  color: #9bb3c5;
+}
+.waveStations .waveOrigin {
+  background: #143537;
+  color: var(--mint);
+  border-left-color: var(--mint);
+}
+.waveStations .waveCompare {
+  background: #272444;
+  color: #cabaff;
+  border-left-color: #ba9aff;
+}
+.waveMeters p {
+  font-size: 11px;
+  line-height: 1.55;
+  border-top: 1px solid var(--wave-line);
+  padding: 10px 15px;
+  margin: 0;
+}
+.waveTimeline {
+  background: #081520;
+  border: 1px solid var(--wave-line);
+  border-radius: 11px;
+  margin-top: 12px;
+  padding: 10px 15px;
+}
+.waveControls {
+  gap: 10px;
+}
+.waveControls strong {
+  font: 600 20px var(--num);
+  font-variant-numeric: tabular-nums;
+  min-width: 96px;
+}
+.waveControls strong small {
+  font-size: 14px;
+}
+.waveControls button {
+  padding-inline: 8px;
+}
+.waveControls .wavePlay {
+  color: #062322;
+  background: var(--mint);
+  border-color: var(--mint);
+  border-radius: 50%;
+  width: 33px;
+  height: 33px;
+}
+.waveControls .wavePlay:hover {
+  background: #85ffdb;
+  color: #061622;
+}
+.traceKey {
+  margin-left: auto;
+  gap: 14px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.traceKey span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--mint);
+}
+.traceKey span:before {
+  background: var(--mint);
+}
+.traceKey span + span {
+  color: #c5acff;
+}
+.traceKey span + span:before {
+  background: #c5acff;
+}
+.traceChart {
+  position: relative;
+  margin: 7px 8px 16px 49px;
+  height: clamp(70px, 10.5dvh, 120px);
+}
+.traceChart svg,
+.traceChart input {
+  display: block;
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.traceChart input {
+  opacity: 0;
+  cursor: crosshair;
+}
+.traceChart:focus-within {
+  outline: 1px solid var(--mint);
+  outline-offset: 3px;
+}
+.waveSeconds,
+.traceCeil,
+.traceFloor {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  font: 500 12px var(--num);
+  color: #91a8ba;
+}
+.waveSeconds {
+  inset: 100% -5px auto 0;
+}
+.traceCeil,
+.traceFloor {
+  right: calc(100% + 7px);
+  white-space: nowrap;
+}
+.traceCeil {
+  top: 0;
+}
+.traceFloor {
+  bottom: 0;
+}
+.waveFoot {
+  color: #88a0b4;
+  font-size: 12px;
+  gap: 6px;
+  padding-top: 10px;
+}
+.waveFoot svg {
+  height: 14px;
+  width: 14px;
+  flex-shrink: 0;
+}
+.waveWarning {
+  padding: 28px;
+  color: #ffc481 !important;
+}
+@media (max-height: 900px) and (min-width: 900px) {
+  .modal.waves.wide {
+    width: min(calc(145dvh - 207px), 97vw);
+    min-width: min(950px, 97vw);
+  }
+  .waves .modalBody {
+    padding: 12px 18px;
+  }
+  .waveScope {
+    top: 15px;
+  }
+  .waveSetup {
+    padding: 8px 0;
+    gap: 13px;
+  }
+  .waveTimeline {
+    padding: 8px 12px;
+    margin-top: 8px;
+  }
+  .waveMeters header {
+    padding: 10px 14px;
+  }
+  .waveMeters header strong {
+    font-size: 22px;
+  }
+  .waveMeters p {
+    padding-block: 7px;
+  }
+  .waveStations button {
+    height: 3.85vh;
+  }
+  .traceChart {
+    height: 8.3dvh;
+  }
+  .waveWorkbench {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+  .waveFoot {
+    padding-top: 7px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 1100px) {
+  .waveSetup small {
+    display: none;
+  }
+  .waveSetup {
+    gap: 9px;
+  }
+  .waveWorkbench {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .waveMeters header {
+    gap: 10px;
+  }
+  .waveListHead,
+  .waveStations button {
+    grid-template-columns: minmax(0, 1fr) 58px 68px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 899px) {
+  .waveScope {
+    position: static;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 9px;
+    flex-wrap: wrap;
+  }
+  .waves .modalBody {
+    padding: 13px;
+  }
+  .waves .modalHead {
+    padding-bottom: 8px;
+  }
+  .waveWorkbench {
+    display: contents;
+  }
+  .waves .modalBody {
+    display: flex;
+    flex-direction: column;
+  }
+  .waveMeters {
+    order: 2;
+    border: 1px solid var(--wave-line);
+    margin-top: 10px;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .waveStations {
+    max-height: 239px;
+    flex: auto;
+  }
+  .waveFoot {
+    order: 3;
+  }
+  .waveTerrain {
+    border-radius: 9px;
+  }
+  .waveControls {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .waveMeters header {
+    padding: 8px 14px;
+  }
+  .waveSetup {
+    padding: 8px 0;
+  }
+  .traceKey {
+    gap: 6px;
+  }
+}
+@media (max-width: 700px) {
+  .waveScope span {
+    font-size: 10px;
+  }
+  .waves .modalBody {
+    padding: 10px;
+  }
+  .waveSetup label,
+  .waves select,
+  .waveToggle button {
+    font-size: 12px;
+  }
+  .waveSetup label {
+    gap: 5px;
+  }
+  .waveSetup button {
+    padding-inline: 7px;
+  }
+  .waveScope label svg,
+  .waveSetup label svg,
+  .waveCaption small,
+  .waveLegend span:last-child {
+    display: none;
+  }
+  .waveLegend,
+  .waveCaption {
+    left: 8px;
+    right: 8px;
+    font-size: 10px;
+    gap: 6px;
+  }
+  .waveLegend {
+    top: 4px;
+  }
+  .waveCaption {
+    bottom: 3px;
+  }
+  .waveLegend small {
+    font-size: 10px;
+  }
+  .waveTimeline {
+    margin-top: 7px;
+    padding: 8px;
+  }
+  .waveControls {
+    gap: 5px;
+    justify-content: space-between;
+  }
+  .traceKey {
+    flex-basis: 100%;
+    justify-content: space-between;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .waveSeconds {
+    font-size: 10px;
+  }
+  .waveMeters header strong {
+    font-size: 21px;
+  }
+  .waveStations button {
+    height: 33px;
+  }
+}
+.waveViewport {
+  overflow: auto;
+  max-width: 100%;
+}
+.waveZoom {
+  display: none;
+}
+@media (min-width: 900px) {
+  .waveStations.eight button {
+    height: 12.5%;
+    min-height: 23px;
+  }
+}
+@media (max-width: 700px) {
+  .waveViewport.zoomed .waveTerrain {
+    min-width: 750px;
+  }
+  .waveViewport.zoomed {
+    max-height: 48dvh;
+    overscroll-behavior: contain;
+  }
+  .waveCanvas {
+    background: #081724;
+    border: 1px solid var(--wave-line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .waveCaption,
+  .waveLegend {
+    position: relative;
+    left: auto;
+    right: auto;
+    inset: auto;
+    padding: 7px 8px;
+  }
+  .waveZoom {
+    display: flex;
+    position: absolute;
+    top: 0;
+    right: 3px;
+    color: var(--mint);
+    padding: 7px;
+    z-index: 3;
+  }
+  .waves .waveTerrain {
+    border-radius: 0;
+  }
+  .waves .waveTerrain:after {
+    display: none;
+  }
+}

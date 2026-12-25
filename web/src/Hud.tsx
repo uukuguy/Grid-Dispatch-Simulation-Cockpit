@@ -99,6 +99,15 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
           <ListChecks />
           调度指令
         </button>
+        <button
+          className="waveNav"
+          aria-label="振荡传播"
+          onClick={() => open('waves')}
+          title="低频振荡传播 (O)"
+        >
+          <Activity />
+          振荡<span>传播</span>
+        </button>
         <button className={replay ? 'active' : ''} onClick={() => open('archive')}>
           <History />
           复盘档案
