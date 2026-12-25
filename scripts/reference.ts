@@ -1,22 +1,31 @@
 import { demoGrid } from '../engine/model'
 import { ACSolver, initialPhysical } from '../engine/power'
-const grid = demoGrid(process.argv[2] || 'lab')
+const profile = process.argv[2] || 'lab'
+const grid = demoGrid(profile)
 const s = initialPhysical(grid),
   solver = new ACSolver(grid)
+// Each selected line has an alternate energized path before switching. The
+// one-ended test therefore compares line charging, not an island convention.
+const tested =
+  ({ valley: 'L46', plains: 'L45', isles: 'L34', ridge: 'L49' } as Record<string, string>)[profile] ?? 'L24'
+const standby = Object.keys(s.opened).find((k) => s.opened[k] && k.endsWith(':T') && !k.includes('-'))
+if (!standby || !grid.edgeIndex.has(tested) || s.opened[tested + ':T'] || s.opened[tested + ':F'])
+  throw Error('Invalid reference switching configuration')
 const cases = []
-for (const name of ['initial', 'one-ended', 'trip', 'tie-open', 'redispatch']) {
-  if (name === 'one-ended') s.opened['L24:F'] = true
+for (const name of ['initial', 'one-ended', 'trip', 'transfer', 'redispatch']) {
+  if (name === 'one-ended') s.opened[tested + ':F'] = true
   if (name === 'trip') {
-    s.unavailable.L24 = true
-    s.opened['L24:T'] = true
+    s.unavailable[tested] = true
+    s.opened[tested + ':T'] = true
   }
-  if (name === 'tie-open') {
-    s.opened.C45 = true
-    s.opened['L58:T'] = false
+  if (name === 'transfer') {
+    if (grid.edgeIndex.has('C45')) s.opened.C45 = true
+    if (grid.edgeIndex.has('C78')) s.opened.C78 = false
+    s.opened[standby] = false
   }
   if (name === 'redispatch') {
     s.units.G2.p *= 0.95
-    s.units.G3.p *= 1.1
+    s.units.G3.p *= 1.05
   }
   const r = solver.solve(s)
   if (!r.valid) throw Error(r.error)
@@ -30,4 +39,6 @@ for (const name of ['initial', 'one-ended', 'trip', 'tie-open', 'redispatch']) {
     external: r.external,
   })
 }
-console.log(JSON.stringify({ model: grid.model, edges: grid.edges, buses: grid.buses, cases }))
+console.log(
+  JSON.stringify({ tested, standby, model: grid.model, edges: grid.edges, buses: grid.buses, cases })
+)
