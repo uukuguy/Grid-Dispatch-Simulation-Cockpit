@@ -203,7 +203,7 @@ function App() {
   const o = past ?? live
   const ended = !!o && ['finished', 'truncated'].includes(o.phase),
     readOnly = ended || !!past || busy || !up
-  const plans = usePlans(o, !!past || ended || !up || o?.phase === 'exception')
+  const plans = usePlans(o, !!past || ended || !up || o?.phase === 'exception', () => run('pause'))
   function open(p: Panel) {
     if (
       (p === 'waves' || p === 'emergency' || p === 'guide') &&
@@ -573,6 +573,18 @@ function App() {
                 motionOn: motion && !panel && !plans.reviewing,
                 projection: plans.projection,
                 hideProjection: () => plans.show(false),
+                redispatch:
+                  plans.canPair && !readOnly
+                    ? {
+                        ids: plans.units.map((u) => u.id),
+                        pair: plans.pair,
+                        couple: (from: string, to: string) => {
+                          plans.couple(from, to)
+                          setMobile(false)
+                          if (audio) sound('tap')
+                        },
+                      }
+                    : undefined,
                 filter,
                 setFilter,
                 reset,

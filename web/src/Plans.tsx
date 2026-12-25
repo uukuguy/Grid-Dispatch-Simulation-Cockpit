@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowRightLeft,
   ChartNoAxesCombined,
   ChevronRight,
   GitCompareArrows,
@@ -18,13 +19,16 @@ import type { Intent } from '../../engine/commands'
 import type { Live } from '../../engine/runtime'
 import { Modal, clock, intentText, nameOf, num, type Panel } from './ui'
 import './plans.css'
+import { allocation, availableUnits } from '../../engine/redispatch'
+import './redispatch.css'
 
 type Draft = { steps: Intent[]; result?: Study; error?: string }
 type Lane = 0 | 1
 const names = ['A', 'B']
 const empty = (): [Draft, Draft] => [{ steps: [] }, { steps: [] }]
 
-export function usePlans(o: Live | undefined, watchOnly: boolean) {
+export function usePlans(o: Live | undefined, watchOnly: boolean, pause: () => void) {
+  const [pair, form] = useState<{ from: string; to: string }>()
   const [lanes, set] = useState(empty)
   const [lane, pick] = useState<Lane>(0)
   const [single, direct] = useState(false)
@@ -38,17 +42,20 @@ export function usePlans(o: Live | undefined, watchOnly: boolean) {
   const prediction = fresh(draft)
   const outline = (index: Lane) => {
     pick(index)
+    form(undefined)
     edit(false)
     show(!!fresh(lanes[index]))
   }
   function reset() {
     set(empty())
+    form(undefined)
     pick(0)
     show(false)
     edit(false)
     review(false)
   }
   function update(steps: Intent[]) {
+    form(undefined)
     set((current) => {
       const next: [Draft, Draft] = [...current]
       next[lane] = { steps }
@@ -77,8 +84,26 @@ export function usePlans(o: Live | undefined, watchOnly: boolean) {
     update([...draft.steps, i])
     return true
   }
+  const units = o && active && draft.steps.length <= 2 ? availableUnits(o, draft.steps) : []
+  const canPair = units.some(
+    (a) => a.target - a.min >= 1 && units.some((b) => a.id !== b.id && b.cap - b.target >= 1)
+  )
+  function couple(from = '', to = '') {
+    if (!active || !canPair) return
+    if (o?.phase === 'running') pause()
+    show(false)
+    edit(false)
+    form({ from, to })
+  }
   return {
     active,
+    pair,
+    couple,
+    units,
+    canPair,
+    join: (intents: Intent[]) => {
+      if (active && intents.length === 2 && draft.steps.length <= 2) update([...draft.steps, ...intents])
+    },
     enabled,
     single,
     direct,
@@ -90,6 +115,7 @@ export function usePlans(o: Live | undefined, watchOnly: boolean) {
     result,
     editing,
     edit: (value: boolean) => {
+      form(undefined)
       edit(value)
       show(false)
     },
@@ -166,6 +192,7 @@ export function PlanBoard({ o, plans: p, busy, open, select, study }: Props & { 
   const [dragging, drag] = useState<number>()
   const impact = prediction?.end
   const current = o.summary
+  if (p.pair) return <Redispatch plans={p} o={o} busy={busy} />
   return (
     <section className="planning" aria-label="调度方案">
       <div className="planHeading">
@@ -173,7 +200,19 @@ export function PlanBoard({ o, plans: p, busy, open, select, study }: Props & { 
           <Layers /> 调度方案
         </strong>
         <PlanTabs plans={p} busy={busy} />
-        <span className="planHelp">{steps.length ? '按序生效 · 拖动换序' : '从地图选择设备拟令'}</span>
+        <span className="planHelp">{steps.length ? '按序生效 · 拖动换序' : '点选设备拟令'}</span>
+        {p.canPair && (
+          <button
+            className="pairEntry"
+            aria-label="双机调配"
+            title="也可在地图上从一台机组拖向另一台"
+            disabled={busy}
+            onClick={() => p.couple()}
+          >
+            <ArrowRightLeft />
+            双机调配
+          </button>
+        )}
         <button
           className="comparePlans"
           aria-label="对比方案"
@@ -287,7 +326,9 @@ export function PlanBoard({ o, plans: p, busy, open, select, study }: Props & { 
               ? '工况已变 · 请重新推演'
               : steps.length
                 ? '方案 ' + names[lane] + ' · 未签发'
-                : '可拟两套方案，比较供电与过载'}
+                : p.canPair
+                  ? '拖动电厂至另一电厂，等量转移出力'
+                  : '可拟两套方案，比较供电与过载'}
           </span>
         )}
         <button className="study" disabled={!steps.length || !o.canStudy || busy} onClick={study}>
@@ -444,5 +485,103 @@ export function ReviewPlans({ o, plans: p, study, issue, busy, select }: Props) 
         </button>
       </div>
     </Modal>
+  )
+}
+
+function Redispatch({ o, plans: p, busy }: Pick<Props, 'plans' | 'o' | 'busy'>) {
+  const [amount, setAmount] = useState(0)
+  const [upFirst, reverse] = useState(true)
+  const { from, to } = p.pair!
+  const pair = allocation(o, p.draft.steps, from, to)
+  const max = pair?.max ?? 0
+  const mw = Math.min(amount, max)
+  const slots = (['from', 'to'] as const).map((key) => {
+    const down = key === 'from'
+    const unit = p.units.find((u) => u.id === p.pair![key])
+    const title = down ? '调减机组' : '调增机组'
+    return (
+      <label className={down ? 'sender' : 'recipient'} key={key}>
+        <span>{down ? '−' : '+'}</span>
+        <select
+          aria-label={title}
+          value={unit?.id ?? ''}
+          onChange={(e) => (down ? p.couple(e.target.value, to) : p.couple(from, e.target.value))}
+        >
+          <option value="">{title}</option>
+          {p.units.map((u) => (
+            <option key={u.id} value={u.id} disabled={u.id === (down ? to : from)}>
+              {u.name.split(' · ').at(-1)}
+            </option>
+          ))}
+        </select>
+        {unit && (
+          <small>
+            {num(unit.target, 1)} → <b>{num(unit.target + (down ? -mw : mw), 1)}</b> MW
+          </small>
+        )}
+      </label>
+    )
+  })
+  return (
+    <section className="redispatch" aria-label="双机调配">
+      <div className="pairBar">
+        <button className="backToPlan" aria-label="返回调度方案" onClick={() => p.edit(false)}>
+          <ArrowLeft />
+          方案 {names[p.lane]}
+        </button>
+        <strong>双机调配</strong>
+        <span>
+          {!from || !to
+            ? '选两台机组，或在图上拖动'
+            : !pair
+              ? '当前方向没有可用余量'
+              : '出力目标等量转移 · 最大 ' + max + ' MW'}
+        </span>
+        <button aria-label="调换执行顺序" onClick={() => reverse(!upFirst)}>
+          <ArrowRightLeft />
+          {upFirst ? '先增后减' : '先减后增'}
+        </button>
+      </div>
+      <div className="pairGrid">
+        {slots[0]}
+        <button title="反向调配" aria-label="反向调配" onClick={() => p.couple(to, from)}>
+          <ArrowRightLeft />
+        </button>
+        {slots[1]}
+        <div className="pairScale">
+          <input
+            aria-label="拖动转移量"
+            type="range"
+            min={0}
+            max={max}
+            step={1}
+            disabled={!max}
+            value={mw}
+            onChange={(e) => setAmount(Number(e.target.value))}
+          />
+          <label>
+            <input
+              aria-label="转移量"
+              type="number"
+              min={0}
+              max={max}
+              disabled={!max}
+              value={mw}
+              onChange={(e) => setAmount(Math.max(0, Math.round(Number(e.target.value))))}
+            />{' '}
+            MW
+          </label>
+        </div>
+        <button
+          className="primary"
+          disabled={busy || !pair || !mw}
+          onClick={() => {
+            if (pair) p.join(pair.targets(mw, upFirst))
+          }}
+        >
+          编入两令
+        </button>
+      </div>
+    </section>
   )
 }

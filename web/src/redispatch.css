@@ -1,0 +1,310 @@
+.powerRibbon {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px #001128);
+}
+.powerRibbon > path:first-of-type {
+  animation: powerGesture 0.8s linear infinite;
+}
+@keyframes powerGesture {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+.map .mapNode.lowerUnit .nodeBox {
+  border-color: #ffd189;
+  background: #58371efa;
+  box-shadow:
+    0 0 0 1px #ffa860,
+    0 0 22px #ee7447af;
+}
+.map .mapNode.raiseUnit .nodeBox,
+.map .mapNode.canPair .nodeBox {
+  border-color: #9affdf;
+  background: #094c41f7;
+  box-shadow:
+    0 0 0 1px #26ffca,
+    0 0 26px #55ffbec0;
+}
+.map .mapNode.canPair .nodeBox {
+  box-shadow: 0 0 12px #67eab196;
+  background: #093729;
+}
+.mapNode[data-generator] .nodeBox {
+  user-select: none;
+}
+.planHeading .pairEntry {
+  color: #92d7ff;
+  font-size: 13px;
+}
+.planHeading .pairEntry:hover {
+  color: white;
+}
+.redispatch {
+  display: grid;
+  padding: 12px clamp(15px, 1.7vw, 32px);
+  align-content: center;
+  min-width: 0;
+  gap: 13px;
+}
+.redispatch button,
+.pairBar,
+.redispatch label,
+.pairScale {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.pairBar {
+  gap: 11px;
+}
+.pairBar span {
+  font-size: 12px;
+  color: #a4b9cb;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pairBar strong {
+  white-space: nowrap;
+  font-size: 15px;
+}
+.redispatch svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.pairBar button {
+  color: #9ed3fc;
+  font-size: 12px;
+  border-radius: 5px;
+  padding: 4px 9px;
+  flex-shrink: 0;
+  background: #1c334c;
+}
+.pairBar button:last-child {
+  color: #9be3d4;
+  background: #153937;
+  margin-left: auto;
+}
+.pairGrid {
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr 1.16fr auto;
+  gap: 10px;
+  min-width: 0;
+  align-items: center;
+}
+.pairGrid > label {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 5px 6px;
+}
+.pairGrid .sender {
+  color: #ffd28e;
+}
+.pairGrid .recipient {
+  color: #7fedc4;
+}
+.pairGrid > label > span {
+  font: 600 21px var(--num);
+}
+.pairGrid > label small {
+  grid-column: 1/-1;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--sub);
+}
+.pairGrid > label small b {
+  color: #e9f5fe;
+  font-weight: 500;
+}
+.pairGrid select {
+  color: inherit;
+  min-width: 0;
+  padding: 8px 5px;
+  font-size: 14px;
+}
+.pairGrid > button:first-of-type {
+  color: #aac6e2;
+  height: 38px;
+}
+.pairScale {
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.pairScale input[type='range'] {
+  width: 96%;
+  height: 12px;
+  padding: 0;
+  accent-color: #75e0bd;
+}
+.pairScale label {
+  font-size: 12px;
+  color: var(--sub);
+}
+.pairScale label input {
+  width: 77px;
+  padding: 5px 4px;
+  text-align: center;
+  font: 600 17px var(--num);
+  color: #e7f3ff;
+}
+.pairGrid .primary {
+  font-size: 14px;
+  min-height: 37px;
+  padding: 8px 13px;
+}
+@media (max-width: 1140px) {
+  .pairGrid {
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1fr) minmax(60px, 0.86fr) auto;
+  }
+  .redispatch {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .planHeading .planHelp {
+    display: none;
+  }
+  .pairGrid > label small {
+    font-size: 11px;
+  }
+  .pairGrid > label {
+    gap: 4px 2px;
+  }
+  .pairGrid select {
+    font-size: 12px;
+    padding: 7px 2px;
+  }
+  .pairGrid .primary {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .pairScale label input {
+    width: 54px;
+  }
+  .pairScale label {
+    gap: 4px;
+  }
+}
+@media (max-width: 960px) {
+  .pairGrid > label small {
+    font-size: 10px;
+    white-space: normal;
+  }
+  .pairGrid > label > span {
+    font-size: 15px;
+  }
+  .pairGrid > label {
+    grid-template-columns: 9px minmax(0, 1fr);
+  }
+  .pairBar span {
+    display: none;
+  }
+  .pairBar strong {
+    font-size: 13px;
+  }
+  .pairGrid {
+    gap: 4px;
+  }
+  .pairGrid select {
+    font-size: 11px;
+  }
+  .planHeading .pairEntry {
+    font-size: 12px;
+  }
+}
+@media (max-width: 620px), (max-height: 539px) {
+  .redispatch {
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .pairGrid {
+    grid-template-columns: minmax(0, 1fr) 17px minmax(0, 1fr) minmax(56px, 0.75fr) auto;
+  }
+  .pairScale label {
+    font-size: 0;
+    gap: 0;
+  }
+  .pairScale label input {
+    font-size: 14px;
+    padding: 3px 2px;
+  }
+  .pairGrid .primary {
+    font-size: 11px;
+    padding-inline: 6px;
+  }
+  .pairBar button {
+    padding: 4px 5px;
+  }
+  .pairBar {
+    gap: 7px;
+  }
+  .pairBar button {
+    font-size: 11px;
+  }
+  .pairGrid > label small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pairBar svg {
+    width: 13px;
+    height: 13px;
+  }
+  .pairGrid select {
+    width: 100%;
+    height: 30px;
+  }
+  .planHeading .pairEntry svg {
+    display: none;
+  }
+}
+@media (max-height: 539px) {
+  .redispatch {
+    gap: 3px;
+    padding: 2px 7px;
+  }
+  .pairBar button {
+    padding: 2px 5px;
+  }
+  .pairGrid > label {
+    row-gap: 1px;
+  }
+  .pairScale {
+    gap: 1px;
+  }
+  .pairGrid > label small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 365px) {
+  .pairGrid {
+    gap: 2px;
+    grid-template-columns: minmax(0, 1fr) 15px minmax(0, 1fr) 43px auto;
+  }
+  .pairScale label input {
+    width: 42px;
+  }
+  .pairGrid .primary {
+    padding: 5px 4px;
+  }
+  .pairGrid > label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pairGrid > label > span {
+    display: none;
+  }
+  .planHeading strong svg,
+  .planHeading button svg {
+    display: none;
+  }
+}

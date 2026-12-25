@@ -136,6 +136,11 @@ const colors: Record<string, string> = {
   B8: '#c2b0ff',
 }
 export type MapProps = {
+  redispatch?: {
+    ids: string[]
+    pair?: { from: string; to: string }
+    couple: (from: string, to: string) => void
+  }
   projection?: { result: import('../../engine/planning').Study; label: string }
   hideProjection?: () => void
   o: Live
@@ -484,6 +489,28 @@ function LocalMap(props: MapProps) {
     camera: { x: number; y: number; k: number }
   } | null>(null)
   const moved = useRef(false)
+  type Link = { source: string; x: number; y: number; to: string; tx: number; ty: number }
+  const grip = useRef<Link | undefined>(undefined)
+  const [ribbon, draw] = useState<Link>()
+  const link = (x: number, y: number) => {
+    const c = grip.current
+    if (!c || !el.current) return
+    const box = el.current.getBoundingClientRect()
+    const match = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-generator]')
+    const id = match?.dataset.generator
+    const hit = id && id !== c.source && props.redispatch?.ids.includes(id) ? id : ''
+    const rect = hit && match?.querySelector('.nodeBox')?.getBoundingClientRect()
+    return {
+      ...c,
+      to: hit,
+      tx: (rect ? rect.left + rect.width / 2 : x) - box.left,
+      ty: (rect ? rect.top + rect.height / 2 : y) - box.top,
+    }
+  }
+  useEffect(() => {
+    grip.current = undefined
+    draw(undefined)
+  }, [reset, view, area, o.id])
   const [dim, setDim] = useState([1000, 730]),
     [camera, setCam] = useState({ x: 0, y: 0, k: 1 })
   const [hover, setHover] = useState('')
@@ -528,6 +555,23 @@ function LocalMap(props: MapProps) {
   function start(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0 || fingers.current.size >= 2) return
     if (!fingers.current.size) moved.current = false
+    const button = (e.target as Element).closest<HTMLElement>('[data-generator]')
+    const unit = button?.dataset.generator
+    const rect = button?.querySelector('.nodeBox')?.getBoundingClientRect()
+    if (unit && rect && props.redispatch?.ids.includes(unit) && !fingers.current.size) {
+      const box = el.current!.getBoundingClientRect()
+      grip.current = {
+        source: unit,
+        x: rect.left + rect.width / 2 - box.left,
+        y: rect.top + rect.height / 2 - box.top,
+        to: '',
+        tx: 0,
+        ty: 0,
+      }
+    } else {
+      grip.current = undefined
+      draw(undefined)
+    }
     fingers.current.set(e.pointerId, [e.clientX, e.clientY])
     if (!(e.target as Element).closest('button,[role=button]')) e.currentTarget.setPointerCapture(e.pointerId)
     drag.current = gesture()
@@ -541,6 +585,10 @@ function LocalMap(props: MapProps) {
     if (!moved.current && Math.hypot(from.x - to.x, from.y - to.y) < 5) return
     moved.current = true
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId)
+    if (grip.current) {
+      draw(link(e.clientX, e.clientY))
+      return
+    }
     const k = from.distance
       ? Math.min(3.6, Math.max(0.9, (from.camera.k * to.distance) / from.distance))
       : from.camera.k
@@ -553,6 +601,12 @@ function LocalMap(props: MapProps) {
   }
   function release(e: PointerEvent<HTMLDivElement>) {
     if (!fingers.current.delete(e.pointerId)) return
+    if (grip.current) {
+      const pair = moved.current && e.type === 'pointerup' && link(e.clientX, e.clientY)
+      if (pair && pair.to) props.redispatch?.couple(pair.source, pair.to)
+      grip.current = undefined
+      draw(undefined)
+    }
     drag.current = gesture()
     if (!drag.current) setDrag(false)
   }
@@ -630,6 +684,8 @@ function LocalMap(props: MapProps) {
       return () => document.fonts.removeEventListener('loadingdone', arrange)
     }
   }, [dim, view, lines, dragging, camera, filter, expanded, hover])
+  const source = ribbon?.source ?? props.redispatch?.pair?.from
+  const sink = ribbon?.to ?? props.redispatch?.pair?.to
   const allowed = (k: string) => {
     const b = o.network.buses.find((b) => b.id === area + k)
     return (
@@ -1003,6 +1059,13 @@ function LocalMap(props: MapProps) {
                     key={id}
                     className={
                       'mapNode ' +
+                      (source === asset
+                        ? 'lowerUnit '
+                        : sink === asset
+                          ? 'raiseUnit '
+                          : ribbon && props.redispatch?.ids.includes(asset)
+                            ? 'canPair '
+                            : '') +
                       (on ? 'chosen ' : '') +
                       (invalid || alarm ? 'danger ' : '') +
                       (!allowed(id) ? 'dim ' : '') +
@@ -1014,6 +1077,10 @@ function LocalMap(props: MapProps) {
                         top: y,
                         '--type': colors[id] ?? '#7be4e7',
                       } as CSSProperties
+                    }
+                    data-generator={u?.id}
+                    title={
+                      props.redispatch?.ids.includes(asset) ? '点击拟令 · 拖向另一电厂可调配出力' : undefined
                     }
                     aria-label={b.name + ' 设备详情'}
                     onClick={() => select(asset)}
@@ -1067,6 +1134,52 @@ function LocalMap(props: MapProps) {
         </div>
       </div>
       <div className="mapShade" />
+      {ribbon && (
+        <svg className="powerRibbon" aria-hidden="true">
+          <defs>
+            <linearGradient
+              id="transferGuide"
+              gradientUnits="userSpaceOnUse"
+              x1={ribbon.x}
+              y1={ribbon.y}
+              x2={ribbon.tx}
+              y2={ribbon.ty}
+            >
+              <stop stopColor="#ffbd71" />
+              <stop offset="1" stopColor={ribbon.to ? '#69ffd0' : '#b0d4ee'} />
+            </linearGradient>
+          </defs>
+          <path
+            d={
+              'M' +
+              ribbon.x +
+              ' ' +
+              ribbon.y +
+              ' Q' +
+              (ribbon.x + ribbon.tx) / 2 +
+              ' ' +
+              ((ribbon.y + ribbon.ty) / 2 - 48) +
+              ' ' +
+              ribbon.tx +
+              ' ' +
+              ribbon.ty
+            }
+            stroke="url(#transferGuide)"
+            strokeLinecap="round"
+            strokeWidth="3"
+            fill="none"
+            strokeDasharray="8 7"
+          />
+          <circle cx={ribbon.x} cy={ribbon.y} r="11" fill="#543221" stroke="#ffbd71" strokeWidth="2" />
+          <path d={'M' + (ribbon.x - 5) + ' ' + ribbon.y + 'h10'} stroke="#ffbd71" strokeWidth="2" />
+          <circle cx={ribbon.tx} cy={ribbon.ty} r="11" fill="#0b493d" stroke="#68ffd9" strokeWidth="2" />
+          <path
+            d={'M' + (ribbon.tx - 5) + ' ' + ribbon.ty + 'h10m-5 -5v10'}
+            stroke="#69ffd0"
+            strokeWidth="2"
+          />
+        </svg>
+      )}
       <div className="mapTools">
         <IconButton title="搜索设备 ( / )" onClick={() => open('search')}>
           <Search />

@@ -63,9 +63,14 @@ export function study(ep: Episode, input: z.infer<typeof StudySchema>) {
     unknown = false,
     worst = 0,
     dead = 0
+  // At a shared timestamp report the last measurement after all instantaneous
+  // actions. Keep all intermediate solutions in the extrema above the chart.
+  const trace: ReturnType<typeof point>[] = []
   for (const [j, frame] of temp.frames.entries()) {
     const duration = (temp.frames[j + 1]?.s.t ?? until) - frame.s.t
     const a = point(frame)
+    if (trace.at(-1)?.t === a.t) trace.pop()
+    trace.push(a)
     unknown ||= a.unserved == null
     worst = Math.max(worst, a.peak ?? 0)
     dead = Math.max(dead, a.unserved ?? 0)
@@ -76,6 +81,7 @@ export function study(ep: Episode, input: z.infer<typeof StudySchema>) {
     version: ep.s.v,
     start: ep.s.t,
     stages,
+    trace,
     end: point(temp.current),
     exposure: { energy: unknown ? null : energy, thermal, peak: worst, unserved: unknown ? null : dead },
     // The map needs only the same public backbone measurements as Live.
