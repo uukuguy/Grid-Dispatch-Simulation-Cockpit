@@ -8,8 +8,9 @@ const unpack = (blob: unknown) => JSON.parse(inflateRawSync(blob as Uint8Array).
 export class SqlStore implements Store {
   readonly persistent = true
   readonly db: DatabaseSync
-  constructor(path: string) {
-    this.db = new DatabaseSync(path)
+  constructor(path: string, readOnly = false) {
+    this.db = new DatabaseSync(path, { readOnly })
+    if (readOnly) return
     this.db.exec(`PRAGMA journal_mode=WAL;PRAGMA busy_timeout=5000;PRAGMA foreign_keys=ON;
    CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY,owner TEXT NOT NULL,updated TEXT NOT NULL,listing TEXT NOT NULL,inputs BLOB NOT NULL,reviews TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS frames (episode TEXT REFERENCES sessions(id),version INTEGER NOT NULL,t INTEGER NOT NULL,body BLOB NOT NULL, PRIMARY KEY(episode,version));

@@ -45,7 +45,9 @@ export type LogItem = {
   parent?: string
   receipt?: Receipt
 }
-export type Frame = { s: State; m: Meter; log: LogItem[] }
+// A schedule is a private instructor input, separate from the visible event
+// emitted at the actual disturbance time. Never include it in a learner DTO.
+export type Frame = { s: State; m: Meter; log: LogItem[]; scheduled?: Disturbance[] }
 export type Archive = {
   id: string
   scenario: Scenario
@@ -345,10 +347,10 @@ export class Episode {
   inject(d: Disturbance) {
     if (this.end || d.at <= this.s.t) throw Error('只能注入尚未发生的事件')
     validateEvent(this.grid, d, this.scenario.config.duration)
-    this.s.injected.push(d)
+    this.s.injected.push(clone(d))
     this.s.injected.sort((a, b) => a.at - b.at)
-    // Private scheduling is only captured inside state snapshots.
     this.mark('system', '')
+    this.current.scheduled = [clone(d)]
   }
   private boundary(until: number) {
     const s = this.s,
@@ -579,7 +581,26 @@ export class Episode {
   snapshot() {
     return { id: this.id, version: this.s.v }
   }
-  restore(version: number, id: string = crypto.randomUUID()) {
+  // When restoring a point before a teacher scheduled an event, carry the
+  // same exogenous input to the child. Already queued events live in f.s.
+  private laterSchedules(version: number) {
+    const inherited: Disturbance[] = []
+    for (let i = version + 1; i < this.frames.length; i++) {
+      const f = this.frames[i]
+      if (f.scheduled) inherited.push(...f.scheduled)
+      else if (f.s.injected.length > this.frames[i - 1].s.injected.length) {
+        // Legacy archives recorded only the sorted queue. Preserve multiplicity.
+        const previous = this.frames[i - 1].s.injected.map((e) => JSON.stringify(e))
+        for (const e of f.s.injected) {
+          const j = previous.indexOf(JSON.stringify(e))
+          if (j === -1) inherited.push(e)
+          else previous.splice(j, 1)
+        }
+      }
+    }
+    return inherited.filter((e) => e.at > this.frames[version].s.t)
+  }
+  restore(version: number, id: string = crypto.randomUUID(), recorded?: Disturbance[]) {
     if (this.exam && !this.end) throw Error('考试进行中，禁止分支')
     const f = this.getFrame(version)
     if (ended(f.s)) throw Error('请选择结束前的时刻')
@@ -588,7 +609,13 @@ export class Episode {
     const temp = new Episode(sc, id, this.frames.slice(0, version + 1), { id: this.id, version })
     temp.s.phase = 'paused'
     if (temp.s.interval) temp.completeBoundary()
+    const inherited = recorded ?? this.laterSchedules(version)
+    if (inherited.length) {
+      temp.s.injected.push(...clone(inherited))
+      temp.s.injected.sort((a, b) => a.at - b.at)
+    }
     temp.recalc('branch', '从版本 ' + version + ' 开始分支练习', 'SYSTEM')
+    if (inherited.length) temp.current.scheduled = clone(inherited)
     return temp
   }
   static reset(opts: Create) {

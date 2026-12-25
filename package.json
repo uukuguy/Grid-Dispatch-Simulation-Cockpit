@@ -10,6 +10,7 @@
     "start": "tsx server/index.ts",
     "test": "tsx --test tests/*.test.ts",
     "import": "tsx scripts/import_snapshot.ts",
+    "reproduce": "tsx scripts/reproduce.ts",
     "bench": "tsx scripts/benchmark.ts",
     "drill": "tsx scripts/drill.ts"
   },
