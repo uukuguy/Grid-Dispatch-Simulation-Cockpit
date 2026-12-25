@@ -1,4 +1,5 @@
 /** Fixed teaching paths, isolated from the learner bundle. Each action uses the public command semantics. */
+import { secondBlock, type Tier } from '../engine/difficulty'
 import { Episode } from '../engine/episode'
 import type { Intent } from '../engine/commands'
 import { courses as catalog, generate, CreateSchema } from '../engine/scenario'
@@ -7,8 +8,14 @@ import { strict as assert } from 'node:assert'
 import { pathToFileURL } from 'node:url'
 export const courses = catalog.map((c) => c.id)
 export const modelForCourse = (course: string) => catalog.find((c) => c.id === course)?.model ?? 'lab'
-export function drill(course: string, model = modelForCourse(course), trace = false, seed?: number) {
-  const scenario = generate(CreateSchema.parse({ course, model, seed }))
+export function drill(
+  course: string,
+  model = modelForCourse(course),
+  trace = false,
+  seed?: number,
+  tier?: Tier
+) {
+  const scenario = generate(CreateSchema.parse({ course, model, seed, tier }))
   const ep = new Episode(scenario, 'demo-' + model + '-' + course)
   const { prefix, multiplier } = scenario.authority
   let count = 0
@@ -25,7 +32,24 @@ export function drill(course: string, model = modelForCourse(course), trace = fa
     )
     assert.notEqual(r.status, 'rejected', r.message)
   }
+  // A second dispatch can interrupt an otherwise identical teaching path.
+  // It must use the same receipt, delay and interlock semantics as the learner.
+  const extra = scenario.events.filter((e) => e.block === secondBlock)
+  const trip = extra.find((e) => e.type === 'trip')
+  const repair = extra.find((e) => e.type === 'repair')
+  let alerted = false,
+    returned = false
   function advance(t: number) {
+    if (trip && !alerted && t >= trip.at) {
+      alerted = true
+      if (ep.s.t < trip.at) ep.advance(trip.at - ep.s.t)
+      command({ kind: 'ack', target: 'trip:' + trip.target }, '核对追加的线路退出')
+    }
+    if (repair && !returned && t >= repair.at) {
+      returned = true
+      if (ep.s.t < repair.at) ep.advance(repair.at - ep.s.t)
+      restore(repair.target.slice(prefix.length))
+    }
     if (ep.s.t < t) ep.advance(t - ep.s.t)
     assert.ok(ep.current.m.summary.valid, ep.current.m.summary.error)
     if (trace)
@@ -66,7 +90,11 @@ export function drill(course: string, model = modelForCourse(course), trace = fa
       case 'isles':
         close('L57:T')
         advance(102)
-        if(!ep.s.physical.unavailable.L107) restore('L107')
+        if (
+          scenario.events.some((e) => e.type === 'repair' && e.target === 'L107') &&
+          !ep.s.physical.unavailable.L107
+        )
+          restore('L107')
         break
       case 'harbor':
         close('L58:T')
@@ -207,7 +235,7 @@ export function drill(course: string, model = modelForCourse(course), trace = fa
   } else if (r?.kind === 'restore') {
     advance(scenario.events[0].at)
     acknowledge()
-    advance(scenario.events[1].at)
+    advance(scenario.events.find((e) => e.type === 'repair' && e.target === prefix + r.line)!.at)
     restore(r.line)
   } else if (r?.kind === 'transfer') {
     advance(25)

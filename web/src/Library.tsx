@@ -1,4 +1,4 @@
-import { useState, useEffect, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import {
   Activity,
   BatteryCharging,
@@ -38,12 +38,13 @@ import {
   Wind,
   Zap,
 } from 'lucide-react'
-import type { Listing } from '../../engine/runtime'
+import { Difficulty, useRecords } from './Difficulty'
+import { type Tier } from '../../engine/difficulty'
 import provinces from '../../data/areas.json'
 import { Modal, num, time, type View } from './ui'
 import { Stars } from './Milestones'
 import { Field, teacherRole, type DialogProps } from './Dialogs'
-import { call, offline } from './client'
+import { offline } from './client'
 import atlas from './art/atlas.webp'
 import { Orientation } from './Territory'
 import './library.css'
@@ -99,27 +100,11 @@ export function Library(p: DialogProps) {
   const [coupled, setJoint] = useState(!p.libraryDesk && initial !== 'union' && o.profile.id === 'union')
   const [snap, setSnap] = useState(catalog.snapshots.find((s) => s.name === o.snapshot)?.id ?? 'evening')
   const [seed, setSeed] = useState(20261224)
-  const [best, setBest] = useState<Record<string, number>>({})
+  const [tier, pickTier] = useState<Tier>(o.mission?.training.tier ?? 'standard')
+  const best = useRecords(catalog.actor.id, tier)
   const [view, setView] = useState<View>(
     initial === 'union' ? 'national' : p.libraryDesk || p.view === 'wiring' ? 'scene' : p.view
   )
-  useEffect(() => {
-    let active = true
-    void call<Listing[]>('list')
-      .then((rows) => {
-        const scores: Record<string, number> = {}
-        for (const s of rows)
-          if (s.owner === catalog.actor.id && s.lessonId && s.stars != null)
-            scores[s.lessonId] = Math.max(scores[s.lessonId] ?? 0, s.stars)
-        if (active) setBest(scores)
-      })
-      .catch(() => {
-        if (active) setBest({})
-      })
-    return () => {
-      active = false
-    }
-  }, [catalog.actor.id])
   const lab = desk === 'lab',
     county = desk === 'county',
     regional = lab || county,
@@ -326,6 +311,7 @@ export function Library(p: DialogProps) {
             {joint && (
               <small className="deskNote">八省联合计算，限{scope}辖区操作。可查看国调和其他七省。</small>
             )}
+            <Difficulty course={c} tier={tier} choose={pickTier} />
             <div className="trainingOptions">
               <Field name="初始快照">
                 <select value={snap} onChange={(e) => setSnap(e.target.value)}>
@@ -380,7 +366,11 @@ export function Library(p: DialogProps) {
           className="primary"
           disabled={busy || !Number.isInteger(seed) || seed < 0 || seed > 4294967295}
           onClick={() =>
-            start({ course: c.id, model: model.id, snapshot: snap, seed, mode: 'practice' }, undefined, first)
+            start(
+              { tier, course: c.id, model: model.id, snapshot: snap, seed, mode: 'practice' },
+              undefined,
+              first
+            )
           }
         >
           <Play />

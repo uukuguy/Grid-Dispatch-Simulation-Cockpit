@@ -27,6 +27,7 @@ import type { LogItem } from '../../engine/episode'
 import type { Report, Finding, Verdict } from '../../engine/evaluation'
 import { call } from './client'
 import { priorityAlarms } from './ui'
+import { tierNames } from '../../engine/difficulty'
 import { Stars, Milestones } from './Milestones'
 import './review.css'
 
@@ -65,7 +66,8 @@ export function Archive({ open, archive, o, busy, catalog }: DialogProps) {
                 </strong>
                 <small>
                   {e.parent ? '分支 · ' : ''}
-                  {e.model} · {e.mode === 'exam' ? '考试' : '练习'}
+                  {e.model} ·{' '}
+                  {e.mode === 'exam' ? '考试' : '练习 · ' + tierNames[e.tier ?? 'standard'] + '档'}
                 </small>
               </div>
               <div>

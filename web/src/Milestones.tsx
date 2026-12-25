@@ -1,4 +1,5 @@
 import './progress.css'
+import { tierNames } from '../../engine/difficulty'
 import {
   Check,
   RotateCcw,
@@ -118,6 +119,32 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
         </strong>
         <Stars value={goal.stars} />
       </div>
+      <div className="stageRules">
+        <strong>{tierNames[goal.training.tier]}档</strong> · 连续复稳 {goal.required} 秒
+        {goal.training.tier === 'expert' && (
+          <>
+            {' '}
+            · 另有跳闸伴随短时遥测中断。{goal.training.response}{' '}
+            秒内确认二次跳闸并在交班前恢复通道，留足复稳时间。
+            {goal.aftershock && (
+              <div>
+                <b>{goal.aftershock.name}</b> ·{' '}
+                {goal.aftershock.confirmed ? '已确认' : goal.aftershock.missed ? '未及时确认' : '待确认'} ·{' '}
+                {goal.aftershock.inService ? '在运' : '未复役'}
+              </div>
+            )}
+            {!goal.budget && (
+              <div>
+                处置用令{' '}
+                <b>
+                  {goal.used} / {goal.training.orders}
+                </b>{' '}
+                · 执行及执行失败都计入，确认告警和推演不计。
+              </div>
+            )}
+          </>
+        )}
+      </div>
       {goal.budget && (
         <div className="riskRules">
           <b className={goal.budget.spent ? 'amber' : 'mint'}>
@@ -172,6 +199,15 @@ export function TaskPrompt({ o, open }: { o: Live; open: (panel: Panel) => void 
   const goal = o.mission!
   const s = o.summary
   const risks = [
+    goal.aftershock &&
+      !goal.aftershock.inService &&
+      '二次跳闸 · ' +
+        goal.aftershock.name +
+        (goal.aftershock.confirmed
+          ? ''
+          : goal.aftershock.missed
+            ? ' · 已逾时'
+            : ' · 确认剩 ' + Math.max(0, goal.aftershock.due - o.measuredAt) + ' 秒'),
     (!s.valid || s.unknown > 0 || s.unverified > 0) && '供电待核',
     s.unserved > 0 && '失供 ' + num(s.unserved) + ' MW',
     s.hot > 0 && s.hot + ' 条过载',

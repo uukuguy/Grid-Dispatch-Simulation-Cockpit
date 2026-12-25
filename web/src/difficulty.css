@@ -1,0 +1,123 @@
+.tierField {
+  margin: 10px 0 0;
+  min-width: 0;
+}
+.tierSelect {
+  display: flex;
+  gap: 5px;
+}
+.tierSelect button {
+  --tone: var(--mint);
+  flex: 1 1 0;
+  gap: 6px;
+  min-height: 32px;
+  border-radius: 6px;
+  background: #112333;
+  border: 1px solid #304557;
+  color: #bbcfdf;
+  font-size: 13px;
+}
+.tierSelect button[data-tier='expert'] {
+  --tone: #ffc06e;
+}
+.tierSelect button[data-tier='guided'] {
+  --tone: #8acefd;
+}
+.tierSelect button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--tone) 10%, #122432);
+  color: var(--tone);
+  border-color: color-mix(in srgb, var(--tone) 65%, #162635);
+}
+.tierSelect button:hover {
+  color: var(--tone);
+  border-color: var(--tone);
+}
+.tierSelect span {
+  display: flex;
+  flex-direction: column;
+}
+.tierSelect svg {
+  width: 13px;
+  height: 13px;
+  margin: -4px 0;
+}
+.tierField > small {
+  display: block;
+  font-size: 12px;
+  color: #9cb4c7;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+.crisisBrief .tierField {
+  margin: 8px 0 0;
+}
+.tierTag {
+  font-weight: 600;
+  line-height: 1.45;
+  font-style: normal;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  background: #163849;
+  border-radius: 4px;
+  color: #9fdaee;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.tierTag[data-tier='expert'] {
+  background: #423425;
+  color: var(--amber);
+}
+.mission .tierTag {
+  margin-left: 6px;
+  margin-right: auto;
+}
+.milestones .stageRules {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #bfd0dc;
+  margin-top: 8px;
+}
+.milestones .stageRules b {
+  color: var(--amber);
+}
+
+@media (max-width: 1150px) {
+  .mission .tierTag {
+    padding: 1px 4px;
+  }
+  .missionMain:has(.tierTag) .practiceStars {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .mission .tierTag {
+    font-size: 10px;
+  }
+  .missionMain:has(.tierTag) .stageCount {
+    display: none;
+  }
+  .controlDeck .mission:has(.tierTag) .taskPrompt .stageCount {
+    display: inline-flex;
+    font-size: 11px;
+  }
+}
+@media (max-width: 570px) {
+  .controlDeck .mission .tierTag {
+    display: none;
+  }
+  .tierSelect button {
+    min-height: 36px;
+  }
+}
+@media (max-height: 790px) and (min-width: 901px) {
+  .tierField {
+    margin-top: 5px;
+  }
+  .tierField > small {
+    margin-top: 4px;
+    font-size: 11px;
+  }
+  .tierSelect button {
+    min-height: 28px;
+  }
+}

@@ -33,6 +33,7 @@ export type Listing = {
   parent?: string
   stars?: number
   lessonId?: string
+  tier?: import('./difficulty').Tier
 }
 export type RecordData = { archive: Archive; owner: string; reviews: Review[] }
 export interface Store {
@@ -93,6 +94,7 @@ export function listing(room: Room): Listing {
     updated: new Date().toISOString(),
     version: s.v,
     parent: ep.parent?.id,
+    tier: ep.exam ? undefined : (ep.scenario.training?.tier ?? 'standard'),
     lessonId: ep.exam ? undefined : ep.scenario.course.id,
     stars:
       ep.end && !ep.exam
@@ -273,7 +275,8 @@ export class Runtime {
       const ep = new Episode(sc)
       // A challenge opens on the first disturbance. The whole prelude stays
       // in the archive. Never skip ahead in an exam or a custom script.
-      if (!ep.exam && sc.source === '合成应急挑战' && sc.events.length) ep.advance(sc.events[0].at)
+      if (!ep.exam && (sc.source === '合成应急挑战' || sc.training?.tier === 'guided') && sc.events.length)
+        ep.advance(sc.events[0].at)
       return this.start(ep, owner)
     }
     if (!id) throw new RequestError('缺少会话标识')

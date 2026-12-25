@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import {
   ArrowLeft,
   Check,
@@ -15,9 +15,9 @@ import {
 } from 'lucide-react'
 import type { DialogProps } from './Dialogs'
 import { teacherRole } from './Dialogs'
-import type { Listing } from '../../engine/runtime'
+import { Difficulty, useRecords } from './Difficulty'
+import { difficulty, type Tier } from '../../engine/difficulty'
 import { Modal, num, time } from './ui'
-import { call } from './client'
 import { Stars } from './Milestones'
 import './emergency.css'
 
@@ -31,28 +31,14 @@ export function Emergency(p: DialogProps) {
   const alerts = catalog.courses.filter((x) => x.kind === '挑战' && x.challenge)
   const [key, choose] = useState(o.course.id)
   const [seed, roll] = useState(nextSeed)
-  const [best, setBest] = useState<Record<string, number>>({})
-  useEffect(() => {
-    let alive = true
-    void call<Listing[]>('list')
-      .then((rows) => {
-        const records: Record<string, number> = {}
-        for (const r of rows)
-          if (r.owner === catalog.actor.id && r.lessonId && r.stars)
-            records[r.lessonId] = Math.max(r.stars, records[r.lessonId] ?? 0)
-        if (alive) setBest(records)
-      })
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [catalog.actor.id])
+  const [tier, pickTier] = useState<Tier>(o.mission?.training.tier ?? 'standard')
+  const best = useRecords(catalog.actor.id, tier)
   const c = alerts.find((a) => a.id === key) ?? alerts[0]
   const model = (key: string) => catalog.models.find((m) => m.id === key)!
   const current = model(c.model)
   const artFor = (id: string) => art['./art/' + (id === 'union' ? 'atlas' : id) + '.webp']
   const label = (id: string) => (id === 'union' ? '国调' : model(id).short + '省调')
-  const duty = c.challenge!
+  const duty = difficulty(c, tier)
   const mastered = alerts.filter((a) => best[a.id] === 3).length
   return (
     <Modal wide cls="emergency" title="应急挑战" kicker="TIDAL GRID   /   INCIDENTS" close={() => open(null)}>
@@ -61,7 +47,7 @@ export function Emergency(p: DialogProps) {
           <ArrowLeft />
           演练中心
         </button>
-        <span>国调与八省 · 直接接手首个故障，后续扰动随局号变化</span>
+        <span>国调与八省 · 直接接管首个故障，分档记录星级</span>
         <b>
           三星 {mastered} / {alerts.length}
         </b>
@@ -122,10 +108,8 @@ export function Emergency(p: DialogProps) {
               <b>{duty.orders} 令</b>
             </div>
           </div>
-          <p className="rulesNote">
-            首警 60 秒内确认。全网供电、指标合格且目标达成连续 30
-            秒。守到交班并满足风险和用令限额，可争取三星。
-          </p>
+          <Difficulty course={c} tier={tier} choose={pickTier} />
+          <p className="rulesNote">首警 {duty.response} 秒内确认。守住供电、目标与限额直至交班。</p>
           <div className="crisisSeed">
             <span>局号</span>
             <input
@@ -164,7 +148,7 @@ export function Emergency(p: DialogProps) {
           disabled={busy || seed < 0 || seed > 4294967295 || !Number.isInteger(seed)}
           onClick={() =>
             start(
-              { model: c.model, course: c.id, mode: 'practice', snapshot: 'evening', seed },
+              { tier, model: c.model, course: c.id, mode: 'practice', snapshot: 'evening', seed },
               undefined,
               c.model === 'union' ? 'national' : 'scene'
             )

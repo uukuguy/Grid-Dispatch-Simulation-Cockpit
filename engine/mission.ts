@@ -1,4 +1,5 @@
 import type { Episode, Frame } from './episode'
+import { difficulty, secondBlock } from './difficulty'
 import { objective } from './objective'
 import { checkpoints, stamp, type Stamp } from './checkpoints'
 
@@ -26,6 +27,14 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
   if (ep.exam || ep.scenario.source === '教员编排') return undefined
   const { frames } = ep
   const f = frames[v]
+  const training = ep.scenario.training ?? difficulty(ep.scenario.course)
+  const extra =
+    training.tier === 'expert'
+      ? ep.scenario.events.find((e) => e.type === 'trip' && e.block === secondBlock)
+      : undefined
+  let extraStart: Stamp | undefined, extraAck: Stamp | undefined, restored: Stamp | undefined
+  let secondaryLive = false,
+    extraMissed = false
   const course = ep.scenario.course.id,
     task = objective(ep),
     milestones = checkpoints(ep.scenario, task),
@@ -58,24 +67,38 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     const frame = frames[j],
       m = frame.m.summary,
       s = frame.s
-    if (incident) {
-      // Charge each affected interval once, regardless of how many simultaneous
-      // violations it contains. Replaying an earlier version cannot see later use.
-      if (exposed) exposure += s.t - frames[j - 1].s.t
-      for (const { receipt } of frame.log)
-        if (
-          receipt &&
-          (receipt.status === 'executed' || receipt.status === 'failed') &&
-          receipt.command.intent.kind !== 'ack'
-        )
-          used++
-    }
+
+    // Charge each affected interval once, regardless of how many simultaneous
+    // violations it contains. Replaying an earlier version cannot see later use.
+    if (exposed) exposure += s.t - frames[j - 1].s.t
+    for (const { receipt } of frame.log)
+      if (
+        receipt &&
+        (receipt.status === 'executed' || receipt.status === 'failed') &&
+        receipt.command.intent.kind !== 'ack'
+      )
+        used++
     const disturbance = frame.log.find((l) => l.kind === 'disturbance')
     if (!first && disturbance) {
       first = stamp(frame)
       const alarm = s.alarms.find((a) => a.target === disturbance.target && a.origin === j)
       firstAlarm = alarm?.id ?? ''
       firstDevice = disturbance.target
+    }
+    if (extra) {
+      if (!extraStart && disturbance && extra.at === s.t && extra.target === disturbance.target)
+        extraStart = stamp(frame)
+      if (extraStart) {
+        const repeat = s.alarms.find((a) => a.origin === extraStart!.v && a.id === 'trip:' + extra.target)
+        if (!extraAck && !extraMissed) {
+          if (repeat?.acked != null && repeat.acked - extraStart.t <= training.response)
+            extraAck = stamp(frame)
+          else if (!repeat || s.t > extraStart.t + training.response) extraMissed = true
+        }
+        const edge = frame.m.network.edges.find((e) => e.id === extra.target)
+        secondaryLive = !!edge && !edge.unavailable && edge.positions.every(Boolean)
+        if (secondaryLive && !restored) restored = stamp(frame)
+      }
     }
     if (!m.valid || m.unknown > 0 || m.unverified) invalid = true
     if (!dispatched && (first || isLoad) && changed(frame, frames[j - 1])) dispatched = stamp(frame)
@@ -90,10 +113,10 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
             ? !!dispatched && task?.met(frame)
             : isLoad
               ? !!dispatched && gain >= targetGain
-              : a?.acked != null && a.acked - first.t <= challenge.response
+              : a?.acked != null && a.acked - first.t <= training.response
       )
         response = stamp(frame)
-      else if (!transfer && !pair && !isLoad && (!a || s.t > first.t + challenge.response)) unresolved = true
+      else if (!transfer && !pair && !isLoad && (!a || s.t > first.t + training.response)) unresolved = true
     }
     if (sequence)
       for (const log of frame.log) {
@@ -108,6 +131,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       }
     const line = sequence && frame.m.network.edges.find((e) => e.id === lineId)
     const live =
+      (!extraStart || secondaryLive) &&
       (!transfer || response) &&
       (!sequence || (ordered === 2 && line && !line.unavailable && line.positions.every(Boolean)))
     const withinLimits =
@@ -127,13 +151,26 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     exposed = !!incident && (!withinLimits || !!targetMissed)
     if (!dispatched || !live || !safe || s.pending.length || targetMissed) stable = undefined
     else if (!stable) stable = stamp(frame)
-    if (dispatched) milestones.verify(frame, ordered, safe, !!stable && s.t - stable.t >= challenge.hold)
+    if (dispatched) milestones.verify(frame, ordered, safe, !!stable && s.t - stable.t >= training.hold)
   }
   const m = f.m.summary
   const hold = stable ? f.s.t - stable.t : 0
-  const met = hold >= challenge.hold
+  const met = hold >= training.hold
   const complete = f.s.t === ep.scenario.config.duration && f.s.phase === 'truncated'
-  const spent = !!incident && (exposure > incident.riskSeconds || used > incident.orders)
+  const spent =
+    (!!incident && exposure > incident.riskSeconds) || (training.orders != null && used > training.orders)
+  const aftershock =
+    extraStart && extra
+      ? {
+          id: extra.target,
+          name: ep.grid.name(extra.target),
+          t: extraStart.t,
+          due: extraStart.t + training.response,
+          confirmed: !!extraAck,
+          missed: extraMissed,
+          inService: secondaryLive,
+        }
+      : undefined
   const full = !!(
     met &&
     response &&
@@ -141,6 +178,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     !invalid &&
     !ruleViolation &&
     !spent &&
+    (!extra || (extraAck && secondaryLive)) &&
     ep.scenario.rules.length
   )
   const current = f.s.alarms.find((a) => a.id === firstAlarm && a.origin === first?.v)
@@ -151,8 +189,11 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
   let hint = ep.scenario.course.goal
   if (first) {
     if (!response && current && current.acked === null && !unresolved) {
-      hint = '确认首个扰动告警 · 剩余 ' + Math.max(0, challenge.response - (f.s.t - first.t)) + ' 秒'
+      hint = '确认首个扰动告警 · 剩余 ' + Math.max(0, training.response - (f.s.t - first.t)) + ' 秒'
       focus = firstDevice
+    } else if (aftershock && !aftershock.inService) {
+      hint = aftershock.name + ' · 核查告警、闭锁与两端状态'
+      focus = aftershock.id
     } else if (!m.valid || m.unknown || m.unverified) {
       hint = '供电结果待核，检查求解和孤岛状态'
       focus = risk?.target
@@ -182,7 +223,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     } else if (met) {
       hint = complete ? '本班已结束 · 查看练习成果' : '主网已复稳，继续监视至交班'
     } else if (stable) {
-      hint = '连续复稳 ' + hold + ' / ' + challenge.hold + ' 秒'
+      hint = '连续复稳 ' + hold + ' / ' + training.hold + ' 秒'
     } else if (f.s.pending.length) {
       hint = '指令待执行，关注生效时刻'
     }
@@ -196,7 +237,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
           ? '负荷变化后仅投入两台指定机组，跟踪计划值，合计偏差不超过 0.5 MW。'
           : isLoad
             ? '负荷扰动后，本地机组实际合计出力较初态增加至少 ' + targetGain.toFixed(1) + ' MW。'
-            : '首个扰动告警出现后 ' + challenge.response + ' 秒内完成确认。',
+            : '首个扰动告警出现后 ' + training.response + ' 秒内完成确认。',
       done: !!response,
       missed: !response && unresolved,
       anchor: response,
@@ -210,7 +251,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
             ? task.description + '。'
             : '完成有效调度。') +
         '保持全网供电且已建模指标无越限 ' +
-        challenge.hold +
+        training.hold +
         ' 秒。',
       done: met,
       missed: false,
@@ -223,13 +264,40 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
           ? '风险累计不超过 ' + incident.riskSeconds + ' 秒，处置不超过 ' + incident.orders + ' 令。'
           : '') + '值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。',
       done: full,
-      missed: invalid || ruleViolation || spent,
+      missed: invalid || ruleViolation || spent || extraMissed,
       anchor: full ? stamp(f) : undefined,
     },
   ]
+  const progress = milestones.finish(f, response, unresolved, dispatched, training.hold, full, complete)
+  if (extra) {
+    progress.list.splice(
+      -3,
+      0,
+      {
+        id: 'repeat-ack',
+        title: '二次跳闸 ' + training.response + ' 秒内确认',
+        live: !!extraAck,
+        missed: extraMissed,
+        anchor: extraAck,
+      },
+      {
+        id: 'repeat-service',
+        title: '恢复二次跳闸通道',
+        live: secondaryLive,
+        anchor: restored,
+        reading: aftershock?.name,
+      }
+    )
+    progress.reached += Number(!!extraAck) + Number(!!restored)
+    if (restored && !secondaryLive) progress.lost++
+  }
   return {
     version: challenge.version,
-    progress: milestones.finish(f, response, unresolved, dispatched, challenge.hold, full, complete),
+    training,
+    used,
+    spent,
+    aftershock,
+    progress,
     budget: incident
       ? { exposure, used, exposed, spent, riskSeconds: incident.riskSeconds, orders: incident.orders }
       : undefined,
@@ -246,7 +314,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     stars: items.filter((i) => i.done).length,
     first,
     hold,
-    required: challenge.hold,
+    required: training.hold,
     dispatched,
     hint,
     focus,

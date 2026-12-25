@@ -1,0 +1,24 @@
+{
+  "version": "practice-tier-1",
+  "guided": { "hold": 15, "response": 60, "speed": 1, "ordersExtra": 3, "riskScale": 2 },
+  "standard": { "hold": 30, "response": 60 },
+  "expert": {
+    "hold": [40, 40, 45, 45, 50],
+    "response": [30, 30, 25, 25, 20],
+    "orders": [4, 6, 7, 8, 7],
+    "overrides": { "outage": 8, "storm": 10, "history": 7, "transfer-ridge": 8 },
+    "riskSeconds": { "alert-harbor": 60, "alert-ridge": 60 },
+    "tripSeconds": [32, 32, 27, 27, 24],
+    "secondaryLines": {
+      "harbor": ["L12", "L34", "L29"],
+      "valley": ["L34", "L25"],
+      "plains": ["L104", "L59"],
+      "metro": ["L1012", "L118"],
+      "works": ["L36", "L14"],
+      "isles": ["L135", "L94"],
+      "ridge": ["L89", "L35"],
+      "flex": ["L115", "L105"],
+      "union": ["X47", "X73"]
+    }
+  }
+}

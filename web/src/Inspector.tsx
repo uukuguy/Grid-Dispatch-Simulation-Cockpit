@@ -1,5 +1,6 @@
 import { EventStrip } from './Hud'
 import { deskContext, provinceMeasurements } from './province'
+import { tierNames } from '../../engine/difficulty'
 import { Stars, TaskPrompt, StageCount } from './Milestones'
 import { PlanBoard, type Plans } from './Plans'
 import { blocked } from '../../engine/authority'
@@ -501,6 +502,14 @@ export function Inspector({
           </div>
           <div className="missionMain">
             <h2>{o.course.title}</h2>
+            {o.mission && o.mission.training.tier !== 'standard' && (
+              <em className="tierTag" data-tier={o.mission.training.tier}>
+                {tierNames[o.mission.training.tier]}
+                {!budget && o.mission.training.orders
+                  ? ' · ' + o.mission.used + '/' + o.mission.training.orders + ' 令'
+                  : ''}
+              </em>
+            )}
             {o.mission ? (
               <button className="starsButton" onClick={() => open('guide')} title="查看练习进度">
                 <StageCount goal={o.mission} />

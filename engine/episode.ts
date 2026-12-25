@@ -125,7 +125,12 @@ export class Episode {
     return this.scenario.opts.mode === 'exam'
   }
   get canWatch() {
-    return !this.exam && !this.scenario.latency && ['合成应急挑战', '自主编排'].includes(this.scenario.source)
+    return (
+      !this.exam &&
+      !this.scenario.latency &&
+      (['合成应急挑战', '自主编排'].includes(this.scenario.source) ||
+        (this.scenario.training?.tier ?? 'standard') !== 'standard')
+    )
   }
   get canPause() {
     return !this.exam || this.scenario.config.exam.allowPause

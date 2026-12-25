@@ -187,7 +187,8 @@ function App() {
         : (initial ?? (next.profile.id === 'lab' ? 'wiring' : 'scene'))
     )
     const incident =
-      next.mission?.budget && next.alarms.find((a) => a.acked === null && /^(trip|derate):/.test(a.id))
+      (next.mission?.budget || next.mission?.training.tier === 'guided') &&
+      next.alarms.find((a) => a.acked === null && /^(trip|derate):/.test(a.id))
     setSelected(
       incident ? incident.target : region + (defaultAsset[next.course.id] ?? (national ? 'D10' : 'G2'))
     )
@@ -445,7 +446,7 @@ function App() {
       if (live.phase === 'running' && live.canPause) await call('pause', live.id, {})
       const next = await call<Live>('new', undefined, { options, director })
       enter(next, initial)
-      if (next.mission?.budget) {
+      if (next.mission?.budget || (next.mission?.training.tier === 'guided' && next.t > 0)) {
         plans.direct(false)
         notify('已接管 · ' + next.course.title + ' · 仿真暂停，等待决策', 'ok')
       } else notify('演练已载入 · ' + next.profile.name, 'ok')

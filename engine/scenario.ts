@@ -1,3 +1,4 @@
+import { tiers, difficulty, secondaryFault } from './difficulty'
 import { stationWeather } from './weather'
 import { z } from 'zod'
 import { Grid, demoGrid, draw, portfolio } from './model'
@@ -90,6 +91,7 @@ export const CreateSchema = z
     model: z.string().default('harbor'),
     snapshot: z.string().default('evening'),
     course: z.string().optional(),
+    tier: z.enum(tiers).optional(),
     mode: z.enum(['practice', 'exam']).default('practice'),
     seed: z.number().int().min(0).max(4294967295).default(20261224),
   })
@@ -227,10 +229,20 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     level: director.level ?? lesson.level,
     goal: director.objective ?? lesson.goal,
   }
+  if (opts.tier && opts.tier !== 'standard' && (opts.mode === 'exam' || Object.keys(director).length))
+    throw Error('自选难度仅适用于预设练习')
+  const training = difficulty(course, opts.tier)
+  if (training.speed) config.speed = training.speed
+  const rubric = lesson.rubric ? structuredClone(lesson.rubric) : undefined
+  if (rubric?.kind === 'incident') {
+    rubric.orders = training.orders!
+    rubric.riskSeconds = training.riskSeconds!
+    course.challenge = { orders: rubric.orders, riskSeconds: rubric.riskSeconds }
+  }
   if (director.rules?.some((id) => !teaching.some((r) => r.id === id))) throw Error('指定教学规则不存在')
   const selected = teaching.filter((r) => director.rules === undefined || director.rules.includes(r.id))
   const choice = lesson.alternatives ? Math.floor(draw(streams.fault) * lesson.alternatives.length) : -1
-  const additional = lesson.alternatives?.[choice] ?? []
+  const additional = opts.tier === 'guided' ? [] : (lesson.alternatives?.[choice] ?? [])
   let events = [...lesson.events, ...additional].map((e) => {
       const d = EventSchema.parse(e)
       if (area && d.target !== 'SYSTEM') d.target = pre + d.target
@@ -241,8 +253,8 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     probability = 0
   if (lesson.alternatives) {
     source = '合成应急挑战'
-    sample = lesson.id + '-' + (choice + 1)
-    probability = 1 / lesson.alternatives.length
+    sample = lesson.id + '-' + (opts.tier === 'guided' ? 'guided' : choice + 1)
+    probability = opts.tier === 'guided' ? 1 : 1 / lesson.alternatives.length
   }
   const storm = lesson.id === 'storm'
   const weatherStation = area?.name ?? grid.model.areas[0]?.name ?? grid.profile.short
@@ -291,6 +303,17 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
         )
     }
   }
+  if (training.tier === 'expert')
+    events.push(
+      ...secondaryFault(
+        grid,
+        authority,
+        course,
+        events,
+        opts.seed,
+        rubric?.kind === 'transfer' ? rubric.line : undefined
+      )
+    )
   if (director.events) {
     events = director.events
     source = '教员编排'
@@ -326,7 +349,8 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     opts,
     authority,
     gain,
-    rubric: lesson.rubric ? structuredClone(lesson.rubric) : undefined,
+    rubric,
+    training,
     profile: grid.profile,
     model: grid.model,
     initial: grid.initial,
