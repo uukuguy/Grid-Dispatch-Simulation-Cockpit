@@ -4,6 +4,7 @@ import { demoGrid, portfolio } from '../engine/model'
 import { Episode } from '../engine/episode'
 import { generate, CreateSchema } from '../engine/scenario'
 import { topology, atlasState, openAtlas, STRIDE, HEADER } from '../engine/atlas'
+import { fitRegion, frame } from '../web/src/atlasDraw'
 import { positionAtlas, WIDTH, HEIGHT } from '../web/src/atlasLayout'
 
 test('full-network geometry covers every individual bus and connecting asset on every grid', () => {
@@ -25,7 +26,28 @@ test('full-network geometry covers every individual bus and connecting asset on 
       assert.equal(edge.from, t.buses[a][0])
       assert.equal(edge.to, t.buses[b][0])
     })
-    if (model.id === 'union') assert.equal(geo.hubs.length, 8)
+    if (model.id === 'union') {
+      assert.equal(geo.hubs.length, 8)
+      for (const [w, h] of [
+        [1020, 488],
+        [346, 314],
+        [1730, 508],
+        [410, 770],
+      ]) {
+        for (let index = 0; index < geo.hubs.length; index++) {
+          const camera = frame(fitRegion({ geo, table: t }, index, w, h), w, h)
+          let total = 0
+          geo.points.forEach(([x, y], i) => {
+            if (geo.owner[i] !== index) return
+            const u = camera.x + x * camera.k,
+              v = camera.y + y * camera.k
+            assert.ok(u >= 0 && u < w && v >= 0 && v < h, 'province ' + index + ' clipped on ' + w + 'x' + h)
+            total++
+          })
+          assert.equal(total, geo.size[index])
+        }
+      }
+    }
   }
 })
 test('transferable fields show only observable measurements, exact breaker masks and the requested frame', () => {

@@ -148,6 +148,8 @@ with sync_playwright() as pw:
             expect(page.locator(".blackout").first).to_be_attached()
             snap("10-dark")
             load("跨区驰援")
+            expect(page.locator(".province")).to_have_count(8)
+            btn("全网拓扑")
             expect(page.locator(".all:not(.syncing) .networkCanvas")).to_have_attribute(
                 "data-buses", "50000"
             )

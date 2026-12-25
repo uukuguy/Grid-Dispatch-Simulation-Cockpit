@@ -209,9 +209,11 @@ function App() {
       pass: 'L49',
       storage: 'G1',
     }
-    setView(initial ?? (next.profile.buses >= 3000 ? 'all' : 'scene'))
+    setView(
+      initial ?? (national ? 'national' : !next.areas.length && next.profile.buses >= 3000 ? 'all' : 'scene')
+    )
     setSelected(region + (defaultAsset[next.course.id] ?? (national ? 'D10' : 'G2')))
-    setArea(region)
+    setArea(national && next.course.id === 'northbound' ? 'A3-' : region)
     setMobile(false)
     home((v) => v + 1)
     setPanel(null)
@@ -291,9 +293,11 @@ function App() {
       net(feeder[1], feeder[1] + 'D' + feeder[2], id)
       return
     } else if (focus) {
-      if (o.areas.length && (/^(D\d|X|TU|U\d)/.test(id) || o.sections.some((s) => s.id === id)))
+      if (o.areas.length && /^(D\d|X|TU|U\d|WEST$|EAST$)/.test(id)) {
         setView('national')
-      else if (!o.sections.some((s) => s.id === id)) {
+        const hub = id.match(/^T?U(\d)$/)?.[1]
+        if (hub) setArea(hub === '0' ? '' : 'A' + hub + '-')
+      } else {
         if (view === 'national') setView('scene')
         setArea(prefix(id))
       }
@@ -319,6 +323,7 @@ function App() {
       setArea(region)
       setSelected(region + 'G2')
     }
+    if (view === 'all' && next !== 'all') setFilter({ ...filter, region: '', kv: '' })
     setView(next)
     setMobile(false)
   }

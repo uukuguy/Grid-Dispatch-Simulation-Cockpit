@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type CSSProperties } from 'react'
 import {
   Activity,
   ArrowUpRight,
@@ -32,6 +32,7 @@ import { Modal, num, time, type View } from './ui'
 import { Stars } from './Milestones'
 import { Field, teacherRole, type DialogProps } from './Dialogs'
 import { call, offline } from './client'
+import atlas from './art/atlas.webp'
 import './library.css'
 
 const pictograms = [Ship, Waves, Wind, Building2, Factory, Landmark, Mountain, Zap]
@@ -65,7 +66,9 @@ export function Library(p: DialogProps) {
   const [snap, setSnap] = useState(catalog.snapshots.find((s) => s.name === o.snapshot)?.id ?? 'evening')
   const [seed, setSeed] = useState(20261224)
   const [best, setBest] = useState<Record<string, number>>({})
-  const [view, setView] = useState<View>(p.view === 'wiring' ? 'scene' : p.view)
+  const [view, setView] = useState<View>(
+    initial === 'union' ? 'national' : p.view === 'wiring' ? 'scene' : p.view
+  )
   useEffect(() => {
     let active = true
     void call<Listing[]>('list')
@@ -105,7 +108,7 @@ export function Library(p: DialogProps) {
     choose('')
     setJoint(false)
     const v = catalog.models.find((m) => m.id === k)!
-    setView(v.buses >= 3000 ? 'all' : v.id === 'lab' ? 'wiring' : 'scene')
+    setView(v.id === 'union' ? 'national' : v.buses >= 3000 ? 'all' : v.id === 'lab' ? 'wiring' : 'scene')
   }
   const first = view === 'national' && model !== national ? 'scene' : view
   return (
@@ -120,6 +123,7 @@ export function Library(p: DialogProps) {
         <div className="organization">
           <button
             className={'nationalRoute ' + (head ? 'active' : '')}
+            style={{ '--atlas': 'url("' + atlas + '")' } as CSSProperties}
             onClick={() => nav('union')}
             aria-pressed={head}
             aria-label="国调 · 瀚海互联经营区"
@@ -251,7 +255,7 @@ export function Library(p: DialogProps) {
                   aria-pressed={joint}
                   onClick={() => {
                     setJoint(true)
-                    setView('all')
+                    setView('scene')
                   }}
                 >
                   八省互联 <small>50,000 母线</small>

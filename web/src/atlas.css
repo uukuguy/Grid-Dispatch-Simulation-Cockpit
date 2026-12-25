@@ -368,3 +368,56 @@
     display: none;
   }
 }
+.map .atlasFocus {
+  position: absolute;
+  right: 20px;
+  top: calc(var(--above) + 43px);
+  z-index: 2;
+  display: flex;
+  gap: 5px;
+}
+.atlasFocus select,
+.atlasFocus button {
+  height: 30px;
+  max-width: 130px;
+  cursor: pointer;
+  font-size: 12px;
+  background: #0d2335ed;
+  color: #c3e1f0;
+  border-radius: 6px;
+  border: 1px solid #375468;
+  padding: 4px 9px;
+  width: auto;
+}
+.atlasFocus button[aria-pressed='true'] {
+  color: var(--mint);
+  background: #1d4446;
+  border-color: #3a8a86;
+}
+@media (max-width: 660px) {
+  .map .atlasFocus {
+    top: calc(var(--above) + 34px);
+    right: 8px;
+  }
+  .atlasFocus select,
+  .atlasFocus button {
+    font-size: 11px;
+    padding: 2px 6px;
+    height: 25px;
+  }
+}
+@media (max-height: 600px) {
+  .map .atlasFocus {
+    top: 44px;
+    right: 9px;
+  }
+  .atlasFocus select,
+  .atlasFocus button {
+    height: 22px;
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  .atlasPalette {
+    display: none !important;
+  }
+}

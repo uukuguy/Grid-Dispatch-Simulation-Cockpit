@@ -18,6 +18,7 @@ import {
   home,
   frame,
   fitAsset,
+  fitRegion,
   constrain,
   paint,
   pick,
@@ -291,6 +292,25 @@ export function FullNetwork(props: MapProps) {
   const major = o.alarms.find((a) => a.acked === null && a.level === 'critical')
   const province = currentArea ?? o.areas[props.area ? Number(props.area[1]) : 0]
   const areaIndex = o.areas.indexOf(province)
+  const regionIndex = o.areas.findIndex((a) => a.name === filter.region)
+  const chooseRegion = (name: string) => {
+    const i = o.areas.findIndex((a) => a.name === name)
+    setFilter({ ...filter, region: name, kv: '' })
+    if (i >= 0) {
+      setArea(i ? 'A' + i + '-' : '')
+      select('TU' + i, false)
+    } else fit(home)
+  }
+  // A region can also be picked from the layers dialog.
+  useEffect(() => {
+    if (regionIndex < 0 || !graph || !wrapper.current) return
+    const el = wrapper.current
+    fit(fitRegion(graph, regionIndex, el.clientWidth, el.clientHeight))
+  }, [regionIndex, graph])
+  const clearView = () => {
+    setFilter({ ...filter, region: '', kv: '' })
+    fit(home)
+  }
   const full = !filter.region && !filter.kv && camera.k === 1
   return (
     <div className={'map all ' + (active ? '' : 'syncing')}>
@@ -336,7 +356,7 @@ export function FullNetwork(props: MapProps) {
         onPointerLeave={() => tip(undefined)}
         onKeyDown={(e) => {
           const a = next.current
-          if (e.key === 'Home') fit(home)
+          if (e.key === 'Home') clearView()
           if (e.key === '+' || e.key === '=') zoom(1.65)
           if (e.key === '-') zoom(0.62)
           const d = (
@@ -409,16 +429,29 @@ export function FullNetwork(props: MapProps) {
         <IconButton title="定位当前设备" onClick={() => graph && sel >= 0 && fit(fitAsset(graph, sel))}>
           <LocateFixed />
         </IconButton>
-        <IconButton
-          title="复位视角"
-          onClick={() => {
-            setFilter({ ...filter, region: '', kv: '' })
-            fit(home)
-          }}
-        >
+        <IconButton title="复位视角" onClick={clearView}>
           <Scan />
         </IconButton>
         <small>{num(camera.k, camera.k >= 10 ? 0 : 1)}×</small>
+      </div>
+      <div className="atlasFocus">
+        {province && graph && (
+          <select aria-label="按省聚焦" value={filter.region} onChange={(e) => chooseRegion(e.target.value)}>
+            <option value="">按省聚焦</option>
+            {o.areas.map((a, i) => (
+              <option key={a.id} value={a.name}>
+                {a.name} · {num(graph.geo.size[i], 0)} 母线
+              </option>
+            ))}
+          </select>
+        )}
+        <button
+          aria-pressed={filter.kv === 'core'}
+          title="只看枢纽及骨干站，隐藏下级馈线"
+          onClick={() => setFilter({ ...filter, kv: filter.kv === 'core' ? '' : 'core' })}
+        >
+          仅骨干
+        </button>
       </div>
       {province && (
         <button
@@ -469,7 +502,7 @@ export function FullNetwork(props: MapProps) {
                 </span>
               ))}
           {(filter.kv || filter.region) && (
-            <button className="mint" onClick={() => setFilter({ ...filter, region: '', kv: '' })}>
+            <button className="mint" onClick={clearView}>
               全部
             </button>
           )}

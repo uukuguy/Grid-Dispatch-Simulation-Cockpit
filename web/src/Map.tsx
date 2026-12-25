@@ -106,6 +106,8 @@ const tagAt = (id: string) =>
       X14: 0.499,
     }) as Record<string, number>
   )[splitId(id)] ?? 0.5
+const priority = (path: Path) =>
+  path.hvdc || path.selected || path.open || path.loading == null || path.loading >= 80
 const lineWidth = (e: Path) => (e.selected ? 4.6 : e.open ? 1.9 : 3.1)
 const colors: Record<string, string> = {
   B1: '#4ae4ff',
@@ -320,7 +322,8 @@ function Motion({
         const { a, b } = path
         const length = Math.hypot(b[0] - a[0], b[1] - a[1])
         const speed = 0.25 + Math.min(0.5, Math.abs(path.flow) / 400)
-        const count = Math.floor(length / 61)
+        const quiet = view === 'national' && !priority(path)
+        const count = Math.max(1, Math.floor(length / (quiet ? 138 : 61)))
         for (let i = 0; i < count; i++) {
           const f = (i + ((t * speed) % 1)) / count
           const q = path.flow > 0 ? f : 1 - f
@@ -330,6 +333,10 @@ function Motion({
           ctx.save()
           ctx.translate(x, y)
           ctx.rotate(Math.atan2(v - y, u - x) + (path.flow < 0 ? Math.PI : 0))
+          if (quiet) {
+            ctx.globalAlpha = 0.74
+            ctx.scale(0.88, 0.88)
+          }
           ctx.shadowColor = path.color
           ctx.shadowBlur = 6
           ctx.beginPath()
@@ -368,6 +375,7 @@ function LocalMap(props: MapProps) {
   const [dim, setDim] = useState([1000, 730]),
     [camera, setCam] = useState({ x: 0, y: 0, k: 1 })
   const [hover, setHover] = useState('')
+  const [expanded, expand] = useState(false)
   const [dragging, setDrag] = useState(false)
   useLayoutEffect(() => {
     const ro = new ResizeObserver((entries) => {
@@ -445,6 +453,7 @@ function LocalMap(props: MapProps) {
   const art = national ? atlas : (landscapes[pattern] ?? harbor)
   const displayedName = o.areas[provinceIndex]?.name ?? o.profile.name
   const localExchange = o.network.edges.find((e) => e.id === 'TU' + provinceIndex)
+  const important = (line: Path) => !national || expanded || priority(line) || line.id === hover
   const shown = lines.find((e) => e.id === hover)
   const key = splitId(selected.split(':')[0])
   const selection = splitId(o.units.find((u) => u.id === selected)?.bus ?? key)
@@ -552,17 +561,25 @@ function LocalMap(props: MapProps) {
                   fill="none"
                   strokeLinejoin="round"
                   strokeLinecap="round"
-                  opacity={l.e && !allowed(splitId(l.e.from)) && !allowed(splitId(l.e.to)) ? 0.2 : 1}
+                  opacity={
+                    l.e && !allowed(splitId(l.e.from)) && !allowed(splitId(l.e.to))
+                      ? 0.2
+                      : important(l)
+                        ? 1
+                        : 0.72
+                  }
                 >
                   <path d={l.d} stroke="#03131d" strokeWidth={lineWidth(l) + 5} opacity=".77" />
-                  {!l.open && (
+                  {!l.open && important(l) && (
                     <>
                       <path d={l.d} stroke={l.color} strokeWidth={hit ? 22 : 14} opacity=".15" />
                       <path d={l.d} stroke={l.color} strokeWidth={hit ? 13 : 7} opacity=".23" />
                     </>
                   )}
                   <path d={l.d} stroke={l.color} strokeWidth={lineWidth(l)} strokeDasharray={main} />
-                  {!l.open && <path d={l.d} stroke="#edffff" strokeWidth=".82" opacity=".79" />}
+                  {!l.open && important(l) && (
+                    <path d={l.d} stroke="#edffff" strokeWidth=".82" opacity=".79" />
+                  )}
                   {l.e &&
                     view === 'wiring' &&
                     l.e.kind === 'line' &&
@@ -605,6 +622,7 @@ function LocalMap(props: MapProps) {
           </svg>
           <Motion {...props} lines={lines} />
           {lines.map((l) => {
+            if (!important(l)) return null
             // At overview scale the gap between two provincial callouts can be smaller than a number.
             if (
               national &&
@@ -799,7 +817,13 @@ function LocalMap(props: MapProps) {
               style={{ left: at(shown, tagAt(shown.id))[0], top: at(shown, tagAt(shown.id))[1] - 34 }}
             >
               <strong>{shown.e?.name ?? o.dc.find((d) => d.id === shown.id)?.name ?? shown.id}</strong>{' '}
-              {shown.e ? lineStatus(shown.e) : shown.open ? '直流退出' : '直流输送'} · {num(shown.loading)}%
+              {shown.e ? lineStatus(shown.e) : shown.open ? '直流退出' : '直流输送'}
+              {!shown.open && (
+                <>
+                  {' '}
+                  · {num(shown.flow == null ? null : Math.abs(shown.flow), 0)} MW · {num(shown.loading)}%
+                </>
+              )}
             </div>
           )}
         </div>
@@ -825,6 +849,29 @@ function LocalMap(props: MapProps) {
       </div>
       <div className="mapBottom">
         <Modes {...props} />
+        {national && (
+          <div className="mapModes nationalDensity" role="group" aria-label="潮流标注">
+            <button
+              title="显示直流、重载、退出及选中通道的数值"
+              className={!expanded ? 'selected' : ''}
+              aria-pressed={!expanded}
+              onClick={() => expand(false)}
+            >
+              重点<span>潮流</span>
+            </button>
+            <button
+              title="显示全部省间通道的数值"
+              className={expanded ? 'selected' : ''}
+              aria-pressed={expanded}
+              onClick={() => {
+                expand(true)
+                if (!filter.flows) props.setFilter({ ...filter, flows: true })
+              }}
+            >
+              全部<span>潮流</span>
+            </button>
+          </div>
+        )}
         <div className="legend">
           <span>
             <i />

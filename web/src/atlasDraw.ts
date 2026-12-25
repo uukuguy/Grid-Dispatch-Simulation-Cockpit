@@ -54,6 +54,27 @@ export function fitAsset(g: Graph, index: number) {
   }
   return constrain(x, y, Math.max(k, 1.2))
 }
+// Fit the entire province and its gateway, using the actual bus coordinates rather
+// than the aspect ratio of the bounding polygon. Also works in portrait mode.
+export function fitRegion(g: Graph, index: number, w: number, h: number) {
+  if (index < 0 || !g.geo.regions[index] || !w || !h) return home
+  let left = Infinity,
+    right = -Infinity,
+    top = Infinity,
+    bottom = -Infinity
+  for (let i = 0; i < g.geo.points.length; i++) {
+    if (g.geo.owner[i] !== index) continue
+    const [x, y] = g.geo.points[i]
+    left = Math.min(left, x)
+    right = Math.max(right, x)
+    top = Math.min(top, y)
+    bottom = Math.max(bottom, y)
+  }
+  if (!Number.isFinite(left)) return home
+  const k =
+    (0.9 * Math.min(w / Math.max(1, right - left), h / Math.max(1, bottom - top))) / frame(home, w, h).k
+  return constrain((left + right) / 2, (top + bottom) / 2, k)
+}
 type Motion = [x1: number, y1: number, x2: number, y2: number, reverse: boolean, shade: string]
 export type Screen = {
   x: Float32Array
@@ -123,7 +144,8 @@ export function paint(
     edges: number[] = [],
     flows: Motion[] = []
   const density = c.k * Math.sqrt((WIDTH * HEIGHT) / n)
-  const dot = clamp(density * 0.142, 0.83, 3.4),
+  const dense = geo.hubs.length > 0 && !filter.kv && !filter.region && density < 7
+  const dot = clamp(density * 0.142, dense ? 0.7 : 0.83, 3.4),
     detail = density > 12
   const owner = new Map(o.network.buses.map((b) => [b.id, b.region]))
   const permit = new Uint8Array(n)
@@ -150,6 +172,7 @@ export function paint(
     x[i] = c.x + c.k * p[0]
     y[i] = c.y + c.k * p[1]
     if (
+      (filter.kv === 'core' && bus[3] !== 0) ||
       (kv && kv !== bus[2]) ||
       (filter.region && filter.region !== (bus[3] ? zones[bus[3]] : owner.get(bus[0])))
     )
@@ -174,7 +197,8 @@ export function paint(
       z = x[b],
       t = y[b]
     if (
-      (!permit[a] && !permit[b]) ||
+      !permit[a] ||
+      !permit[b] ||
       Math.max(u, z) < 0 ||
       Math.min(u, z) > w ||
       Math.max(v, t) < 0 ||
@@ -234,7 +258,20 @@ export function paint(
             ? 1.25
             : 0.7
     const thickness = selected ? Math.max(3, width * 1.6) : onBus || critical ? Math.max(width, 2.3) : width
-    const opacity = selected || onBus || critical ? 1 : core ? 0.92 : tf ? 0.26 : detail ? 0.73 : 0.52
+    const opacity =
+      selected || onBus || critical
+        ? 1
+        : core
+          ? 0.92
+          : tf
+            ? dense
+              ? 0.13
+              : 0.26
+            : detail
+              ? 0.73
+              : dense
+                ? 0.34
+                : 0.52
     const rank = selected ? 6 : critical || onBus ? 5 : tie ? 4 : core ? 3 : tf ? 1 : 2
     const key = rank + ':' + color + ':' + thickness + ':' + opacity + (open ? 'd' : '')
     let batch = batches.get(key)
@@ -247,7 +284,7 @@ export function paint(
       filter.flows &&
       Math.abs(p) > 0.0001 &&
       flows.length < 400 &&
-      (core || onBus || selected || detail) &&
+      ((core && (!dense || tie)) || onBus || selected || detail) &&
       (u - z) ** 2 + (v - t) ** 2 > 850
     )
       flows.push([u, v, z, t, p < 0, color])
@@ -306,6 +343,7 @@ export function paint(
     const u = x[i],
       v = y[i],
       r = hub ? 6 : core ? (geo.hubs.length && camera.k < 2 ? 3.3 : 5.3) : dot
+    ctx.globalAlpha = dense && !core && !bad && !dead && !unknown && sel !== i ? 0.66 : 1
     ctx.fillStyle = color
     if (!core && !detail) ctx.fillRect(u - r, v - r, 2 * r, 2 * r)
     else {
@@ -339,6 +377,7 @@ export function paint(
       labels.push([u, v, name, color, sel === i ? 4 : hub ? 3 : core ? 2 : 1])
     }
   }
+  ctx.globalAlpha = 1
   const occupied: number[][] = []
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'center'

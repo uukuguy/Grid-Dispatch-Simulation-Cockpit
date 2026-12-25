@@ -497,6 +497,7 @@ export function Dialogs(p: DialogProps) {
             <Field name="母线电压等级">
               <select value={f.kv} onChange={(e) => setFilter({ ...f, kv: e.target.value })}>
                 <option value="">全部等级</option>
+                {p.view === 'all' && <option value="core">仅骨干</option>}
                 {[
                   ...new Set([
                     ...o.network.buses.map((b) => b.kv),

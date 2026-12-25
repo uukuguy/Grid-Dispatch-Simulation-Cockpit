@@ -4023,3 +4023,31 @@ dialog .toast {
     line-height: 1;
   }
 }
+.national .weather {
+  display: none;
+}
+.national .legend {
+  margin-left: auto;
+}
+@media (max-width: 1260px) {
+  .nationalDensity span {
+    display: none;
+  }
+}
+@media (max-width: 750px) {
+  .nationalDensity {
+    position: absolute;
+    right: -1px;
+    bottom: 48px;
+  }
+}
+@media (max-width: 560px) {
+  .nationalDensity {
+    right: -93px;
+    bottom: 52px;
+  }
+  .nationalDensity button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}

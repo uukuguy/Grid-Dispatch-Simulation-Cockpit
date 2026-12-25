@@ -28,7 +28,7 @@
   padding: 16px 18px 18px;
   background:
     linear-gradient(100deg, #103145 0%, #113347de 30%, #102b3722 91%),
-    url('./art/atlas.webp') right center / 70% auto no-repeat #0f2436;
+    var(--atlas) right center / 70% auto no-repeat #0f2436;
   border: 1px solid #47637b;
   border-radius: 10px;
 }
