@@ -1,7 +1,8 @@
 import { Earth, Map as MapIcon, Workflow, Share2, ChevronRight } from 'lucide-react'
+import { Location, localName } from './Territory'
 import type { MapProps } from './Map'
 import { num } from './ui'
-export function Modes({ o, view, setView, area }: MapProps) {
+export function Modes({ o, view, setView, area, open }: MapProps) {
   const province = o.areas[area ? Number(area[1]) : 0]
   return (
     <div className="mapModes" aria-label="地图视图">
@@ -51,6 +52,7 @@ export function Modes({ o, view, setView, area }: MapProps) {
         <Workflow />
         单线图
       </button>
+      {view !== 'national' && <Location name={localName(o, area)} open={() => open('territory')} />}
     </div>
   )
 }

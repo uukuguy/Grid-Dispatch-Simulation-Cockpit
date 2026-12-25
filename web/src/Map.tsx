@@ -12,6 +12,7 @@ import {
   ZoomIn,
   ZoomOut,
   Scan,
+  Sun,
   Layers3,
   Map as MapIcon,
   Workflow,
@@ -27,14 +28,13 @@ import {
 } from 'lucide-react'
 import layout from '../../data/layout.json'
 import districts from '../../data/region-layouts.json'
+import { placeLabels, type LabelPath } from './labelLayout'
 import { FullNetwork } from './FullNetwork'
 import { Modes } from './MapModes'
 import harbor from './art/harbor.webp'
 import atlas from './art/atlas.webp'
-import valley from './art/valley.webp'
-import plains from './art/plains.webp'
-import metro from './art/metro.webp'
-import motion from './scene.json'
+import harborMotion from './scene.json'
+import { localName, places } from './Territory'
 import type { Live } from '../../engine/runtime'
 import type { EdgeView } from '../../engine/instruments'
 import {
@@ -217,12 +217,13 @@ function drawEnvironment(
   t: number,
   angle: number,
   v: number,
-  steam: boolean,
-  wind: boolean
+  motion: SceneMotion,
+  online: (id: string) => boolean
 ) {
   // Wind speed and thermal availability control the moving machinery.
   ctx.lineCap = 'round'
-  for (const [x, y, r] of motion.wind) {
+  for (const [i, [x, y, r]] of motion.wind.entries()) {
+    const wind = online(motion.windIDs?.[i] ?? 'G3')
     ctx.save()
     ctx.translate(x, y)
     ctx.scale(0.96, 0.88)
@@ -247,20 +248,20 @@ function drawEnvironment(
     ctx.fill()
     ctx.restore()
   }
-  if (steam)
-    for (const [x, y, r] of motion.steam) {
-      for (let k = 0; k < 11; k++) {
-        const q = (k / 11 + t * 0.22) % 1
-        const u = x + q * q * 32 + Math.sin(k * 5 + q * 3) * q * 10,
-          h = y - q * 89
-        const rad = r * (1.35 + q * 1.12)
-        const gradient = ctx.createRadialGradient(u, h, 0, u, h, rad)
-        gradient.addColorStop(0, 'rgba(208,233,241,' + 0.32 * (1 - q) + ')')
-        gradient.addColorStop(1, 'rgba(197,230,246,0)')
-        ctx.fillStyle = gradient
-        ctx.fillRect(u - rad, h - rad, rad * 2, rad * 2)
-      }
+  for (const [i, [x, y, r]] of motion.steam.entries()) {
+    if (!online(motion.steamIDs?.[i] ?? 'G2')) continue
+    for (let k = 0; k < 11; k++) {
+      const q = (k / 11 + t * 0.22) % 1
+      const u = x + q * q * 32 + Math.sin(k * 5 + q * 3) * q * 10,
+        h = y - q * 89
+      const rad = r * (1.35 + q * 1.12)
+      const gradient = ctx.createRadialGradient(u, h, 0, u, h, rad)
+      gradient.addColorStop(0, 'rgba(208,233,241,' + 0.32 * (1 - q) + ')')
+      gradient.addColorStop(1, 'rgba(197,230,246,0)')
+      ctx.fillStyle = gradient
+      ctx.fillRect(u - rad, h - rad, rad * 2, rad * 2)
     }
+  }
   if (v > 12) {
     // Only show precipitation during the synthetic storm's high-wind interval.
     const intensity = Math.min(1, (v - 12) * 0.25)
@@ -302,8 +303,9 @@ function Motion({
     if (!ctx) return
     let frame = 0,
       last = -1000
-    const online = (id: string) =>
-      o.units.some((u) => u.id === area + id && u.connected && u.p !== null && u.p > 0)
+    const connected = new Set(o.units.filter((u) => u.connected && u.p !== null && u.p > 0).map((u) => u.id))
+    const online = (id: string) => connected.has(area + id)
+    const scene = scenery(o, area)
     const render = (ms: number) => {
       if (motionOn) frame = requestAnimationFrame(render)
       if (ms - last < 15 || document.hidden) return
@@ -316,7 +318,7 @@ function Motion({
       const t = clock.time
       ctx.setTransform(1, 0, 0, 1, 180, 160)
       ctx.clearRect(-180, -160, 1560, 1040)
-      if (view === 'scene') drawEnvironment(ctx, t, clock.angle, o.weather.wind, online('G2'), online('G3'))
+      if (view === 'scene') drawEnvironment(ctx, t, clock.angle, o.weather.wind, scene.motion, online)
       for (const path of lines) {
         if (path.open || path.flow == null || Math.abs(path.flow) < 0.01) continue
         const { a, b } = path
@@ -357,7 +359,21 @@ function Motion({
   return <canvas className="mapMotion" ref={canvas} width="1560" height="1040" />
 }
 // All artwork is drawn in the same 1200 × 720 projection as data/layout.json.
-const landscapes: Record<string, string> = { tree: valley, comb: plains, mesh: metro }
+type SceneMotion = typeof harborMotion & { windIDs?: string[]; steamIDs?: string[] }
+const landscapes = import.meta.glob<string>(['./art/*.webp', '!./art/B*.webp', '!./art/atlas.webp'], {
+  eager: true,
+  import: 'default',
+})
+const tracks = import.meta.glob<SceneMotion>('./scenes/*.json', { eager: true, import: 'default' })
+function scenery(o: Live, area: string) {
+  const key = places[localName(o, area)]?.model ?? 'harbor'
+  const image = landscapes['./art/' + key + '.webp']
+  return {
+    key,
+    image: image ?? harbor,
+    motion: image ? (tracks['./scenes/' + key + '.json'] ?? harborMotion) : harborMotion,
+  }
+}
 export default function GridMap(props: MapProps) {
   return props.view === 'all' ? <FullNetwork key={props.o.id} {...props} /> : <LocalMap {...props} />
 }
@@ -449,8 +465,8 @@ function LocalMap(props: MapProps) {
   const scene = view === 'scene',
     national = view === 'national'
   const provinceIndex = area ? Number(area[1]) : 0
-  const pattern = o.areas[provinceIndex]?.pattern ?? o.profile.pattern
-  const art = national ? atlas : (landscapes[pattern] ?? harbor)
+  const environment = scenery(o, area)
+  const art = national ? atlas : environment.image
   const displayedName = o.areas[provinceIndex]?.name ?? o.profile.name
   const localExchange = o.network.edges.find((e) => e.id === 'TU' + provinceIndex)
   const important = (line: Path) => !national || expanded || priority(line) || line.id === hover
@@ -460,6 +476,23 @@ function LocalMap(props: MapProps) {
   const twin = !!o.network.edges.find((e) => e.id === area + 'C45' && e.kind === 'coupler')
   const centered = twin && (selection === 'B4' || selection === 'B5' || selection === 'C45')
   const major = o.alarms.filter((a) => a.acked === null && a.level === 'critical')
+  useLayoutEffect(() => {
+    const parent = el.current
+    if (!parent || dragging) return
+    const candidates = new Map<string, LabelPath>()
+    for (const l of lines)
+      candidates.set(l.id, {
+        priority: l.selected || l.id === hover ? 3 : priority(l) ? 2 : 0,
+        anchor: tagAt(l.id),
+        point: (t) => at(l, t),
+      })
+    const arrange = () => placeLabels(parent, candidates)
+    arrange()
+    if (document.fonts.status === 'loading') {
+      document.fonts.addEventListener('loadingdone', arrange)
+      return () => document.fonts.removeEventListener('loadingdone', arrange)
+    }
+  }, [dim, view, lines, dragging, camera, filter, expanded, hover])
   const allowed = (k: string) => {
     const b = o.network.buses.find((b) => b.id === area + k)
     return (
@@ -520,7 +553,7 @@ function LocalMap(props: MapProps) {
             <img
               draggable="false"
               src={art}
-              className={'mapArt ' + (national ? 'atlas' : pattern)}
+              className={'mapArt ' + (national ? 'atlas' : environment.key)}
               alt={national ? '瀚海八省虚构地形图' : displayedName + '立体沙盘'}
             />
           )}
@@ -623,21 +656,12 @@ function LocalMap(props: MapProps) {
           <Motion {...props} lines={lines} />
           {lines.map((l) => {
             if (!important(l)) return null
-            // At overview scale the gap between two provincial callouts can be smaller than a number.
-            if (
-              national &&
-              scaleX < 0.56 &&
-              ['X14', 'X27', 'X45'].includes(l.id) &&
-              !l.open &&
-              !l.selected &&
-              (l.loading ?? 0) < 100
-            )
-              return null
             if (!filter.flows && !l.selected && !l.open && !l.e?.unavailable) return null
             const [x, y] = at(l, tagAt(l.id))
             return (
               <button
                 key={l.id}
+                data-link={l.id}
                 aria-label={(l.e?.name ?? o.dc.find((d) => d.id === l.id)?.name ?? l.id) + ' 潮流标签'}
                 style={{ left: x, top: y, '--wire': l.color } as CSSProperties}
                 className={
@@ -724,7 +748,9 @@ function LocalMap(props: MapProps) {
                   on = center ? centered : selection === id
                 const alarm = o.alarms.some((a) => a.target === bid || a.target === asset)
                 const icon = u
-                    ? nodeIcon[/风/.test(u.type) ? 'B6' : /水|抽蓄/.test(u.type) ? 'B1' : 'B2']
+                    ? /光热|光伏/.test(u.type)
+                      ? Sun
+                      : nodeIcon[/风/.test(u.type) ? 'B6' : /水|抽蓄/.test(u.type) ? 'B1' : 'B2']
                     : id === 'B9'
                       ? nodeIcon.B9
                       : b.critical

@@ -1,3 +1,4 @@
+import { Territory, Orientation, localName } from './Territory'
 import { Stars, Milestones } from './Milestones'
 import { useState, useEffect, type ReactNode } from 'react'
 import {
@@ -77,6 +78,7 @@ import { Detail, SearchBox, Charts } from './Explore'
 type Filter = { region: string; kv: string; flows: boolean; labels: boolean }
 export type DialogProps = BaseProps & {
   panel: Panel
+  area: string
   view: View
   selected: string
   intent?: Intent
@@ -316,13 +318,14 @@ function AGCPanel({ o, order, readOnly, open }: DialogProps) {
     </Modal>
   )
 }
-function Guide({ o, open, run, busy, replay }: DialogProps) {
+function Guide({ o, area, open, run, busy, replay }: DialogProps) {
   return (
     <Modal
       title={o.course.title}
       kicker={o.mode === 'exam' ? 'ASSESSMENT' : 'MISSION BRIEF'}
       close={() => open(null)}
     >
+      {o.authority?.lead !== 'N' && <Orientation name={localName(o, o.authority?.prefix ?? area)} />}
       <p>{o.course.brief}</p>
       <div className="brief">
         <span>
@@ -415,6 +418,8 @@ export function Dialogs(p: DialogProps) {
   const { o, open, panel, filter: f, setFilter, busy, run, catalog } = p
   const close = () => open(null)
   switch (panel) {
+    case 'territory':
+      return <Territory {...p} />
     case 'dispatch':
       return <Dispatch {...p} />
     case 'confirm':

@@ -3472,10 +3472,11 @@ footer {
   object-fit: cover;
   pointer-events: none;
 }
-.mapArt.tree {
+.mapArt.ridge {
   filter: brightness(0.64) saturate(1.12);
 }
-.mapArt.comb {
+.mapArt.plains,
+.mapArt.isles {
   filter: brightness(0.79) saturate(1.1);
 }
 .mapArt.atlas {

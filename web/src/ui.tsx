@@ -379,5 +379,6 @@ export type Panel =
   | 'ledger'
   | 'agc'
   | 'reset'
+  | 'territory'
   | 'layers'
   | null

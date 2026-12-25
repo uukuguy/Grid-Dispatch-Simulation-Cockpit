@@ -33,6 +33,7 @@ import { Stars } from './Milestones'
 import { Field, teacherRole, type DialogProps } from './Dialogs'
 import { call, offline } from './client'
 import atlas from './art/atlas.webp'
+import { Orientation } from './Territory'
 import './library.css'
 
 const pictograms = [Ship, Waves, Wind, Building2, Factory, Landmark, Mountain, Zap]
@@ -108,7 +109,7 @@ export function Library(p: DialogProps) {
     choose('')
     setJoint(false)
     const v = catalog.models.find((m) => m.id === k)!
-    setView(v.id === 'union' ? 'national' : v.buses >= 3000 ? 'all' : v.id === 'lab' ? 'wiring' : 'scene')
+    setView(v.id === 'union' ? 'national' : v.id === 'lab' ? 'wiring' : 'scene')
   }
   const first = view === 'national' && model !== national ? 'scene' : view
   return (
@@ -182,7 +183,11 @@ export function Library(p: DialogProps) {
             <h3>{head ? '国调协同任务' : m.name}</h3>
             <small>{choices.length} 项任务</small>
           </div>
-          <p className="academyDescription">{m.description}</p>
+          {provinceIndex >= 0 ? (
+            <Orientation name={m.short} />
+          ) : (
+            <p className="academyDescription">{m.description}</p>
+          )}
           <div className="courseGrid">
             {choices.map((a) => {
               const Icon = symbols[a.id] ?? Activity
@@ -246,7 +251,7 @@ export function Library(p: DialogProps) {
                   aria-pressed={!joint}
                   onClick={() => {
                     setJoint(false)
-                    setView(m.buses >= 3000 ? 'all' : 'scene')
+                    setView('scene')
                   }}
                 >
                   省网专项 <small>{num(m.buses, 0)} 母线</small>

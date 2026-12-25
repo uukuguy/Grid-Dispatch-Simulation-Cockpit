@@ -1,3 +1,4 @@
+import corridors from '../data/corridors.json'
 import { z } from 'zod'
 import provincial from '../data/provincial.json'
 import provinces from '../data/areas.json'
@@ -234,20 +235,7 @@ export function modelFor(p: Profile): Model {
       sections: [],
       boundary: { ...m.boundary, bus: 'U6', min: -1900, max: 2450, qmin: -2200, qmax: 2200 },
     }
-    const ties = [
-      [6, 2],
-      [2, 7],
-      [7, 3],
-      [3, 0],
-      [0, 5],
-      [5, 1],
-      [1, 6],
-      [1, 4],
-      [4, 0],
-      [2, 4],
-      [4, 7],
-      [4, 5],
-    ]
+    const ties = corridors.ac
     for (const [i, a] of provinces.entries()) {
       const network = provinceModel(a.name, p.length)
       const pre = i ? a.id + '-' : '',
@@ -341,32 +329,7 @@ export function modelFor(p: Profile): Model {
         ka: 1.5,
         c: 2.244, // Net charging after 78% equivalent shunt compensation on the synthetic UHV corridor.
       })
-    large.dc = [
-      {
-        id: 'D10',
-        name: '岚港直流',
-        from: 'U1',
-        to: 'U0',
-        kv: 800,
-        target: 480,
-        limit: 1000,
-        ramp: 25,
-        loss: 0.024,
-        delay: 3,
-      },
-      {
-        id: 'D23',
-        name: '朔星直流',
-        from: 'U2',
-        to: 'U3',
-        kv: 800,
-        target: 435,
-        limit: 900,
-        ramp: 20,
-        loss: 0.021,
-        delay: 3,
-      },
-    ]
+    large.dc = structuredClone(corridors.dc)
     large.sections = [
       {
         id: 'WEST',

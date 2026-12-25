@@ -13,7 +13,15 @@ args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 res = float(args[0]) if args else 1
 samples = int(args[1]) if len(args) > 1 else 4
 style = args[2] if len(args) > 2 and args[2] != "portraits" else "harbor"
-snow, desert, downtown = style == "valley", style == "plains", style == "metro"
+regional = style != "harbor"
+snow, desert, downtown = style == "ridge", style == "plains", style == "metro"
+if regional:
+    portfolio = json.loads((root / "data/portfolio.json").read_text())
+    province = next(p["short"] for p in portfolio if p["id"] == style)
+    layout = json.loads((root / "data/region-layouts.json").read_text())[province]
+    network = json.loads((root / "data/provincial.json").read_text())[province]
+    R.seed(next(p["seed"] for p in portfolio if p["id"] == style))
+
 out = root / "art/renders"
 out.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -59,6 +67,21 @@ if desert:
     bg.inputs["Color"].default_value = (0.52, 0.39, 0.63, 1)
     sun((0.7, -0.35, -0.42), 3.7, (1, 0.62, 0.31))
     sun((-0.55, -1, -0.22), 1.3, (0.87, 0.6, 0.55))
+elif style == "works":
+    bg.inputs["Color"].default_value = (0.25, 0.31, 0.52, 1)
+    sun((0.42, -0.15, -0.48), 3.1, (1, 0.51, 0.33))
+    sun((-0.55, -1, -0.35), 2.0, (0.37, 0.64, 1))
+elif style == "isles":
+    bg.inputs["Color"].default_value = (0.24, 0.54, 0.87, 1)
+    sun((-0.41, 0.68, -0.64), 3.1, (1, 0.93, 0.72))
+    sun((0.48, -1, -0.22), 1.9, (0.24, 0.73, 1))
+elif style == "valley":
+    sun((0.65, -0.4, -0.35), 3.6, (0.57, 0.81, 0.96))
+    sun((-0.4, -1, -0.75), 1.75, (0.62, 1, 0.83))
+elif style == "flex":
+    bg.inputs["Color"].default_value = (0.35, 0.34, 0.6, 1)
+    sun((0.79, 0.14, -0.54), 2.9, (0.92, 0.67, 0.85))
+    sun((-0.62, -0.49, -0.35), 1.83, (0.63, 0.77, 1))
 elif snow:
     sun((-0.55, 0.23, -0.62), 1.58, (0.52, 0.72, 1))
     sun((0.46, -1, -0.35), 2.7, (1, 0.75, 0.68))
@@ -294,7 +317,101 @@ widths = [
 
 
 def waterdist(x, y):
-    # Domain coordinates are screen-plane units.
+    # Domain coordinates are screen-plane units. Province-specific shorelines
+    # run through the hydro / offshore stations on the electrical overlay.
+    if style == "isles":
+        mainland = 452 - x + 39 * sin(y * 0.029) + 75 * sin(y * 0.008)
+        islands = [
+            (699, 500, 112, 73),
+            (722, 313, 87, 82),
+            (1022, 354, 125, 145),
+            (1050, 514, 101, 82),
+            (1100, 135, 72, 77),
+            (943, 659, 85, 63),
+            (560, 626, 102, 63),
+            (866, 343, 72, 33),
+            (997, -56, 165, 78),
+            (1280, 667, 116, 162),
+            (1219, 253, 50, 52),
+            (745, 857, 195, 63),
+        ]
+        return max(
+            mainland,
+            max(
+                (1 - hypot((x - u) / r, (y - v) / s)) * min(r, s)
+                + sin(0.051 * y + x * 0.021) * 9
+                + 7 * cos(0.017 * y + x * 0.072)
+                for u, v, r, s in islands
+            ),
+        )
+    if style == "valley":
+        cascade = path(
+            x,
+            [
+                (-300, 41),
+                (18, 122),
+                (150, 146),
+                (337, 252),
+                (562, 236),
+                (645, 218),
+                (833, 319),
+                (1106, 437),
+                (1540, 772),
+            ],
+        )
+        lower = path(
+            x, [(-300, 266), (70, 349), (212, 411), (452, 495), (623, 484), (857, 329), (1540, 772)]
+        )
+        return min(
+            abs(y - cascade) - 29 - 15 * sin(x * 0.019),
+            abs(y - lower) - 24,
+            hypot((x - 14) * 0.51, y - 85) - 74,
+            hypot((x - 458) * 0.42, y - 245) - 72,
+            hypot((x - 41) * 0.45, y - 369) - 62,
+        )
+    if style == "works":
+        return min(
+            abs(x - 315 - 116 * sin(y * 0.006)) - 40,
+            abs(y - 392 - 25 * cos(x * 0.012)) - 17,
+            1045 - x + 380 * exp(-(((y - 385) / 260) ** 2)),
+        )
+    if style == "flex":
+        return min(
+            abs(
+                y
+                - path(
+                    x,
+                    [
+                        (-330, 80),
+                        (150, 174),
+                        (239, 267),
+                        (126, 356),
+                        (256, 423),
+                        (507, 401),
+                        (914, 471),
+                        (1540, 384),
+                    ],
+                )
+            )
+            - 21,
+            hypot((x - 32) * 0.5, y - 148) - 64,
+            hypot((x - 40) * 0.7, y - 327) - 69,
+            abs(x - 695 - 66 * sin(y * 0.014)) - 23,
+        )
+    if downtown:
+        return min(
+            abs(y - 410 - 90 * sin(0.0046 * x)) - 31,
+            abs(x - 917 - 48 * cos(y * 0.009)) - 16,
+            abs(x - 243 - 42 * cos(y * 0.012)) - 21,
+        )
+    if style == "ridge":
+        return min(
+            abs(x - 508 - 100 * sin(0.009 * y)) - 24,
+            abs(y - 695 - 130 * sin(0.008 * x)) - 42,
+            hypot(x - 309, (y - 607) * 1.2) - 121,
+        )
+    if desert:
+        return min(abs(y - 485 - 64 * sin(0.006 * x)) - 16, hypot((x - 982) * 0.43, y - 730) - 54)
     main = abs(y - path(x, river)) - path(x, widths)
     left = hypot((x - 74) * 0.54, y - 111) - 50
     inlet = (
@@ -365,8 +482,22 @@ def terrain(x, y):
         )
     if desert:
         peak = peak * 0.66 + 87 * gauss(x, y, 1243, 327, 118, 92) + 99 * gauss(x, y, 1080, 714, 188, 80)
-    if downtown:
-        peak *= 0.28
+    if downtown or style == "works":
+        peak *= 0.23
+    if style == "valley":
+        peak += (
+            206 * gauss(x, y, 676, 5, 360, 160)
+            + 168 * gauss(x, y, 344, 396, 146, 81)
+            + 179 * gauss(x, y, 28, 568, 198, 145)
+            + 202 * gauss(x, y, 1169, 307, 164, 340)
+            + 100 * gauss(x, y, 764, 774, 436, 183)
+        )
+    if style == "flex":
+        peak += 121 * gauss(x, y, 85, 118, 144, 400) + 173 * gauss(x, y, 995, -12, 378, 155)
+    if style == "ridge":
+        peak += 242 * gauss(x, y, 555, 373, 83, 528) + 159 * gauss(x, y, 878, 339, 101, 511)
+    if style == "isles":
+        peak += 133 * gauss(x, y, 995, 413, 99, 189) + 101 * gauss(x, y, 662, 642, 63, 307)
     near = min(hypot((x - a) * 0.84, y - b) for a, b in layout.values())
     peak *= sat((near - 72) / 67)
     return min(coast * 0.72, 4.3) + foothill * (
@@ -399,7 +530,19 @@ for y in range(-380, 1100, step):
                     face(v, m)
     prev = row
 flush("Ridges")
-sea = mat("185671" if snow else "283b57" if downtown else "0d4262", metal=0.31, rough=0.26)
+sea = mat(
+    "185671"
+    if snow
+    else "283b57"
+    if downtown
+    else "096c83"
+    if style == "isles"
+    else "155564"
+    if style == "valley"
+    else "0d4262",
+    metal=0.31,
+    rough=0.26,
+)
 node = materials[sea].node_tree
 bump = node.nodes.new("ShaderNodeBump")
 tex = node.nodes.new("ShaderNodeTexNoise")
@@ -478,51 +621,73 @@ def road(points, w=6, z=7, bridge=False):
             p.light(a * 0.24 * L, 0, 12, 2400, (0.24, 0.65, 1))
 
 
-road(
-    [
-        (-220, 507),
-        (35, 503),
-        (122, 477),
-        (242, 485),
-        (301, 557),
-        (441, 646),
-        (625, 687),
-        (765, 674),
-        (874, 697),
-    ],
-    8,
-)
-road([(48, 467), (95, 379), (192, 303), (310, 307), (350, 341)], 8)
-road([(350, 341), (465, 329)], 9, 9, True)
-road([(465, 329), (503, 268), (593, 244), (729, 287)], 8)
-road([(729, 287), (888, 327)], 10, 11, True)
-road([(888, 327), (965, 306), (1079, 338), (1098, 398), (986, 458), (913, 443), (862, 408)], 7)
-road([(862, 408), (738, 364)], 7, 9, True)
-road([(738, 364), (626, 403), (504, 389), (465, 329)], 8)
-road([(514, 402), (463, 548)], 8, 10, True)
-road([(463, 548), (565, 591), (716, 641), (844, 632)], 8)
-road([(304, 558), (373, 492), (352, 422), (295, 382), (179, 355)], 7)
-road([(242, 485), (317, 468), (352, 422)])
-road(
-    [
-        (303, 153),
-        (394, 104),
-        (538, 63),
-        (628, 75),
-        (655, 142),
-        (609, 220),
-        (520, 253),
-        (461, 243),
-        (422, 214),
-        (303, 153),
-    ]
-)
-road([(592, 245), (576, 167), (535, 127)])
-road([(622, 156), (803, 153)], 6, 10, True)
-Site(802, 153 / S, 0).box(0, 0, -3, 23, 25, 13, dock)
-road([(436, 646), (450, 563), (538, 542), (630, 564), (681, 603)])
-road([(152, 585), (204, 546), (287, 592), (411, 689), (539, 720), (708, 768)], 5)
-road([(244, 262), (282, 180)], 6, 8, True)
+if not regional:
+    road(
+        [
+            (-220, 507),
+            (35, 503),
+            (122, 477),
+            (242, 485),
+            (301, 557),
+            (441, 646),
+            (625, 687),
+            (765, 674),
+            (874, 697),
+        ],
+        8,
+    )
+    road([(48, 467), (95, 379), (192, 303), (310, 307), (350, 341)], 8)
+    road([(350, 341), (465, 329)], 9, 9, True)
+    road([(465, 329), (503, 268), (593, 244), (729, 287)], 8)
+    road([(729, 287), (888, 327)], 10, 11, True)
+    road([(888, 327), (965, 306), (1079, 338), (1098, 398), (986, 458), (913, 443), (862, 408)], 7)
+    road([(862, 408), (738, 364)], 7, 9, True)
+    road([(738, 364), (626, 403), (504, 389), (465, 329)], 8)
+    road([(514, 402), (463, 548)], 8, 10, True)
+    road([(463, 548), (565, 591), (716, 641), (844, 632)], 8)
+    road([(304, 558), (373, 492), (352, 422), (295, 382), (179, 355)], 7)
+    road([(242, 485), (317, 468), (352, 422)])
+    road(
+        [
+            (303, 153),
+            (394, 104),
+            (538, 63),
+            (628, 75),
+            (655, 142),
+            (609, 220),
+            (520, 253),
+            (461, 243),
+            (422, 214),
+            (303, 153),
+        ]
+    )
+    road([(592, 245), (576, 167), (535, 127)])
+    road([(622, 156), (803, 153)], 6, 10, True)
+    Site(802, 153 / S, 0).box(0, 0, -3, 23, 25, 13, dock)
+    road([(436, 646), (450, 563), (538, 542), (630, 564), (681, 603)])
+    road([(152, 585), (204, 546), (287, 592), (411, 689), (539, 720), (708, 768)], 5)
+    road([(244, 262), (282, 180)], 6, 8, True)
+else:
+    if style == "isles":
+        road([(-190, 216), (139, 251), (341, 226), (461, 281), (398, 430), (472, 531), (486, 629)], 8)
+        road([(250, 652), (335, 542), (350, 478), (231, 373), (368, 308)], 6)
+        road([(950, 280), (1009, 345), (1077, 418), (993, 509), (1046, 565)], 7)
+        road([(1103, 184), (1020, 274)], 7, 13, True)
+        road([(584, 571), (628, 526)], 7, 11, True)
+    else:
+        # The transit layer is deliberately separate from power cables.
+        for row in range(4 if downtown else 3):
+            y = 135 + row * (163 if downtown else 235)
+            xs = [-130, 82, 251, 391, 554, 727, 944, 1110, 1350]
+            pts = [(u, y + rf(-61, 61) + 37 * sin(0.006 * u)) for u in xs]
+            road(pts, 7)
+        for col in range(6 if downtown else 4):
+            x = 110 + col * (197 if downtown else 310)
+            pts = [(x + rf(-57, 57) + 66 * cos(0.01 * v), v) for v in [-70, 124, 208, 347, 493, 645, 780]]
+            road(pts, 5)
+        for y in [270, 526]:
+            x = 270 if y == 270 else 737
+            road([(x - 96, y - 25), (x + 85, y + 16)], 8, 13, True)
 flush("Transit")
 
 
@@ -680,7 +845,7 @@ if desert:
                 x, y = i * 14, j * 12
                 a, b, _ = p.at(x, y)
                 z = terrain(a, b * S)
-                if z > 11 or z < 3 or corridor(a, b * S) or (cy != 149 and hero(a, b * S)):
+                if z > 11 or z < 3 or corridor(a, b * S) or (hero(a, b * S)):
                     continue
                 p.box(x, y, z, 1, 1, 4, silver)
                 p.box(x, y, z + 4, 13, 8, 1, white, panel)
@@ -733,7 +898,7 @@ def pylon(p, x, y, z, h=44):
 
 def station(key, w=121):
     x, y = layout[key]
-    if key == "B4":
+    if key == "B4" and not regional:
         x = 595
     p = Site(x, y / S, -0.34)
     platform(p, w, 81)
@@ -767,159 +932,252 @@ def station(key, w=121):
     flush(key)
 
 
-station("B3", 114)
-station("B4", 150)
-station("B9", 109)
-# The thermal plant has corrugated turbine halls, stacks and real open hyperboloids.
-p = Site(196, 422 / S, -0.39)
-platform(p, 150, 109)
-steam = []
-for x, y, h, r in [(-42, -21, 78, 26), (6, -29, 68, 22)]:
-    for i in range(14):
-        a = i * pi / 7
-        p.pipe(
-            (x + r * cos(a), y + r * sin(a), 8),
-            (x + r * 0.85 * cos(a + 0.21), y + r * 0.85 * sin(a + 0.21), 17),
-            1.45,
-            silver,
-        )
-    for j in range(16):
-        f = lambda k: r * sqrt(0.28 + 1.43 * (k / 16 - 0.72) ** 2)
-        p.tube(
-            x,
-            y,
-            16 + j * h / 16,
-            f(j),
-            h / 16,
-            white if j not in [3, 14] else teal,
-            32,
-            f(j + 1),
-            cap=False,
-        )
-    p.tube(x, y, 16 + h, f(16) + 0.45, 1.5, silver, 32, f(16) + 0.45, cap=False)
-    p.tube(x, y, 13 + h, f(16) - 0.3, 1, dark, 32)
-    u, v, z = p.at(x, y, 17 + h)
-    steam.append([u, v * S - C * z, r * 0.55])
-    p.light(x, y + 23, 39, 6200, (0.22, 0.66, 1))
-for x, y, h in [(49, -34, 106), (64, -16, 87)]:
-    for i in range(9):
-        p.tube(x, y, 8 + i * h / 9, 5.6 - i * 0.32, h / 9, white if i % 2 else red, 14, 5.28 - i * 0.32)
-    p.tube(x, y, h + 8, 2.8, 1.4, dark, 14)
-    p.box(x, y, h + 10, 1.1, 1.1, 1.1, hot)
-    for j in range(4):
-        p.tube(x, y, j * 18 + 18, 6.2 - j * 0.5, 1.1, dock)
-building(p, -13, 24, 8, 98, 39, 22, silver)
-p.box(-13, 24, 30, 100, 41, 1.5, roof)
-for k in range(14):
-    p.box(-60 + k * 7, 24, 32, 0.7, 40, 1, silver)
-    p.box(-60 + k * 7, 44, 8, 0.9, 1.1, 22, white)
-for y in [17, 28]:
-    p.box(-12, y, 32, 80, 5, 2, glass)
-    p.box(-12, y, 34, 80, 1, 0.5, ice)
-for x in [41, 59]:
-    p.tube(x, 16, 8, 8, 22, white, 16, 8, roof)
-    for y in [31, 39]:
-        p.pipe((x, y, 7), (x, y, 21), 2.4, yellow)
-        p.pipe((x, y, 21), (22, y, 21), 2.4, yellow)
-p.light(49, 17, 33, 12400)
-p.light(-2, 49, 18, 4200)
-flush("B2")
-# Waterworks
-p = Site(171, 176 / S, 0.49)
-for j in range(-7, 8):
-    y = j * 10
-    x = y * y / 280
-    p.box(x, y, -5, 23, 10.5, 42, silver)
-    p.box(x, y, 37, 25, 10.5, 2, white)
-    p.box(x + 2, y, 39, 5, 10.5, 0.5, asphalt)
-    p.box(x + 8, y, 39, 1, 1, 2.6, lamp)
-    if abs(j) < 5:
-        p.box(x + 12, y, 3, 1.4, 7, 27, dark)
-        p.pipe((x + 12, y, 23), (x + 37, y, 0), 5, teal)
-        p.pipe((x + 13, y, 25), (x + 38, y, 1), 2, ice)
-p.box(-5, 0, 40, 11, 79, 12, roof, white)
-for i in range(8):
-    p.box(1, i * 10 - 36, 42, 1.3, 5.8, 5, lamp)
-p.tube(-4, 59, 36, 10, 17, white, 14, 10, teal)
-p.tube(-4, -59, 36, 10, 17, white, 14, 10, teal)
-p.light(37, 0, 18, 16000, (0.18, 0.6, 1))
-p.light(27, 47, 31, 6500)
-flush("B1")
-# A coastal cluster of wind towers. Rotors are drawn around projected hub centres.
-wind = []
-for x, y, h, l in [
-    (841, 142, 67, 36),
-    (926, 115, 72, 39),
-    (997, 176, 67, 37),
-    (880, 200, 72, 39),
-    (961, 235, 59, 32),
-    (1059, 109, 51, 28),
-    (1122, 162, 55, 31),
-    (1088, 233, 52, 29),
-]:
-    p = Site(x, y / S, 0.25)
-    p.tube(0, 0, -1, 8, 8, dock, 12, 7, silver)
-    p.tube(0, 0, 6, 4, 11, yellow, 12, 3)
-    p.tube(0, 0, 15, 3, h - 15, white, 16, 1.55)
-    p.box(0, -3, h - 2, 5, 11, 4, white)
-    p.box(0, -3, h + 2, 1.2, 1.2, 1.1, hot)
-    p.light(2, 4, 11, 1800)
-    wind.append([x, y - h * C + 1.5, l])
-    p.tube(0, 2, h - 2, 3.1, 4.2, white, 12)
-flush("B6")
-# Container port
-p = Site(759, 587 / S, 0.34)
-platform(p, 167, 109, 6)
-for i in range(9):
-    for j in range(5):
-        for k in range(pick([1, 2, 2, 3])):
-            p.box(
-                i * 17 - 70,
-                j * 8 + 4,
-                7 + k * 5,
-                16,
-                7,
-                4.95,
-                pick([roof, red, teal, white, yellow, silver]),
+def thermal(key):
+    x, y = layout[key]
+    p = Site(x, y / S, -0.39)
+    platform(p, 150, 109)
+    for x, y, h, r in [(-42, -21, 78, 26), (6, -29, 68, 22)]:
+        for i in range(14):
+            a = i * pi / 7
+            p.pipe(
+                (x + r * cos(a), y + r * sin(a), 8),
+                (x + r * 0.85 * cos(a + 0.21), y + r * 0.85 * sin(a + 0.21), 17),
+                1.45,
+                silver,
             )
-for x in [-49, 2, 54]:
-    for a in [-1, 1]:
-        for b in [-1, 1]:
-            p.pipe((x + a * 9, -26 + b * 16, 6), (x + a * 7, -26 + b * 9, 43), 2.9, yellow)
-            p.pipe((x + a * 7, -26 + b * 9, 43), (x + a * 7, -21, 64), 1.8, yellow)
-        p.pipe((x + a * 6, -21, 64), (x + a * 6, -92, 45), 0.84, silver)
-        p.pipe((x + a * 6, -21, 64), (x + a * 6, 7, 45), 0.84, silver)
-        p.box(x + a * 6, -46, 43, 2.7, 107, 3.2, yellow)
-    p.box(x, -26, 42, 19, 25, 6, red, white)
-    p.box(x, -54, 39, 12, 11, 6, dock)
-    p.pipe((x, -55, 41), (x, -55, 22), 0.6, dark)
-    p.box(x, -55, 21, 16, 3, 3, yellow)
-    p.box(x, -21, 64, 2, 2, 2, hot)
-    p.light(x, -11, 33, 8200)
-flush("B8")
-# City towers and observation spire
-p = Site(989, 408 / S, 0.48)
-platform(p, 144, 100, 6)
-for x, y, h in [
-    (-52, -35, 59),
-    (-23, -28, 92),
-    (14, -34, 147),
-    (46, -28, 86),
-    (-52, 2, 73),
-    (-22, 8, 50),
-    (9, 6, 98),
-    (43, 11, 60),
-    (-51, 33, 30),
-    (-20, 36, 42),
-    (8, 37, 38),
-    (43, 37, 31),
-]:
-    w = rf(15, 24)
-    building(p, x, y, 7, w, w, h, pick([glass, roof, dark]), True)
-    if h > 90:
-        building(p, x, y, h + 7, w * 0.63, w * 0.63, h * 0.19, glass, True)
-    p.light(x - 8, y + 12, 19, 3800, pick([(0.3, 0.6, 1), (1, 0.5, 0.15)]))
-flush("B7")
+        for j in range(16):
+            f = lambda k: r * sqrt(0.28 + 1.43 * (k / 16 - 0.72) ** 2)
+            p.tube(
+                x,
+                y,
+                16 + j * h / 16,
+                f(j),
+                h / 16,
+                white if j not in [3, 14] else teal,
+                32,
+                f(j + 1),
+                cap=False,
+            )
+        p.tube(x, y, 16 + h, f(16) + 0.45, 1.5, silver, 32, f(16) + 0.45, cap=False)
+        p.tube(x, y, 13 + h, f(16) - 0.3, 1, dark, 32)
+        u, v, z = p.at(x, y, 17 + h)
+        steam.append([u, v * S - C * z, r * 0.55])
+        p.light(x, y + 23, 39, 6200, (0.22, 0.66, 1))
+    for x, y, h in [(49, -34, 106), (64, -16, 87)]:
+        for i in range(9):
+            p.tube(x, y, 8 + i * h / 9, 5.6 - i * 0.32, h / 9, white if i % 2 else red, 14, 5.28 - i * 0.32)
+        p.tube(x, y, h + 8, 2.8, 1.4, dark, 14)
+        p.box(x, y, h + 10, 1.1, 1.1, 1.1, hot)
+        for j in range(4):
+            p.tube(x, y, j * 18 + 18, 6.2 - j * 0.5, 1.1, dock)
+    building(p, -13, 24, 8, 98, 39, 22, silver)
+    p.box(-13, 24, 30, 100, 41, 1.5, roof)
+    for k in range(14):
+        p.box(-60 + k * 7, 24, 32, 0.7, 40, 1, silver)
+        p.box(-60 + k * 7, 44, 8, 0.9, 1.1, 22, white)
+    for y in [17, 28]:
+        p.box(-12, y, 32, 80, 5, 2, glass)
+        p.box(-12, y, 34, 80, 1, 0.5, ice)
+    for x in [41, 59]:
+        p.tube(x, 16, 8, 8, 22, white, 16, 8, roof)
+        for y in [31, 39]:
+            p.pipe((x, y, 7), (x, y, 21), 2.4, yellow)
+            p.pipe((x, y, 21), (22, y, 21), 2.4, yellow)
+    p.light(49, 17, 33, 12400)
+    p.light(-2, 49, 18, 4200)
+    flush(key)
+
+
+def waterworks(key):
+    x, y = layout[key]
+    p = Site(x, y / S, 0.49)
+    for j in range(-7, 8):
+        y = j * 10
+        x = y * y / 280
+        p.box(x, y, -5, 23, 10.5, 42, silver)
+        p.box(x, y, 37, 25, 10.5, 2, white)
+        p.box(x + 2, y, 39, 5, 10.5, 0.5, asphalt)
+        p.box(x + 8, y, 39, 1, 1, 2.6, lamp)
+        if abs(j) < 5:
+            p.box(x + 12, y, 3, 1.4, 7, 27, dark)
+            p.pipe((x + 12, y, 23), (x + 37, y, 0), 5, teal)
+            p.pipe((x + 13, y, 25), (x + 38, y, 1), 2, ice)
+    p.box(-5, 0, 40, 11, 79, 12, roof, white)
+    for i in range(8):
+        p.box(1, i * 10 - 36, 42, 1.3, 5.8, 5, lamp)
+    p.tube(-4, 59, 36, 10, 17, white, 14, 10, teal)
+    p.tube(-4, -59, 36, 10, 17, white, 14, 10, teal)
+    p.light(37, 0, 18, 16000, (0.18, 0.6, 1))
+    p.light(27, 47, 31, 6500)
+    flush(key)
+
+
+def turbines(key, group):
+    for x, y, h, l in group:
+        p = Site(x, y / S, 0.25)
+        p.tube(0, 0, -1, 8, 8, dock, 12, 7, silver)
+        p.tube(0, 0, 6, 4, 11, yellow, 12, 3)
+        p.tube(0, 0, 15, 3, h - 15, white, 16, 1.55)
+        p.box(0, -3, h - 2, 5, 11, 4, white)
+        p.box(0, -3, h + 2, 1.2, 1.2, 1.1, hot)
+        p.light(2, 4, 11, 1800)
+        wind.append([x, y - h * C + 1.5, l])
+        p.tube(0, 2, h - 2, 3.1, 4.2, white, 12)
+    flush(key)
+
+
+def wharf(key):
+    x, y = layout[key]
+    p = Site(x, y / S, 0.34)
+    platform(p, 167, 109, 6)
+    for i in range(9):
+        for j in range(5):
+            for k in range(pick([1, 2, 2, 3])):
+                p.box(
+                    i * 17 - 70,
+                    j * 8 + 4,
+                    7 + k * 5,
+                    16,
+                    7,
+                    4.95,
+                    pick([roof, red, teal, white, yellow, silver]),
+                )
+    for x in [-49, 2, 54]:
+        for a in [-1, 1]:
+            for b in [-1, 1]:
+                p.pipe((x + a * 9, -26 + b * 16, 6), (x + a * 7, -26 + b * 9, 43), 2.9, yellow)
+                p.pipe((x + a * 7, -26 + b * 9, 43), (x + a * 7, -21, 64), 1.8, yellow)
+            p.pipe((x + a * 6, -21, 64), (x + a * 6, -92, 45), 0.84, silver)
+            p.pipe((x + a * 6, -21, 64), (x + a * 6, 7, 45), 0.84, silver)
+            p.box(x + a * 6, -46, 43, 2.7, 107, 3.2, yellow)
+        p.box(x, -26, 42, 19, 25, 6, red, white)
+        p.box(x, -54, 39, 12, 11, 6, dock)
+        p.pipe((x, -55, 41), (x, -55, 22), 0.6, dark)
+        p.box(x, -55, 21, 16, 3, 3, yellow)
+        p.box(x, -21, 64, 2, 2, 2, hot)
+        p.light(x, -11, 33, 8200)
+    flush(key)
+
+
+def city(key):
+    x, y = layout[key]
+    p = Site(x, y / S, 0.48)
+    platform(p, 144, 100, 6)
+    for x, y, h in [
+        (-52, -35, 59),
+        (-23, -28, 92),
+        (14, -34, 147),
+        (46, -28, 86),
+        (-52, 2, 73),
+        (-22, 8, 50),
+        (9, 6, 98),
+        (43, 11, 60),
+        (-51, 33, 30),
+        (-20, 36, 42),
+        (8, 37, 38),
+        (43, 37, 31),
+    ]:
+        w = rf(15, 24)
+        building(p, x, y, 7, w, w, h, pick([glass, roof, dark]), True)
+        if h > 90:
+            building(p, x, y, h + 7, w * 0.63, w * 0.63, h * 0.19, glass, True)
+        p.light(x - 8, y + 12, 19, 3800, pick([(0.3, 0.6, 1), (1, 0.5, 0.15)]))
+    flush(key)
+
+
+def industry(key):
+    x, y = layout[key]
+    p = Site(x, y / S, -0.37)
+    platform(p, 151, 94)
+    for i in [-1, 0, 1]:
+        building(p, i * 42, 14, 8, 39, 48, 21 + 6 * (i == 0), silver)
+        for j in range(-2, 3):
+            p.box(i * 42 + 7 * j, 10, 30 + 6 * (i == 0), 0.9, 36, 1, teal)
+    for i in range(3):
+        p.tube(i * 25 - 58, -24, 7, 10, 22, white, 16, 10, teal)
+        p.tube(i * 25 - 58, -24, 26, 10.4, 1.2, teal)
+        p.tube(i * 25 - 58, -24, 29, 8, 2, silver)
+    for i in range(2):
+        p.tube(32 + i * 15, -28, 8, 5, 45, red, 12, 3.5)
+        for k in range(4):
+            p.tube(32 + i * 15, -28, 17 + 9 * k, 5 - 0.32 * k, 4, white)
+    p.pipe((-60, -14, 14), (59, -14, 14), 3.3, yellow)
+    for i in range(-5, 6):
+        p.box(i * 13, -17, 7, 1.5, 10, 10, silver)
+        p.box(i * 13, -16, 17, 1, 2, 2, lamp)
+    p.light(0, -26, 24, 9100)
+    flush(key)
+
+
+def solar(key, csp):
+    x, y = layout[key]
+    p = Site(x, y / S, 0.36)
+    platform(p, 154, 130, 5)
+    if csp:
+        p.tube(0, 0, 6, 8, 86, white, 14, 4)
+        p.tube(0, 0, 89, 7, 10, lamp, 16)
+        p.light(0, 0, 101, 16000)
+    for i in range(-5, 6):
+        for j in range(-5, 6):
+            if csp and i * i + j * j < 3:
+                continue
+            p.box(i * 13, j * 11, 6, 1, 1, 5, silver)
+            p.box(i * 13, j * 11, 10, 12, 9, 1, white, glass)
+            p.box(i * 13, j * 11, 11, 0.5, 9, 0.3, teal)
+    flush(key)
+
+
+steam, wind, wind_ids, steam_ids = [], [], [], []
+if not regional:
+    station("B3", 114)
+    station("B4", 150)
+    station("B9", 109)
+    thermal("B2")
+    waterworks("B1")
+    turbines(
+        "B6",
+        [
+            (841, 142, 67, 36),
+            (926, 115, 72, 39),
+            (997, 176, 67, 37),
+            (880, 200, 72, 39),
+            (961, 235, 59, 32),
+            (1059, 109, 51, 28),
+            (1122, 162, 55, 31),
+            (1088, 233, 52, 29),
+        ],
+    )
+    wharf("B8")
+    city("B7")
+else:
+    labels = {b["id"]: b["name"] for b in network["buses"]}
+    units = {g["bus"]: g for g in network["generators"]}
+    for key, (x, y) in layout.items():
+        label = labels[key]
+        gen = units.get(key, {})
+        category = gen.get("type", "")
+        if category in ("水电", "抽蓄发电"):
+            waterworks(key)
+        elif category == "风电":
+            pts = [
+                (x + a, y + b, h, h * 0.49)
+                for a, b, h in [(-63, -12, 51), (7, -28, 61), (60, 21, 66), (-32, 42, 59)]
+            ]
+            turbines(key, pts)
+            wind_ids.extend([gen["id"]] * len(pts))
+        elif category in ("光伏", "光热"):
+            solar(key, category == "光热")
+        elif category in ("热电联产", "火电"):
+            thermal(key)
+            steam_ids.extend([gen["id"]] * 2)
+        elif "港" in label:
+            wharf(key)
+        elif any(t in label for t in ("城", "会展", "医院", "中心")):
+            city(key)
+        elif category == "燃气" or any(t in label for t in ("园", "钢铁", "铝业", "冶炼", "工业", "制")):
+            industry(key)
+        else:
+            station(key, 105 if key == "B9" else 116)
 # Ferries & navigation lights
 for x, y, rot in [
     (636, 485, -0.22),
@@ -944,7 +1202,16 @@ for x, y, rot in [
     for side in [-1, 1]:
         p.pipe((-16, side * 4, 0.3), (-47, side * 11, 0.3), 0.68, spark)
 flush("Shipping")
-if style == "harbor":
+if regional:
+    motion = root / "web/src/scenes"
+    motion.mkdir(parents=True, exist_ok=True)
+    (motion / (style + ".json")).write_text(
+        json.dumps(
+            dict(steam=steam, wind=wind, routes=routes, windIDs=wind_ids, steamIDs=steam_ids),
+            separators=(",", ":"),
+        )
+    )
+else:
     (root / "web/src/scene.json").write_text(json.dumps(dict(steam=steam, wind=wind, routes=routes)))
 if "portraits" in args:
     scene.render.resolution_x = 760

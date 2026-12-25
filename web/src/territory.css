@@ -1,0 +1,249 @@
+.mapModes .location {
+  color: #a3d3eb;
+  border-inline-start: 1px solid #2c4456;
+  margin-left: 3px;
+}
+.location span + span {
+  display: none;
+}
+@media (max-width: 1260px) and (min-width: 961px), (max-width: 900px) {
+  .map .mapModes .location span:first-of-type {
+    display: none;
+  }
+  .map .mapModes .location span:last-child {
+    display: inline;
+  }
+}
+@media (max-width: 1330px) {
+  .mapBottom:has(.location) .weather {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  .map .mapModes .location {
+    margin-left: 0;
+  }
+}
+@media (max-width: 365px) {
+  .map .mapModes .location span:last-child {
+    font-size: 11px;
+  }
+  .map .mapModes .location {
+    padding-inline: 4px;
+  }
+}
+.locator {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.5;
+  border-radius: 10px;
+  background: #091c2b;
+  box-shadow: 0 0 0 1px #2a4b64;
+  overflow: hidden;
+}
+.locator img,
+.locator svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+.locator img {
+  filter: brightness(0.72);
+}
+.locator .landmark,
+.locator .mapPin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  background: #0a1f30f5;
+  border: 1px solid #6ba9c2;
+  color: #eff9ff;
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 6px 10px;
+  text-shadow: 0 1px 4px #050e16;
+  box-shadow: 0 3px 9px #020f18a1;
+}
+.locator .landmark:hover {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.locator .landmark[aria-pressed='true'] {
+  background: #60f1d2;
+  color: #063132;
+  border-color: #91ffe2;
+  text-shadow: none;
+  box-shadow:
+    0 0 0 4px #6cf7ce32,
+    0 4px 16px #011017;
+  font-weight: 700;
+}
+.territory .territoryGrid {
+  display: grid;
+  grid-template-columns: 1.34fr 1fr;
+  align-items: center;
+  gap: 26px;
+}
+.territory.modal {
+  width: min(1020px, 96vw);
+}
+.territory .between {
+  align-items: center;
+}
+.territory .between h3 {
+  font-size: 25px;
+  margin: 0;
+}
+.territory .between small {
+  color: #b1cadd;
+  font-size: 13px;
+}
+.territory strong,
+.territory .mapNote,
+.territory h4,
+.territory .watch,
+.orientation b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.territory strong,
+.orientation b {
+  color: var(--mint);
+  margin-top: 7px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.territory p,
+.territory .watch {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 9px 0;
+}
+.territory .watch {
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: #102e39;
+  color: #d0f4ef;
+  align-items: flex-start;
+}
+.territory .watch svg {
+  margin-top: 4px;
+  flex-shrink: 0;
+  color: var(--mint);
+}
+.territory .mapNote {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.territory .mapNote span,
+.territory .routeRows em,
+.territory .routeRows small {
+  margin-left: auto;
+}
+.territory h4 {
+  font-size: 14px;
+  margin: 15px 0 5px;
+}
+.routeRows button,
+.routeRows > div {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  padding: 8px 4px;
+  border-bottom: 1px solid #253d50;
+}
+.routeRows button:hover {
+  background: #143141;
+}
+.routeRows span {
+  color: var(--sub);
+}
+.routeRows small {
+  font-family: var(--num);
+}
+.routeRows em {
+  color: var(--mint);
+  font-style: normal;
+}
+.territory .modalFoot small {
+  text-align: left;
+  margin-right: auto;
+  max-width: 55%;
+  line-height: 1.7;
+}
+.orientation {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 10px 0 14px;
+}
+.smallLocator {
+  width: 104px;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+.smallLocator img {
+  filter: brightness(0.66);
+}
+.locator .mapPin {
+  width: 4px;
+  height: 4px;
+  padding: 0;
+  border: none;
+  background: #cff2ff;
+}
+.locator .mapPin.lit {
+  width: 8px;
+  height: 8px;
+  background: #6affc3;
+  box-shadow:
+    0 0 0 3px #68ffd64d,
+    0 0 8px #54dfb8;
+}
+.orientation b {
+  margin: 0;
+}
+.orientation p {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 3px 0 0;
+  color: #b1c6d8;
+}
+@media (max-width: 840px) {
+  .territory .territoryGrid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  .territory .modalFoot small {
+    max-width: 100%;
+    width: 100%;
+  }
+  .territory .modalFoot {
+    flex-wrap: wrap;
+  }
+  .territory .locator {
+    max-width: 460px;
+    margin: auto;
+  }
+}
+@media (max-width: 520px) {
+  .locator .landmark {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+  .smallLocator {
+    width: 86px;
+  }
+  .territory .mapNote {
+    font-size: 11px;
+  }
+}

@@ -209,9 +209,7 @@ function App() {
       pass: 'L49',
       storage: 'G1',
     }
-    setView(
-      initial ?? (national ? 'national' : !next.areas.length && next.profile.buses >= 3000 ? 'all' : 'scene')
-    )
+    setView(initial ?? (national ? 'national' : next.profile.id === 'lab' ? 'wiring' : 'scene'))
     setSelected(region + (defaultAsset[next.course.id] ?? (national ? 'D10' : 'G2')))
     setArea(national && next.course.id === 'northbound' ? 'A3-' : region)
     setMobile(false)
@@ -603,6 +601,7 @@ function App() {
           {...{
             panel,
             view,
+            area,
             busy,
             selected,
             readOnly,

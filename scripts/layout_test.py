@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         page.wait_for_timeout(275)
         overlaps = page.evaluate("""()=>{
           const names = '.wireTag,.nodeBox,.province,.mapModes,.mapTools,.incident,.mobileTab,.tieChip,.stat,.pocketMission,.pocketSelection,.pocketStep'
-          const a=[...document.querySelectorAll(names)].filter(e=>e.offsetWidth)
+          const a=[...document.querySelectorAll(names)].filter(e=>e.offsetWidth&&getComputedStyle(e).visibility!=="hidden")
             .map(e=>[e.className+' '+e.innerText.slice(0,9), e.getBoundingClientRect()])
           return a.flatMap(([name,q],i)=>a.slice(i+1).flatMap(([other,r])=>{
             const w=Math.min(q.right,r.right)-Math.max(q.left,r.left)
