@@ -101,7 +101,23 @@ with sync_playwright() as pw:
         btn("对比方案")
         expect(page.locator(".forecast")).to_have_count(2)
         expect(page.locator(".reviewStep")).to_have_count(4)
+        expect(page.locator(".studySeries")).to_have_count(2)
+        page.get_by_label("推演过程指标").select_option(label="外部交换")
+        cursor = page.get_by_label("推演过程时刻")
+        expect(cursor).to_have_value("5")
+        readings = page.locator(".readingAt b")
+        early = [s.split()[1] for s in readings.all_inner_texts()]
+        assert len(early) == 2 and early[0] != early[1], early
+        cursor.fill("30")
+        late = [s.split()[1] for s in readings.all_inner_texts()]
+        assert late[0] == late[1], late
+        cursor.fill("5")
         snap("orders")
+        for w, h in [(1280, 720), (390, 844), (320, 690)]:
+            page.set_viewport_size({"width": w, "height": h})
+            page.locator(".studyTrace").scroll_into_view_if_needed()
+            snap("orders" + str(w))
+            assert page.locator(".planReview").evaluate("e=>e.scrollWidth<=e.clientWidth+1"), w
         assert not errors, errors
         print("Equal targets, opposite ordering, keyboard alternative, map drag, 6 sizes OK")
     except Exception:

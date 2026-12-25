@@ -19,6 +19,7 @@ import type { Intent } from '../../engine/commands'
 import type { Live } from '../../engine/runtime'
 import { Modal, clock, intentText, nameOf, num, type Panel } from './ui'
 import './plans.css'
+import { StudyTrace } from './StudyTrace'
 import { allocation, availableUnits } from '../../engine/redispatch'
 import './redispatch.css'
 
@@ -463,6 +464,7 @@ export function ReviewPlans({ o, plans: p, study, issue, busy, select }: Props) 
           )
         })}
       </div>
+      <StudyTrace studies={p.lanes.map(p.fresh)} />
       <p className="studyNote">
         负荷和天气按当前值保持，保留爬坡、保护和已受理指令。每令生效后再下达下一令。推演不包含后续外部扰动，实际执行逐条确认。
       </p>
