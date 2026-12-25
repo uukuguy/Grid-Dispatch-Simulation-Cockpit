@@ -367,6 +367,16 @@ export function Metric({
     </div>
   )
 }
+export function priorityAlarms(o: Live) {
+  const fault = (id: string) => Number(/^(trip|derate):/.test(id))
+  return [...o.alarms].sort(
+    (a, b) =>
+      Number(a.acked !== null) - Number(b.acked !== null) ||
+      Number(b.level === 'critical') - Number(a.level === 'critical') ||
+      fault(b.id) - fault(a.id) ||
+      a.since - b.since
+  )
+}
 export const alertIcon = { info: Info, warning: TriangleAlert, critical: TriangleAlert, ok: CheckCircle2 }
 export const fallbackIcon = Factory
 export const loadIcon = ArrowDownToLine
@@ -375,6 +385,7 @@ export type Panel =
   | 'waves'
   | 'dispatch'
   | 'library'
+  | 'emergency'
   | 'archive'
   | 'guide'
   | 'search'

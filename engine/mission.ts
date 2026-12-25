@@ -45,6 +45,10 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     response: Stamp | undefined,
     dispatched: Stamp | undefined,
     stable: Stamp | undefined
+  const incident = rubric?.kind === 'incident' ? rubric : undefined
+  let used = 0,
+    exposure = 0,
+    exposed = false
   let ordered = 0
   let firstAlarm = '',
     firstDevice = '',
@@ -54,6 +58,18 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     const frame = frames[j],
       m = frame.m.summary,
       s = frame.s
+    if (incident) {
+      // Charge each affected interval once, regardless of how many simultaneous
+      // violations it contains. Replaying an earlier version cannot see later use.
+      if (exposed) exposure += s.t - frames[j - 1].s.t
+      for (const { receipt } of frame.log)
+        if (
+          receipt &&
+          (receipt.status === 'executed' || receipt.status === 'failed') &&
+          receipt.command.intent.kind !== 'ack'
+        )
+          used++
+    }
     const disturbance = frame.log.find((l) => l.kind === 'disturbance')
     if (!first && disturbance) {
       first = stamp(frame)
@@ -94,7 +110,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     const live =
       (!transfer || response) &&
       (!sequence || (ordered === 2 && line && !line.unavailable && line.positions.every(Boolean)))
-    const safe =
+    const withinLimits =
       m.valid &&
       !m.hot &&
       !m.voltageCount &&
@@ -103,16 +119,29 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       !m.unserved &&
       !m.unknown &&
       !m.unverified &&
-      !Object.values(s.physical.missing).some(Boolean) &&
       Math.abs(s.agc.shortfall) < 1e-5
-    if (!dispatched || !live || !safe || s.pending.length || (task && !task.met(frame))) stable = undefined
+    // A telemetry gap interrupts the verified hold. It does not, by itself,
+    // constitute a physical outage or spend the challenge's risk allowance.
+    const safe = withinLimits && !Object.values(s.physical.missing).some(Boolean)
+    const targetMissed = task && !task.met(frame)
+    exposed = !!incident && (!withinLimits || !!targetMissed)
+    if (!dispatched || !live || !safe || s.pending.length || targetMissed) stable = undefined
     else if (!stable) stable = stamp(frame)
   }
   const m = f.m.summary
   const hold = stable ? f.s.t - stable.t : 0
   const met = hold >= challenge.hold
   const complete = f.s.t === ep.scenario.config.duration && f.s.phase === 'truncated'
-  const full = !!(met && response && complete && !invalid && !ruleViolation && ep.scenario.rules.length)
+  const spent = !!incident && (exposure > incident.riskSeconds || used > incident.orders)
+  const full = !!(
+    met &&
+    response &&
+    complete &&
+    !invalid &&
+    !ruleViolation &&
+    !spent &&
+    ep.scenario.rules.length
+  )
   const current = f.s.alarms.find((a) => a.id === firstAlarm && a.origin === first?.v)
   const risk = f.s.alarms.find((a) =>
     /^(heat|loss|voltage|section|quality|exchange|qexchange|reserve|agc|island|solver)/.test(a.id)
@@ -187,15 +216,21 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       anchor: met ? stable : undefined,
     },
     {
-      title: '守到交班',
-      description: '值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。',
+      title: incident ? '守住全班' : '守到交班',
+      description:
+        (incident
+          ? '风险累计不超过 ' + incident.riskSeconds + ' 秒，处置不超过 ' + incident.orders + ' 令。'
+          : '') + '值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。',
       done: full,
-      missed: invalid || ruleViolation,
+      missed: invalid || ruleViolation || spent,
       anchor: full ? stamp(f) : undefined,
     },
   ]
   return {
     version: challenge.version,
+    budget: incident
+      ? { exposure, used, exposed, spent, riskSeconds: incident.riskSeconds, orders: incident.orders }
+      : undefined,
     detail: task
       ? {
           title: task.title,

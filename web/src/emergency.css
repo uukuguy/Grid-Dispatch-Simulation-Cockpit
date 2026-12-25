@@ -1,0 +1,565 @@
+.topbar nav .crisisNav {
+  color: #ffb989;
+}
+.topbar nav .crisisNav:hover {
+  color: #ffd6a8;
+}
+.topbar nav .crisisNav svg {
+  color: #ff8655;
+  fill: #ff8c5930;
+}
+.library .alertEntry {
+  width: 100%;
+  background: linear-gradient(105deg, #472a2d, #261f2c);
+  padding: 12px 14px;
+  justify-content: start;
+  gap: 11px;
+  font-size: 15px;
+  border: 1px solid #755047;
+  border-radius: 7px;
+  margin-top: 13px;
+  color: #ffd4b5;
+}
+.library .alertEntry:hover {
+  border-color: #f49a65;
+}
+.alertEntry svg,
+.crisisTop svg,
+.crisisRadio svg,
+.crisisLimits svg,
+.successGoal svg,
+.crisisSeed svg,
+.crisisCards svg {
+  width: 16px;
+  height: 16px;
+  color: #ffa36e;
+  flex: none;
+}
+.alertEntry small {
+  margin-left: auto;
+  color: #eabb98;
+}
+.modal.emergency {
+  width: min(1170px, 96vw);
+  background: linear-gradient(140deg, #101f30, #0b1725 74%);
+}
+.emergency .modalHead {
+  margin-bottom: 12px;
+  padding-bottom: 14px;
+}
+.crisisTop,
+.crisisRadio,
+.crisisSeed,
+.crisisCards button > div,
+.emergency .modalFoot > small,
+.successGoal,
+.crisisLimits > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crisisTop {
+  gap: 18px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.crisisTop button {
+  color: #97caff;
+}
+.crisisTop svg {
+  color: inherit;
+}
+.crisisTop span {
+  margin-right: auto;
+  color: #a4b9ce;
+}
+.crisisTop b {
+  color: #f5c572;
+  font-weight: 500;
+}
+.crisisLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  gap: 18px;
+}
+.crisisCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 1fr);
+  gap: 12px;
+}
+.crisisCards button {
+  border-radius: 9px;
+  overflow: hidden;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 131px;
+  position: relative;
+  border: 1px solid #314962;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 3px;
+  padding: 13px;
+  text-shadow: 0 2px 5px #000;
+  background: #0f2339;
+}
+.crisisCards button:before,
+.crisisCards button:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.crisisCards button:before {
+  background: var(--place) center center / cover no-repeat;
+  transition: transform 0.5s;
+  filter: saturate(1.25);
+}
+.crisisCards button:after {
+  background: linear-gradient(180deg, #07111dd9, transparent 38%, #061020ad 65%, #07111efc);
+}
+.crisisCards button:hover:before {
+  transform: scale(1.1);
+}
+.crisisCards button > div {
+  width: 100%;
+  justify-content: space-between;
+}
+.crisisCards button > div:first-child {
+  margin-bottom: auto;
+  color: #e2f4ff;
+  font-size: 13px;
+}
+.crisisCards button > div:first-child b {
+  color: #90bfdf;
+  margin-right: 5px;
+  font: 600 15px var(--num);
+}
+.crisisCards button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 1px #ffad72,
+    0 0 24px #f3935626;
+  border-color: #ffad72;
+}
+.crisisCards button[aria-pressed='true']:after {
+  background: linear-gradient(180deg, #441e13cd, transparent 38%, #461a0c80 65%, #220e14fe);
+}
+.crisisCards button[aria-pressed='true'] b,
+.crisisCards button[aria-pressed='true'] small {
+  color: #ffc398;
+}
+.crisisCards strong {
+  font-size: 21px;
+  letter-spacing: 1px;
+}
+.crisisCards small {
+  font-size: 12px;
+  color: #c0d6e5;
+}
+.crisisCards .practiceStars {
+  gap: 1px;
+}
+.crisisCards .practiceStars svg {
+  height: 12px;
+  width: 12px;
+}
+.crisisBrief {
+  border: 1px solid #34475d;
+  background: linear-gradient(125deg, #192c3e, #0e1b2a);
+  padding: 21px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.crisisRadio {
+  color: #ffbc8d;
+  font-size: 13px;
+}
+.crisisRadio i {
+  width: 1px;
+  height: 11px;
+  background: #996656;
+}
+.crisisBrief h3 {
+  font-size: 25px;
+}
+.modal .crisisBrief p {
+  margin: 0;
+  line-height: 1.7;
+  color: #bacada;
+  font-size: 14px;
+}
+.successGoal {
+  background: #0e3539;
+  border: 1px solid #2b5f62;
+  padding: 11px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #8fefdc;
+  border-radius: 7px;
+}
+.successGoal svg {
+  color: inherit;
+}
+.successGoal b {
+  font-weight: 600;
+}
+.crisisLimits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.crisisLimits div {
+  flex-wrap: wrap;
+  gap: 4px;
+  color: #ffcc9f;
+}
+.crisisLimits small {
+  font-size: 12px;
+  color: #c3d3df;
+}
+.crisisLimits svg {
+  width: 14px;
+  height: 14px;
+}
+.crisisLimits b {
+  width: 100%;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.modal .crisisBrief .rulesNote {
+  font-size: 12px;
+  color: #9eb4c9;
+}
+.crisisSeed {
+  margin-top: auto;
+  font-size: 12px;
+  color: #9dbacf;
+  justify-content: space-between;
+}
+.crisisSeed input {
+  width: 116px;
+  font: 500 14px var(--num);
+  padding: 7px 10px;
+  flex: 1;
+}
+.crisisSeed button {
+  padding: 6px 12px;
+  color: #b5d4e7;
+  border: 1px solid #39566f;
+  background: #172d42;
+  border-radius: 5px;
+}
+.crisisSeed svg {
+  color: inherit;
+}
+.emergency .modalFoot > div {
+  margin-left: auto;
+  text-align: right;
+  display: grid;
+  gap: 3px;
+}
+.emergency .modalFoot > div small {
+  font-size: 12px;
+}
+.emergency .modalFoot .primary {
+  min-width: 164px;
+}
+.emergency .modalFoot > small {
+  margin-right: auto;
+  font-size: 12px;
+}
+.controlDeck .mission.timed {
+  gap: 2px;
+}
+.controlDeck .mission.timed .missionTrack {
+  display: none;
+}
+.riskClock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 9px;
+  color: #92e4d4;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 0;
+}
+.riskClock > i {
+  flex: 1;
+  height: 4px;
+  background: #294e56;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.riskClock b {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+.riskClock.ticking {
+  color: #ffbb75;
+}
+.riskClock.spent {
+  color: #ff887c;
+}
+.mission .nextCrisis {
+  color: #ffbb8c;
+}
+.riskRules {
+  border: 1px solid #384759;
+  background: #182534;
+  border-radius: 6px;
+  padding: 11px 13px;
+  font-size: 13px;
+}
+.modal .riskRules p {
+  line-height: 1.6;
+  font-size: 12px;
+  margin: 6px 0 0;
+}
+@media (max-width: 1200px) {
+  .topbar nav {
+    gap: 9px;
+  }
+  .topbar nav .crisisNav {
+    gap: 5px;
+  }
+}
+@media (max-width: 1080px) {
+  .topbar nav .crisisNav {
+    display: none;
+  }
+  .crisisLayout {
+    grid-template-columns: minmax(0, 1.9fr) 284px;
+    gap: 11px;
+  }
+  .crisisBrief {
+    padding: 14px;
+    gap: 11px;
+  }
+  .crisisCards {
+    gap: 9px;
+  }
+}
+@media (max-height: 800px) and (min-width: 901px) {
+  .emergency .modalBody {
+    padding: 15px 21px;
+  }
+  .emergency .modalHead {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+  .emergency .modalFoot {
+    padding-top: 11px;
+    margin-top: 12px;
+  }
+  .crisisTop {
+    margin-bottom: 11px;
+  }
+  .crisisCards button {
+    min-height: 122px;
+  }
+  .crisisBrief {
+    padding: 17px;
+    gap: 10px;
+  }
+  .crisisBrief h3 {
+    font-size: 22px;
+  }
+  .controlDeck .timed .riskClock {
+    font-size: 11px;
+    line-height: 1.1;
+    padding-block: 0;
+  }
+  .controlDeck .mission.timed {
+    gap: 1px;
+  }
+  .library .alertEntry {
+    margin-top: 9px;
+    font-size: 14px;
+    padding: 9px;
+  }
+}
+@media (max-width: 900px) {
+  .crisisLayout {
+    grid-template-columns: 1fr;
+  }
+  .crisisCards button {
+    min-height: 103px;
+    padding: 9px;
+  }
+  .crisisCards strong {
+    font-size: 16px;
+  }
+  .crisisTop span,
+  .emergency .modalFoot > small {
+    display: none;
+  }
+  .emergency .modalBody {
+    padding: 15px;
+  }
+  .emergency .modalFoot {
+    position: sticky;
+    bottom: 0;
+    margin: 10px -15px -15px;
+    padding: 12px 15px;
+    background: #0d1c2af9;
+    z-index: 1;
+  }
+  .crisisBrief {
+    gap: 7px;
+  }
+  .library .alertEntry {
+    margin-top: 8px;
+    font-size: 13px;
+    padding: 8px;
+  }
+}
+@media (max-width: 790px) and (min-height: 540px) {
+  .controlDeck .timed .riskClock {
+    grid-area: 2/1/3/3;
+    padding: 0;
+    width: 100%;
+    max-width: 379px;
+    font-size: 11px;
+  }
+  .controlDeck .timed .taskPrompt,
+  .controlDeck .timed p {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .crisisCards {
+    gap: 6px;
+  }
+  .crisisCards button {
+    padding: 7px 6px;
+    min-height: 89px;
+    gap: 1px;
+  }
+  .crisisCards button > div:first-child,
+  .crisisCards small {
+    font-size: 10px;
+  }
+  .crisisCards button > div:first-child b,
+  .crisisCards .practiceStars {
+    display: none;
+  }
+  .crisisCards strong {
+    font-size: 14px;
+  }
+  .crisisCards button > div {
+    gap: 2px;
+  }
+  .crisisBrief h3 {
+    font-size: 19px;
+  }
+  .modal .crisisBrief p {
+    font-size: 12px;
+  }
+  .crisisLimits small,
+  .crisisRadio,
+  .emergency .modalFoot > div small {
+    font-size: 11px;
+  }
+  .emergency .modalFoot .primary {
+    min-width: 125px;
+    padding-inline: 10px;
+  }
+  .emergency .modalFoot > div b {
+    font-size: 12px;
+  }
+  .successGoal {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+}
+@media (max-height: 539px) {
+  .controlDeck .timed .taskPrompt,
+  .controlDeck .timed p {
+    display: none;
+  }
+  .controlDeck .timed .riskClock {
+    font-size: 10px;
+    gap: 3px;
+  }
+}
+.mapNode .cutPower {
+  position: absolute;
+  white-space: nowrap;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #533523;
+  color: #ffd493;
+  border: 1px solid #db894c;
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 1px 6px;
+  pointer-events: none;
+}
+@media (min-width: 901px) and (max-height: 790px) {
+  .library .modalBody {
+    padding-block: 11px;
+  }
+  .library .trainingOptions {
+    margin-top: 7px;
+  }
+  .library .trainingOptions select,
+  .library .trainingOptions input {
+    padding-block: 5px;
+  }
+  .library .orientation {
+    max-height: 48px;
+    overflow: hidden;
+  }
+  .library .orientation .locator {
+    max-height: 45px;
+  }
+  .library .fieldLabel {
+    gap: 3px;
+  }
+  .library .radioSet button {
+    padding-block: 6px;
+  }
+  .library .deskPath {
+    display: none;
+  }
+  .library .modalFoot {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+  .library .subjectSwitch button {
+    padding-block: 4px;
+  }
+}
+@media (max-width: 540px) {
+  .emergency .crisisCards button {
+    min-height: 83px;
+  }
+  .emergency .modalHead {
+    padding-bottom: 9px;
+    margin-bottom: 9px;
+  }
+  .crisisTop {
+    margin-bottom: 10px;
+  }
+  .emergency .crisisBrief {
+    padding: 10px 12px;
+  }
+  .planFoot .showImpact {
+    font-size: 10px;
+    overflow: hidden;
+  }
+  .planFoot .showImpact b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

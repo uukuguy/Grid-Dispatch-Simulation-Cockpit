@@ -26,6 +26,7 @@ import type { Listing } from '../../engine/runtime'
 import type { LogItem } from '../../engine/episode'
 import type { Report, Finding, Verdict } from '../../engine/evaluation'
 import { call } from './client'
+import { priorityAlarms } from './ui'
 import { Stars, Milestones } from './Milestones'
 import './review.css'
 
@@ -117,7 +118,7 @@ export function Ledger({ o, panel, open, select, order, readOnly }: DialogProps)
       {err && <p className="red">{err}</p>}
       {tab === 0 ? (
         <div className="list">
-          {o.alarms.map((a) => (
+          {priorityAlarms(o).map((a) => (
             <div key={a.id} className="record">
               <TriangleAlert className={a.level === 'critical' ? 'red' : 'amber'} />
               <div>

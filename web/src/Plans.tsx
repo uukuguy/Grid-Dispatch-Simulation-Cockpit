@@ -278,8 +278,8 @@ export function PlanBoard({ o, plans: p, busy, open, select, study }: Props & { 
           >
             <ChartNoAxesCombined />
             <span>{p.projection ? '实况' : '叠加'}</span>
-            <b>失供 {delta(current.unserved, impact.unserved, '')}</b>{' '}
-            <b>峰值 {delta(current.peak, impact.peak, '%')}</b>
+            <b>失供 {delta(current.unserved, impact.unserved, ' MW')}</b>{' '}
+            <b>峰值 {delta(current.peak, impact.peak, '百分点')}</b>
           </button>
         ) : (
           <span className={stale ? 'amber' : ''}>

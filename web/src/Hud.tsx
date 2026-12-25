@@ -1,4 +1,5 @@
 import { provinceMeasurements } from './province'
+import { priorityAlarms } from './ui'
 import { useState, type ReactNode } from 'react'
 import {
   Activity,
@@ -94,6 +95,15 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
         <button onClick={() => open('library')}>
           <Gamepad2 />
           演练中心
+        </button>
+        <button
+          aria-label="应急挑战"
+          className="crisisNav"
+          onClick={() => open('emergency')}
+          title="直接接管故障现场"
+        >
+          <Flame />
+          应急挑战
         </button>
         <button
           className="waveNav"
@@ -227,11 +237,7 @@ export function EventStrip({
   order: (i: Intent) => void
   readOnly: boolean
 }) {
-  const alerts = [...o.alarms].sort(
-    (a, b) =>
-      Number(a.acked !== null) - Number(b.acked !== null) ||
-      Number(b.level === 'critical') - Number(a.level === 'critical')
-  )
+  const alerts = priorityAlarms(o)
   const [tab, change] = useState<'events' | 'alarm' | null>(null)
   const chosen = tab ?? (alerts.some((a) => a.acked === null) ? 'alarm' : 'events')
   const rows = o.logs.slice(-2).reverse()

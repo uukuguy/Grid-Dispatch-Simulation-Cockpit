@@ -1,0 +1,539 @@
+[
+  {
+    "id": "alert-isles",
+    "model": "isles",
+    "title": "灯塔熄灭",
+    "tag": "海缆跳闸",
+    "level": 2,
+    "duration": 205,
+    "goal": "三岛复电，最高负载率不超过 91%",
+    "brief": "海峡东侧三座岛屿同时失电。离岛医院切入应急照明，观测站的通信仍在。留意晚潮带来的负荷变化。",
+    "riskSeconds": 24,
+    "orders": 4,
+    "metric": "peak",
+    "limit": 91,
+    "events": [
+      {
+        "at": 40,
+        "type": "trip",
+        "target": "L107"
+      }
+    ],
+    "alternatives": [
+      [
+        {
+          "at": 92,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1.042
+        },
+        {
+          "at": 98,
+          "type": "repair",
+          "target": "L107"
+        },
+        {
+          "at": 154,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "at": 80,
+          "type": "telemetry",
+          "target": "B11"
+        },
+        {
+          "at": 107,
+          "type": "restoreTelemetry",
+          "target": "B11"
+        },
+        {
+          "at": 123,
+          "type": "derate",
+          "target": "G3",
+          "value": 0.4
+        },
+        {
+          "at": 161,
+          "type": "repair",
+          "target": "G3"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-metro",
+    "model": "metro",
+    "title": "午夜急诊",
+    "tag": "医院失电",
+    "level": 3,
+    "duration": 210,
+    "goal": "西城复电，最高负载率不超过 80%",
+    "brief": "西环主变退出，医院手术室仍有病人。临近街区已接近晚间用电高点。",
+    "riskSeconds": 20,
+    "orders": 5,
+    "metric": "peak",
+    "limit": 80,
+    "events": [
+      {
+        "at": 30,
+        "type": "trip",
+        "target": "T414"
+      }
+    ],
+    "alternatives": [
+      [
+        {
+          "at": 88,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1.045
+        },
+        {
+          "at": 142,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "at": 96,
+          "type": "telemetry",
+          "target": "B14"
+        },
+        {
+          "at": 114,
+          "type": "restoreTelemetry",
+          "target": "B14"
+        },
+        {
+          "at": 129,
+          "type": "derate",
+          "target": "G2",
+          "value": 0.6
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-harbor",
+    "model": "harbor",
+    "title": "港城不眠",
+    "tag": "主干双线过载",
+    "level": 3,
+    "duration": 255,
+    "goal": "城区保供，最高负载率不超过 97%",
+    "brief": "港口仍在装船，沿海主干断开。热限额和电压都在挤压调度余地。货轮离港时间尚未确定。",
+    "riskSeconds": 40,
+    "orders": 7,
+    "metric": "peak",
+    "limit": 97,
+    "events": [
+      {
+        "at": 45,
+        "type": "trip",
+        "target": "L24"
+      },
+      {
+        "at": 175,
+        "type": "repair",
+        "target": "L24"
+      }
+    ],
+    "alternatives": [
+      [
+        {
+          "at": 89,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1.02
+        },
+        {
+          "at": 147,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "at": 101,
+          "type": "telemetry",
+          "target": "B8"
+        },
+        {
+          "at": 129,
+          "type": "restoreTelemetry",
+          "target": "B8"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-ridge",
+    "model": "ridge",
+    "title": "极夜山口",
+    "tag": "山口覆冰",
+    "level": 4,
+    "duration": 240,
+    "goal": "维持高原送电，最高负载率不超过 82%",
+    "brief": "风雪遮断山口，一回越岭线路失去联系。外送受阻，避免长时间过载引起下一次保护动作。",
+    "riskSeconds": 35,
+    "orders": 6,
+    "metric": "peak",
+    "limit": 82,
+    "events": [
+      {
+        "at": 45,
+        "type": "trip",
+        "target": "L49"
+      },
+      {
+        "at": 185,
+        "type": "repair",
+        "target": "L49"
+      }
+    ],
+    "alternatives": [
+      [
+        {
+          "at": 75,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1.048
+        },
+        {
+          "at": 156,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "at": 94,
+          "type": "telemetry",
+          "target": "B5"
+        },
+        {
+          "at": 127,
+          "type": "restoreTelemetry",
+          "target": "B5"
+        },
+        {
+          "at": 145,
+          "type": "derate",
+          "target": "G1",
+          "value": 0.5
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-works",
+    "model": "works",
+    "title": "铁水未冷",
+    "tag": "钢厂主变退出",
+    "level": 3,
+    "duration": 200,
+    "goal": "工业区复电，最高负载率不超过 85%",
+    "brief": "临川钢铁炉火未熄，冶炼和精密制造共用一段受电走廊。一次不当转供可能令另一片园区过载。",
+    "riskSeconds": 21,
+    "orders": 5,
+    "metric": "peak",
+    "limit": 85,
+    "events": [
+      {
+        "at": 30,
+        "type": "trip",
+        "target": "T117"
+      }
+    ],
+    "alternatives": [
+      [
+        {
+          "at": 76,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1.042
+        },
+        {
+          "at": 85,
+          "type": "repair",
+          "target": "T117"
+        },
+        {
+          "at": 141,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "at": 85,
+          "type": "telemetry",
+          "target": "B8"
+        },
+        {
+          "at": 120,
+          "type": "restoreTelemetry",
+          "target": "B8"
+        },
+        {
+          "at": 120,
+          "type": "derate",
+          "target": "G1",
+          "value": 0.5
+        },
+        {
+          "at": 151,
+          "type": "repair",
+          "target": "G1"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-plains",
+    "model": "plains",
+    "title": "沙墙压境",
+    "tag": "风光骤降",
+    "level": 4,
+    "duration": 255,
+    "goal": "本地出力相对开局的缺口不超过 10 MW",
+    "brief": "沙幕越过光伏阵列，北岭的能见度在下降。外部支援有限，发电缺口由你分配。",
+    "riskSeconds": 72,
+    "orders": 6,
+    "metric": "gap",
+    "limit": 10,
+    "events": [
+      {
+        "at": 30,
+        "type": "derate",
+        "target": "G5",
+        "value": 0.06
+      },
+      {
+        "at": 78,
+        "type": "trip",
+        "target": "G4"
+      },
+      {
+        "at": 195,
+        "type": "repair",
+        "target": "G4"
+      }
+    ],
+    "alternatives": [
+      [
+        {
+          "at": 117,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1.034
+        },
+        {
+          "at": 152,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "at": 104,
+          "type": "telemetry",
+          "target": "B4"
+        },
+        {
+          "at": 142,
+          "type": "restoreTelemetry",
+          "target": "B4"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-valley",
+    "model": "valley",
+    "title": "峡江夜汛",
+    "tag": "梯级通道中断",
+    "level": 4,
+    "duration": 260,
+    "goal": "保住峡谷供电，最高负载率不超过 79%",
+    "brief": "水库进入防汛值守，上下游送电条件迅速变化。峡谷两岸的电站可以互济，但水电送出空间有限。",
+    "riskSeconds": 65,
+    "orders": 6,
+    "metric": "peak",
+    "limit": 79,
+    "events": [
+      {
+        "at": 45,
+        "type": "trip",
+        "target": "L46"
+      },
+      {
+        "at": 200,
+        "type": "repair",
+        "target": "L46"
+      }
+    ],
+    "alternatives": [
+      [
+        {
+          "at": 82,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1.045
+        },
+        {
+          "at": 156,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "at": 117,
+          "type": "telemetry",
+          "target": "B6"
+        },
+        {
+          "at": 150,
+          "type": "restoreTelemetry",
+          "target": "B6"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-flex",
+    "model": "flex",
+    "title": "两城晚峰",
+    "tag": "连续电源损失",
+    "level": 4,
+    "duration": 275,
+    "goal": "本地出力相对开局的缺口不超过 12 MW",
+    "brief": "北辰两城进入晚高峰，热电出力突降。城市灯火和数据园区仍在争用同一批调峰容量。",
+    "riskSeconds": 85,
+    "orders": 6,
+    "metric": "gap",
+    "limit": 12,
+    "events": [
+      {
+        "at": 35,
+        "type": "derate",
+        "target": "G2",
+        "value": 0.54
+      },
+      {
+        "at": 85,
+        "type": "trip",
+        "target": "G3"
+      },
+      {
+        "at": 215,
+        "type": "repair",
+        "target": "G3"
+      }
+    ],
+    "alternatives": [
+      [
+        {
+          "at": 131,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1.048
+        },
+        {
+          "at": 185,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "at": 100,
+          "type": "telemetry",
+          "target": "B7"
+        },
+        {
+          "at": 135,
+          "type": "restoreTelemetry",
+          "target": "B7"
+        }
+      ]
+    ]
+  },
+  {
+    "id": "alert-union",
+    "model": "union",
+    "title": "东线告急",
+    "tag": "跨区直流闭锁",
+    "level": 5,
+    "duration": 340,
+    "goal": "云港交流受入断面潮流绝对值不超过 340 MW",
+    "brief": "岚港直流闭锁，越来越多的功率涌入东部交流网。你负责国调席与云港协同席，必须守住八省供电。",
+    "riskSeconds": 80,
+    "orders": 8,
+    "metric": "east",
+    "limit": 340,
+    "events": [
+      {
+        "at": 35,
+        "type": "trip",
+        "target": "D10"
+      },
+      {
+        "at": 95,
+        "type": "trip",
+        "target": "X40"
+      },
+      {
+        "at": 215,
+        "type": "repair",
+        "target": "X40"
+      },
+      {
+        "at": 260,
+        "type": "repair",
+        "target": "D10"
+      }
+    ],
+    "alternatives": [
+      [
+        {
+          "at": 156,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1.008
+        },
+        {
+          "at": 190,
+          "type": "load",
+          "target": "SYSTEM",
+          "value": 1
+        }
+      ],
+      [
+        {
+          "at": 155,
+          "type": "telemetry",
+          "target": "B3"
+        },
+        {
+          "at": 191,
+          "type": "restoreTelemetry",
+          "target": "B3"
+        }
+      ]
+    ]
+  }
+]

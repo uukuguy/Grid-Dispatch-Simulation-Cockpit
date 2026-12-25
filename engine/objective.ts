@@ -40,6 +40,26 @@ export function objective(ep: Episode) {
     delta,
   })
   const mw = (p: number) => (Number.isFinite(p) ? p.toFixed(1) + ' MW' : '量测待核')
+  const crisis = ep.scenario.rubric
+  if (crisis?.kind === 'incident') {
+    const value = (f: Frame) =>
+      crisis.metric === 'peak'
+        ? (f.m.summary.peak ?? NaN)
+        : crisis.metric === 'east'
+          ? Math.abs(f.m.sections.find((s) => s.id === 'EAST')?.flow ?? NaN)
+          : Math.max(0, -delta(f))
+    const unit = crisis.metric === 'peak' ? '%' : ' MW'
+    const label =
+      crisis.metric === 'peak' ? '最高负载率' : crisis.metric === 'east' ? '云港交流受入' : '本地缺口'
+    return result(
+      '守住供电',
+      course.goal,
+      'SYSTEM',
+      (f) => value(f) <= crisis.limit + 1e-6,
+      (f) =>
+        label + ' ' + (Number.isFinite(value(f)) ? value(f).toFixed(1) : '—') + ' / ' + crisis.limit + unit
+    )
+  }
   if (target > 0)
     return result(
       '跟上晚峰',

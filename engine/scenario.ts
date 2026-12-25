@@ -115,17 +115,22 @@ export const DirectorSchema = z
   .strict()
 export type Director = z.infer<typeof DirectorSchema>
 export const courses = lessons.map(
-  ({ id, title, area, level, goal, brief, duration, model, kind, topic, rubric }) => ({
+  ({ id, title, area, level, goal, brief, duration, model, kind, topic, rubric, tag }) => ({
     id,
     model,
     kind,
     topic,
+    tag,
+    challenge:
+      rubric?.kind === 'incident' ? { riskSeconds: rubric.riskSeconds, orders: rubric.orders } : undefined,
     models:
-      model === 'union'
-        ? ['union']
-        : !rubric && (model === 'county' || model === 'harbor')
-          ? ['county', 'harbor', 'lab', ...(kind === '专属' || kind === '共训' ? ['union'] : [])]
-          : [model, 'union'],
+      kind === '挑战'
+        ? [model]
+        : model === 'union'
+          ? ['union']
+          : !rubric && (model === 'county' || model === 'harbor')
+            ? ['county', 'harbor', 'lab', ...(kind === '专属' || kind === '共训' ? ['union'] : [])]
+            : [model, 'union'],
     title,
     area,
     level,
@@ -197,7 +202,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
       : (area?.name ?? grid.profile.short) +
         (lesson.area === '地调' || opts.model === 'county' ? '地调' : '省调'),
     desks: national
-      ? lesson.id === 'intertie'
+      ? lesson.id === 'intertie' || lesson.id === 'alert-union'
         ? ['N', 'A0']
         : lesson.id === 'northbound'
           ? ['N', 'A3']
@@ -224,7 +229,9 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
   }
   if (director.rules?.some((id) => !teaching.some((r) => r.id === id))) throw Error('指定教学规则不存在')
   const selected = teaching.filter((r) => director.rules === undefined || director.rules.includes(r.id))
-  let events = lesson.events.map((e) => {
+  const choice = lesson.alternatives ? Math.floor(draw(streams.fault) * lesson.alternatives.length) : -1
+  const additional = lesson.alternatives?.[choice] ?? []
+  let events = [...lesson.events, ...additional].map((e) => {
       const d = EventSchema.parse(e)
       if (area && d.target !== 'SYSTEM') d.target = pre + d.target
       return d
@@ -232,6 +239,11 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     source = '合成教学脚本',
     sample = '',
     probability = 0
+  if (lesson.alternatives) {
+    source = '合成应急挑战'
+    sample = lesson.id + '-' + (choice + 1)
+    probability = 1 / lesson.alternatives.length
+  }
   const storm = lesson.id === 'storm'
   const weatherStation = area?.name ?? grid.model.areas[0]?.name ?? grid.profile.short
   const weather = stationWeather(weatherStation, opts.snapshot, lesson.id)
@@ -282,6 +294,8 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
   if (director.events) {
     events = director.events
     source = '教员编排'
+    sample = ''
+    probability = 0
   }
   events = events.slice().sort((a, b) => a.at - b.at)
   const failed = new Set<string>()

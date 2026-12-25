@@ -3,6 +3,7 @@ import { modelFor, portfolio } from './model'
 import legacy from '../data/courses.json'
 import drills from '../data/province-training.json'
 import specials from '../data/regional-missions.json'
+import incidents from '../data/incidents.json'
 
 // Published metadata and private scenario details are kept separate. Goals
 // are evaluated on the episode's frozen copy, even if a lesson is revised.
@@ -15,7 +16,15 @@ const requirement = z.discriminatedUnion('test', [
   z.object({ test: z.literal('replace'), id: z.string(), mw: z.number().positive() }),
 ])
 export type Requirement = z.infer<typeof requirement>
+const incidentLimits = z.object({
+  metric: z.enum(['peak', 'gap', 'east']),
+  limit: z.number().positive(),
+  riskSeconds: z.number().int().positive(),
+  orders: z.number().int().positive(),
+})
+export type IncidentLimits = z.infer<typeof incidentLimits>
 export type Rubric =
+  | ({ kind: 'incident' } & IncidentLimits)
   | { kind: 'transfer'; tie: string; line: string }
   | { kind: 'restore'; line: string }
   | { kind: 'support'; unit: string; gain: number }
@@ -34,6 +43,8 @@ type Sheet = {
   duration: number
   gain?: number
   topic?: string
+  tag?: string
+  alternatives?: Sheet['events'][]
   rubric?: Rubric
   events: { at: number; type: string; target: string; value?: number }[]
 }
@@ -134,6 +145,20 @@ const specialSchema = z
     requirements: z.array(requirement).min(1).max(4),
   })
   .strict()
+const emergency = incidentLimits
+  .extend({
+    id: z.string(),
+    model: z.string(),
+    title: z.string(),
+    level: z.number().int().min(1).max(5),
+    tag: z.string(),
+    goal: z.string(),
+    brief: z.string(),
+    duration: z.number().int().positive(),
+    events: specialSchema.shape.events,
+    alternatives: z.array(specialSchema.shape.events).min(1),
+  })
+  .strict()
 export const lessons: Sheet[] = [
   ...legacy.map((lesson) => ({ ...lesson, topic: lesson.kind === '共训' ? '晚峰平衡' : undefined })),
   ...specialSchema
@@ -146,5 +171,15 @@ export const lessons: Sheet[] = [
       rubric: { kind: 'regional', label, requirements },
     })),
   ...drills.flatMap(common),
+  ...emergency
+    .array()
+    .parse(incidents)
+    .map(({ orders, metric, limit, riskSeconds, ...item }): Sheet => ({
+      ...item,
+      kind: '挑战',
+      area: item.model === 'union' ? '国调' : '省调',
+      rubric: { kind: 'incident', orders, metric, limit, riskSeconds },
+      hint: '从供电方向和潮流余量判断风险。比较不同处置顺序，留意方案生效前的风险时间和交班时的余度。',
+    })),
 ]
 if (new Set(lessons.map((l) => l.id)).size !== lessons.length) throw Error('演练编号重复')

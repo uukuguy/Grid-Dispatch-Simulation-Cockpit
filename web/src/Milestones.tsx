@@ -27,6 +27,18 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
         </strong>
         <Stars value={goal.stars} />
       </div>
+      {goal.budget && (
+        <div className="riskRules">
+          <b className={goal.budget.spent ? 'amber' : 'mint'}>
+            风险累计 {goal.budget.exposure} / {goal.budget.riskSeconds} 秒　用令 {goal.budget.used} /{' '}
+            {goal.budget.orders}
+          </b>
+          <p>
+            失供、已建模越限、目标未达或调节饱和时累计风险，多项同时发生只计一次。缺测会打断复稳计时。已执行和执行失败的设备指令都计数，确认告警和推演不计入。
+          </p>
+          {goal.budget.spent && <p className="amber">本局已超出三星限额，仍可继续恢复供电。</p>}
+        </div>
+      )}
       {goal.items.map((item, n) => {
         const Icon = icons[n]
         const canPlay = !!(seek && item.anchor)
@@ -79,9 +91,11 @@ export function TaskPrompt({ o, open }: { o: Live; open: (panel: Panel) => void 
     ? '已交班 · 查看复盘'
     : risks.length
       ? risks.join(' · ')
-      : goal.hold > 0
-        ? '连续复稳 ' + Math.min(goal.hold, goal.required) + ' / ' + goal.required + ' 秒'
-        : o.course.goal
+      : goal.budget && goal.detail && !goal.detail.met
+        ? goal.detail.reading
+        : goal.hold > 0
+          ? '连续复稳 ' + Math.min(goal.hold, goal.required) + ' / ' + goal.required + ' 秒'
+          : o.course.goal
   return (
     <button
       className={'taskPrompt ' + (risks.length ? 'amber' : goal.hold > 0 ? 'mint' : '')}

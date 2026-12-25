@@ -267,7 +267,11 @@ export class Runtime {
           feasibility: sc.feasibility,
         }
       }
-      return this.start(new Episode(sc), owner)
+      const ep = new Episode(sc)
+      // A challenge opens on the first disturbance. The whole prelude stays
+      // in the archive. Never skip ahead in an exam or a custom script.
+      if (!ep.exam && sc.source === '合成应急挑战' && sc.events.length) ep.advance(sc.events[0].at)
+      return this.start(ep, owner)
     }
     if (!id) throw new RequestError('缺少会话标识')
     const room = await this.load(id, actor),

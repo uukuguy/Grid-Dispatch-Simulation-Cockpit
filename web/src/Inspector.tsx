@@ -465,12 +465,13 @@ export function Inspector({
           ? '母联操作'
           : '调度对象'
   const rampTime = asset && asset.p != null ? Math.ceil(Math.abs(value - asset.p) / asset.ramp) : 0
+  const budget = o.mission?.budget
   const min = unit?.min ?? 0
   const disabled = readOnly || !!lock
   return (
     <>
       <section className="controlDeck" aria-label="调度主控区">
-        <section className="mission">
+        <section className={'mission ' + (budget ? 'timed' : '')}>
           <div className="missionTitle">
             <span>
               <Crosshair size={16} />
@@ -480,7 +481,11 @@ export function Inspector({
                   ? '国调任务 · ' + (assist ? assist.name + '协同' : '跨省通道')
                   : parent + '任务'}
             </span>
-            {allowTask ? (
+            {budget && !drillDown ? (
+              <button className="nextCrisis" onClick={() => open('emergency')}>
+                应急挑战 <ChevronRight />
+              </button>
+            ) : allowTask ? (
               <button
                 className="changeDesk"
                 title={'另开' + local.region.name + '省调演练'}
@@ -514,6 +519,23 @@ export function Inspector({
             <TaskPrompt o={o} open={open} />
           ) : (
             <p>{o.course.goal}</p>
+          )}
+          {budget && (
+            <button
+              className={'riskClock ' + (budget.spent ? 'spent' : budget.exposed ? 'ticking' : '')}
+              onClick={() => open('guide')}
+              aria-label="查看风险与用令限额"
+            >
+              <span>
+                风险 {budget.exposure}/{budget.riskSeconds}s
+              </span>
+              <i>
+                <b style={{ width: Math.min(100, (budget.exposure * 100) / budget.riskSeconds) + '%' }} />
+              </i>
+              <span>
+                {budget.used}/{budget.orders} 令
+              </span>
+            </button>
           )}
           <div
             className="missionTrack"

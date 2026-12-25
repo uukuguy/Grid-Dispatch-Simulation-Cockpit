@@ -1726,5 +1726,293 @@
       "recovery": null,
       "efficiency": null
     }
+  },
+  {
+    "id": "alert-isles",
+    "course": "灯塔熄灭",
+    "model": "isles",
+    "version": "SYN-A5-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 205,
+    "versions": 56,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.12960493827160485,
+    "thermalSeconds": 0,
+    "decision": {
+      "exposure": 2,
+      "used": 1,
+      "exposed": false,
+      "spent": false,
+      "riskSeconds": 24,
+      "orders": 4
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 98,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "alert-metro",
+    "course": "午夜急诊",
+    "model": "metro",
+    "version": "SYN-A3-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 210,
+    "versions": 58,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.11603575308641978,
+    "thermalSeconds": 0,
+    "decision": {
+      "exposure": 4,
+      "used": 2,
+      "exposed": false,
+      "spent": false,
+      "riskSeconds": 20,
+      "orders": 5
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 97,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "alert-harbor",
+    "course": "港城不眠",
+    "model": "harbor",
+    "version": "CN-SYN-1.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 255,
+    "versions": 70,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 15,
+    "decision": {
+      "exposure": 20,
+      "used": 4,
+      "exposed": false,
+      "spent": false,
+      "riskSeconds": 40,
+      "orders": 7
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 91,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "alert-ridge",
+    "course": "极夜山口",
+    "model": "ridge",
+    "version": "SYN-A6-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 67,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 10,
+    "decision": {
+      "exposure": 20,
+      "used": 3,
+      "exposed": false,
+      "spent": false,
+      "riskSeconds": 35,
+      "orders": 6
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 94,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "alert-works",
+    "course": "铁水未冷",
+    "model": "works",
+    "version": "SYN-A4-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 200,
+    "versions": 54,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.21896848148148146,
+    "thermalSeconds": 0,
+    "decision": {
+      "exposure": 5,
+      "used": 2,
+      "exposed": false,
+      "spent": false,
+      "riskSeconds": 21,
+      "orders": 5
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 96,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "alert-plains",
+    "course": "沙墙压境",
+    "model": "plains",
+    "version": "SYN-A2-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 255,
+    "versions": 69,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "decision": {
+      "exposure": 42,
+      "used": 2,
+      "exposed": false,
+      "spent": false,
+      "riskSeconds": 72,
+      "orders": 6
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "alert-valley",
+    "course": "峡江夜汛",
+    "model": "valley",
+    "version": "SYN-A1-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 260,
+    "versions": 68,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "decision": {
+      "exposure": 2,
+      "used": 3,
+      "exposed": false,
+      "spent": false,
+      "riskSeconds": 65,
+      "orders": 6
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "alert-flex",
+    "course": "两城晚峰",
+    "model": "flex",
+    "version": "SYN-A7-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 275,
+    "versions": 72,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "decision": {
+      "exposure": 20,
+      "used": 3,
+      "exposed": false,
+      "spent": false,
+      "riskSeconds": 85,
+      "orders": 6
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "alert-union",
+    "course": "东线告急",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 340,
+    "versions": 91,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "decision": {
+      "exposure": 10,
+      "used": 4,
+      "exposed": false,
+      "spent": false,
+      "riskSeconds": 80,
+      "orders": 8
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 93,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
   }
 ]

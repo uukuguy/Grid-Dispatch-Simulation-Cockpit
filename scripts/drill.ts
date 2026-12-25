@@ -7,8 +7,8 @@ import { strict as assert } from 'node:assert'
 import { pathToFileURL } from 'node:url'
 export const courses = catalog.map((c) => c.id)
 export const modelForCourse = (course: string) => catalog.find((c) => c.id === course)?.model ?? 'lab'
-export function drill(course: string, model = modelForCourse(course), trace = false) {
-  const scenario = generate(CreateSchema.parse({ course, model }))
+export function drill(course: string, model = modelForCourse(course), trace = false, seed?: number) {
+  const scenario = generate(CreateSchema.parse({ course, model, seed }))
   const ep = new Episode(scenario, 'demo-' + model + '-' + course)
   const { prefix, multiplier } = scenario.authority
   let count = 0
@@ -59,7 +59,67 @@ export function drill(course: string, model = modelForCourse(course), trace = fa
   }
   const r = scenario.rubric
   const desk = scenario.course.model
-  if (r?.kind === 'regional') {
+  if (r?.kind === 'incident') {
+    advance(scenario.events[0].at)
+    acknowledge()
+    switch (desk) {
+      case 'isles':
+        close('L57:T')
+        advance(102)
+        if(!ep.s.physical.unavailable.L107) restore('L107')
+        break
+      case 'harbor':
+        close('L58:T')
+        advance(ep.s.t + 2)
+        unit('G1', 134)
+        unit('G3', 179)
+        unit('G2', 274)
+        break
+      case 'valley':
+        add('G3', -65)
+        add('G4', 47)
+        close('L68:T')
+        break
+      case 'plains':
+        add('G1', 35)
+        advance(78)
+        acknowledge()
+        add('G2', 80)
+        break
+      case 'metro':
+        close('L713:T')
+        advance(ep.s.t + 2)
+        close('L714:T')
+        break
+      case 'works':
+        close('L810:T')
+        advance(ep.s.t + 2)
+        close('C78')
+        break
+      case 'ridge':
+        close('L45:T')
+        add('G3', -89)
+        add('G2', -55)
+        break
+      case 'flex':
+        add('G1', 60)
+        advance(85)
+        acknowledge()
+        add('G5', 59)
+        add('G4', 37)
+        break
+      case 'union':
+        unit('G2', 1242)
+        unit('G3', 496)
+        advance(95)
+        acknowledge()
+        advance(215)
+        restore('X40')
+        break
+      default:
+        throw Error('未知应急场景')
+    }
+  } else if (r?.kind === 'regional') {
     const tie = (line: string) => {
       close(line.endsWith(':T') || line.startsWith('C') ? line : line + ':T')
       advance(ep.s.t + 3)
@@ -382,6 +442,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
         coverage: r.coverage,
         ens: r.metrics.ens,
         thermalSeconds: r.metrics.thermal,
+        decision: r.mission?.budget,
         unassessedRules: r.conditions.filter((f) => f.verdict === '无法判定').map((f) => f.rule.id),
         scores: r.scores,
       }

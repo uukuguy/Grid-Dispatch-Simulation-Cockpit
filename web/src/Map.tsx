@@ -46,6 +46,7 @@ import {
   busMap,
   num,
   lineStatus,
+  priorityAlarms,
   splitId,
   prefix,
   type View,
@@ -609,7 +610,9 @@ function LocalMap(props: MapProps) {
   const selection = splitId(o.units.find((u) => u.id === selected)?.bus ?? key)
   const twin = !!o.network.edges.find((e) => e.id === area + 'C45' && e.kind === 'coupler')
   const centered = twin && (selection === 'B4' || selection === 'B5' || selection === 'C45')
-  const major = o.alarms.filter((a) => a.acked === null && a.level === 'critical')
+  const major = priorityAlarms(o).filter(
+    (a) => a.acked === null && (a.level === 'critical' || (o.mission?.budget && a.id.startsWith('derate:')))
+  )
   useLayoutEffect(() => {
     const parent = el.current
     if (!parent || dragging) return
@@ -946,6 +949,7 @@ function LocalMap(props: MapProps) {
                 if (!b) return null
                 const u = o.units.find((u) => u.id === asset),
                   z = o.zones[bid]
+                const curtailed = u && u.online && u.cap < u.max - 0.001
                 const center = scene && twin && id === 'B4',
                   on = center ? centered : selection === id
                 const alarm = o.alarms.some((a) => a.target === bid || a.target === asset)
@@ -1025,6 +1029,7 @@ function LocalMap(props: MapProps) {
                         Boolean(z.unserved) !== Boolean(plan.zones[bid]) && (
                           <span className="ghostLabel">{plan.zones[bid] ? '拟失电' : '拟复电'}</span>
                         )}
+                      {curtailed && <span className="cutPower">降额 · {num(u.cap, 0)} MW</span>}
                       <b>{text}</b>
                       <span className="nodeValue">{invalid || value}</span>
                     </span>

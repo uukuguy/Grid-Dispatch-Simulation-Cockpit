@@ -7,7 +7,6 @@ import {
   CloudFog,
   Cpu,
   Droplets,
-  Factory as Mill,
   Flame,
   Hospital,
   Snowflake,
@@ -75,7 +74,7 @@ const symbols: Record<string, typeof Earth> = {
   collector: Wind,
   clinic: Hospital,
   compute: Cpu,
-  steel: Mill,
+  steel: Factory,
   oxygen: Flame,
   landing: Cable,
   squall: CloudLightning,
@@ -201,6 +200,10 @@ export function Library(p: DialogProps) {
               )
             })}
           </div>
+          <button className="alertEntry" onClick={() => open('emergency')}>
+            <Flame /> 应急挑战 <small>9 个故障现场</small>
+            <ChevronRight />
+          </button>
           <div className="substation">
             <button onClick={() => nav('county')} aria-pressed={county} data-model="county">
               <RadioTower />

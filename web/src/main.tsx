@@ -160,7 +160,11 @@ function App() {
           : 'national'
         : (initial ?? (next.profile.id === 'lab' ? 'wiring' : 'scene'))
     )
-    setSelected(region + (defaultAsset[next.course.id] ?? (national ? 'D10' : 'G2')))
+    const incident =
+      next.mission?.budget && next.alarms.find((a) => a.acked === null && /^(trip|derate):/.test(a.id))
+    setSelected(
+      incident ? incident.target : region + (defaultAsset[next.course.id] ?? (national ? 'D10' : 'G2'))
+    )
     setArea(region)
     setLibraryDesk(undefined)
     setMobile(false)
@@ -201,7 +205,13 @@ function App() {
     readOnly = ended || !!past || busy || !up
   const plans = usePlans(o, !!past || ended || !up || o?.phase === 'exception')
   function open(p: Panel) {
-    if (p === 'waves' && !past && live?.phase === 'running' && live.canPause) run('pause')
+    if (
+      (p === 'waves' || p === 'emergency' || p === 'guide') &&
+      !past &&
+      live?.phase === 'running' &&
+      live.canPause
+    )
+      run('pause')
     if (p) setReplaying(false)
     if (p === 'report' && !report && live) {
       void getReport(live)
@@ -409,7 +419,10 @@ function App() {
       if (live.phase === 'running' && live.canPause) await call('pause', live.id, {})
       const next = await call<Live>('new', undefined, { options, director })
       enter(next, initial)
-      notify('演练已载入 · ' + next.profile.name, 'ok')
+      if (next.mission?.budget) {
+        plans.direct(false)
+        notify('已接管 · ' + next.course.title + ' · 仿真暂停，等待决策', 'ok')
+      } else notify('演练已载入 · ' + next.profile.name, 'ok')
       if (audio) sound('start')
     })
   }

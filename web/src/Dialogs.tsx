@@ -71,6 +71,7 @@ import { call, offline } from './client'
 import { Range } from './Inspector'
 import { Oscillations } from './Oscillations'
 import { Library } from './Library'
+import { Emergency } from './Emergency'
 import { Dispatch } from './Dispatch'
 import { canDispatch } from '../../engine/authority'
 import { Teacher, Identity } from './Teacher'
@@ -440,6 +441,8 @@ export function Dialogs(p: DialogProps) {
       return <AGCPanel {...p} />
     case 'library':
       return <Library {...p} />
+    case 'emergency':
+      return <Emergency {...p} />
     case 'guide':
       return <Guide {...p} />
     case 'limits':
