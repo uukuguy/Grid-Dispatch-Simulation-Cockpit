@@ -105,7 +105,7 @@
   text-shadow: 0 2px 5px #000;
   background: #0f2339;
 }
-.crisisCards button:before,
+.crisisCards button > img,
 .crisisCards button:after {
   content: '';
   position: absolute;
@@ -113,15 +113,18 @@
   pointer-events: none;
   z-index: -1;
 }
-.crisisCards button:before {
-  background: var(--place) center center / cover no-repeat;
+.crisisCards button > img {
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   transition: transform 0.5s;
   filter: saturate(1.25);
 }
 .crisisCards button:after {
   background: linear-gradient(180deg, #07111dd9, transparent 38%, #061020ad 65%, #07111efc);
 }
-.crisisCards button:hover:before {
+.crisisCards button:hover > img {
   transform: scale(1.1);
 }
 .crisisCards button > div {

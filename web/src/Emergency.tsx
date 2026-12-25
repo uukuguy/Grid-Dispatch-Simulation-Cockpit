@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import {
   ArrowLeft,
   Check,
@@ -55,13 +55,7 @@ export function Emergency(p: DialogProps) {
       <div className="crisisLayout">
         <div className="crisisCards">
           {alerts.map((a, i) => (
-            <button
-              data-incident={a.id}
-              key={a.id}
-              aria-pressed={a.id === c.id}
-              onClick={() => choose(a.id)}
-              style={{ '--place': 'url("' + artFor(a.model) + '")' } as CSSProperties}
-            >
+            <button data-incident={a.id} key={a.id} aria-pressed={a.id === c.id} onClick={() => choose(a.id)}>
               <div>
                 <span>
                   <b>{String(i + 1).padStart(2, '0')}</b> {label(a.model)}
@@ -73,6 +67,8 @@ export function Emergency(p: DialogProps) {
                 <small>{a.tag}</small>
                 {best[a.id] > 0 && <Stars value={best[a.id]} />}
               </div>
+              {/* Long inline data URLs can exceed the browser's CSS variable substitution limit. */}
+              <img src={artFor(a.model)} alt="" draggable={false} />
             </button>
           ))}
         </div>

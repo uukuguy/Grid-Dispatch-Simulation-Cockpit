@@ -54,6 +54,15 @@ with sync_playwright() as pw:
         shot("shared")
         page.locator(".alertEntry").click()
         expect(page.locator(".crisisCards button")).to_have_count(9)
+        images = page.locator(".crisisCards button > img")
+        expect(images).to_have_count(9)
+        # Checking only the bundle contents misses CSS data-URL length failures in the standalone build.
+        assert images.evaluate_all("""async images => {
+          await Promise.all(images.map(i => i.decode()))
+          return new Set(images.map(i => i.currentSrc)).size === 9 &&
+            images.every(i => i.naturalWidth && i.offsetWidth > 0 && i.offsetHeight > 0 &&
+              getComputedStyle(i).visibility === 'visible' && i.offsetWidth >= i.parentElement.clientWidth - 1)
+        }""")
         shot("gallery1280")
         resize(390, 844)
         shot("gallery390")
