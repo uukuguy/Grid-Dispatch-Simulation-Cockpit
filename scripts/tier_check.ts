@@ -31,7 +31,8 @@ for (const { id } of catalog) {
       hold: m.required,
       used: m.used,
       orders,
-      exposure: m.budget?.exposure,
+      safety: report.scores.safety,
+      exposure: m.budget?.exposure ?? m.dutyRisk?.exposure,
       riskSeconds,
       coverage: report.coverage,
     }

@@ -112,6 +112,11 @@ with sync_playwright() as pw:
         button("复盘档案")
         page.locator(".archive button").filter(has_text="跨区驰援").first.click()
         expect(clock).to_have_text("19:30:30")
+        # Restoring an archived duty should retain its last view and selection.
+        expect(page.locator(".networkCanvas")).to_have_attribute("data-buses", "50000")
+        expect(page.locator(".deviceHero")).to_contain_text("海湾电厂")
+        expect(page.locator(".directControl")).to_have_attribute("data-target", "G2")
+        button("国调")
         expect(page.locator(".province")).to_have_count(8)
         select_course("northbound")
         expect(page.locator("[data-emphasis=focus]")).to_have_count(4)

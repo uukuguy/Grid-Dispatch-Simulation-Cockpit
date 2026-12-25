@@ -10,6 +10,7 @@ const asset = z.string().min(1).max(80)
 const intent = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('switch'), target: asset, closed: z.boolean() }).strict(),
   z.object({ kind: z.literal('generator'), target: asset, mw: z.number() }).strict(),
+  z.object({ kind: z.literal('voltage'), target: asset, pu: z.number() }).strict(),
   z
     .object({
       kind: z.literal('agc'),
@@ -75,6 +76,8 @@ export function describe(grid: Grid, i: Intent) {
   switch (i.kind) {
     case 'switch':
       return name + ' · ' + (i.closed ? '合闸' : '分闸')
+    case 'voltage':
+      return name + ' · 机端电压目标 ' + i.pu.toFixed(3) + ' pu'
     case 'generator':
     case 'dc':
       return name + ' → ' + i.mw.toFixed(1) + ' MW'
@@ -138,10 +141,19 @@ export function validate(g: Grid, sc: Scenario, s: State, r: PowerResult, c: Com
       (r.supply[e.a] === UNVERIFIED || r.supply[e.b] === UNVERIFIED)
     )
       return '无法验证孤岛同期条件，禁止并列'
-  } else if (i.kind === 'generator') {
+  } else if (i.kind === 'generator' || i.kind === 'voltage') {
     const gen = g.model.generators.find((u) => u.id === k)
     if (!gen || !p.units[k].online || r.supply[g.busIndex.get(gen.bus)!] !== SUPPLIED)
       return '机组离线或在未验证孤岛'
+    if (i.kind === 'voltage') {
+      const band = gen.voltageControl
+      if (!band) return '该机组未配置机端调压'
+      if (!r.valid) return '电气结果未知，暂不能调整电压'
+      if (i.pu < band.min || i.pu > band.max) return '目标超出机端调压范围'
+      if (Math.abs(i.pu * 1000 - Math.round(i.pu * 1000)) > 1e-8) return '电压目标以 0.001 pu 为步长'
+      if (Math.abs((p.units[k].voltageTarget ?? gen.vm) - i.pu) < 1e-8) return '机端电压已设为该目标'
+      return ''
+    }
     if (s.agc.enabled && s.agc.weights[k] > 0) return '机组由简化 AGC 控制，请先退出参与'
     if (i.mw < gen.min || i.mw > p.units[k].cap) return '目标超出机组可调范围'
   } else if (i.kind === 'dc') {
@@ -171,6 +183,7 @@ export function delay(g: Grid, c: Scenario['config'], i: Intent) {
     case 'switch':
       return i.target.includes(':') ? c.breakerDelay : c.couplerDelay
     case 'generator':
+    case 'voltage':
       return g.model.generators.find((u) => u.id === i.target)!.delay
     case 'dc':
       return g.model.dc.find((d) => d.id === i.target)!.delay

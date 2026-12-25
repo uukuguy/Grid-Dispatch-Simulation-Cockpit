@@ -903,3 +903,53 @@
     width: max-content;
   }
 }
+.unitMode {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border: 1px solid #355267;
+  background: #091823;
+  border-radius: 6px;
+  padding: 2px;
+}
+.unitMode button {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #a5bacc;
+}
+.unitMode button[aria-pressed='true'] {
+  color: #8bf5df;
+  background: #164641;
+}
+.unitMode button:hover {
+  color: white;
+}
+.dispatchDevice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.controlInfo.voltageInfo {
+  gap: clamp(6px, 1vw, 16px);
+}
+.voltageInfo .amber b,
+.regulatorValues .amber b {
+  color: inherit;
+}
+@media (max-width: 1250px) {
+  .voltageInfo > span:last-child {
+    display: none;
+  }
+  .unitMode button {
+    padding: 3px 6px;
+  }
+}
+@media (max-width: 690px) {
+  .controlInfo.voltageInfo {
+    font-size: 11px;
+  }
+  .unitMode button {
+    min-height: 24px;
+  }
+}

@@ -1,5 +1,7 @@
 {
-  "version": "practice-tier-1",
+  "version": "practice-tier-2",
+  "dutyRiskSeconds": { "guided": 120, "standard": 90, "expert": 75 },
+  "dutyExtraSeconds": { "reserve": 90 },
   "guided": { "hold": 15, "response": 60, "speed": 1, "ordersExtra": 3, "riskScale": 2 },
   "standard": { "hold": 30, "response": 60 },
   "expert": {

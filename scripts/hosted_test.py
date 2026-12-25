@@ -194,6 +194,17 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
         loaded("harbor", 3900)
         warm = measure("revisitHarbor")
         assert warm["files"] == ["index.html"]
+        # Opening a shared link takes the user to the nine cards, not a new shift.
+        page.goto(url + "?view=emergency&v=smoke")
+        expect(page.locator(".trainingCenter.emergency")).to_be_visible()
+        expect(page.locator(".crisisCards button")).to_have_count(9)
+        expect(page).to_have_url(url + "?v=smoke")
+        page.keyboard.press("Escape")
+        expect(page.locator(".missionMain h2")).to_have_text("海湾保供")
+        expect(page.locator(".simClock strong")).to_have_text("19:30:05")
+        page.reload()
+        expect(page.locator(".missionMain h2")).to_have_text("海湾保供")
+        expect(page.locator(".trainingCenter")).to_have_count(0)
         click("复盘档案")
         expect(page.locator(".archive button")).to_have_count(2)
         expect(page.locator(".localFiles")).to_contain_text("域名")
@@ -287,6 +298,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
                 "elapsedMs": timings,
                 "checks": [
                     "nine previews",
+                    "direct challenge link retains current shift and opens only once",
                     "local history and clock",
                     "map retry after HTTP 503",
                     "cold provincial restore after worker HTTP 503",

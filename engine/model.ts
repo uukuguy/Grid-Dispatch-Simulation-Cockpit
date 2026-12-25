@@ -94,6 +94,7 @@ export const ModelSchema = z.object({
         ...named,
         ...dispatch,
         type: z.string(),
+        voltageControl: z.object({ min: vm, max: vm }).strict().optional(),
         ramp: positive,
         delay: z.number().int().positive(),
         weight: z.number().nonnegative(),
@@ -176,6 +177,9 @@ export function checkModel(model: Model, initial: Initial) {
   const buses = new Set([model.boundary.bus])
   for (const g of model.generators) {
     if (buses.has(g.bus)) throw Error('同母线存在多个调压源，须先等值 ' + g.id)
+    const band = g.voltageControl
+    if (band && (band.min >= band.max || g.vm < band.min || g.vm > band.max))
+      throw Error('机端电压目标或调压范围无效 ' + g.id)
     buses.add(g.bus)
     const p = initial.output[g.id]
     if (p === undefined || p < g.min || p > g.max) throw Error('初始出力缺失或越界 ' + g.id)

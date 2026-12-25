@@ -12,6 +12,10 @@ export function changed(f: Frame, prev: Frame) {
     if (!a || a.status !== 'executed') continue
     const i = a.command.intent
     if (i.kind === 'switch') return true
+    if (i.kind === 'voltage') {
+      const u = prev.m.units.find((g) => g.id === i.target)
+      if (u && Math.abs((u.voltageTarget ?? u.vm) - i.pu) > 1e-8) return true
+    }
     if (i.kind === 'generator' || i.kind === 'dc') {
       const asset =
         i.kind === 'generator'
@@ -55,9 +59,25 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     dispatched: Stamp | undefined,
     stable: Stamp | undefined
   const incident = rubric?.kind === 'incident' ? rubric : undefined
+  const dutyLimit =
+    !incident && ep.scenario.training?.version === 'practice-tier-2' ? training.riskSeconds : undefined
+  let riskBegan: Stamp | undefined, overBudget: Stamp | undefined
+  const hazard = (frame: Frame) => {
+    const m = frame.m.summary
+    return !!(
+      (m.valid &&
+        (m.hot ||
+          m.voltageCount ||
+          m.exchangeExceeded ||
+          m.reserveLow ||
+          Math.abs(frame.s.agc.shortfall) >= 1e-5)) ||
+      m.unserved > 0
+    )
+  }
   let used = 0,
     exposure = 0,
-    exposed = false
+    exposed = dutyLimit != null && hazard(frames[0])
+  if (exposed) riskBegan = stamp(frames[0])
   let ordered = 0
   let firstAlarm = '',
     firstDevice = '',
@@ -71,6 +91,11 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     // Charge each affected interval once, regardless of how many simultaneous
     // violations it contains. Replaying an earlier version cannot see later use.
     if (exposed) exposure += s.t - frames[j - 1].s.t
+    if (dutyLimit != null) {
+      if (exposure > dutyLimit && !overBudget) overBudget = stamp(frame)
+      exposed = hazard(frame)
+      if (exposed && !riskBegan) riskBegan = stamp(frame)
+    }
     for (const { receipt } of frame.log)
       if (
         receipt &&
@@ -148,7 +173,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     // constitute a physical outage or spend the challenge's risk allowance.
     const safe = withinLimits && !Object.values(s.physical.missing).some(Boolean)
     const targetMissed = task && !task.met(frame)
-    exposed = !!incident && (!withinLimits || !!targetMissed)
+    if (incident) exposed = !withinLimits || !!targetMissed
     if (!dispatched || !live || !safe || s.pending.length || targetMissed) stable = undefined
     else if (!stable) stable = stamp(frame)
     if (dispatched) milestones.verify(frame, ordered, safe, !!stable && s.t - stable.t >= training.hold)
@@ -158,7 +183,9 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
   const met = hold >= training.hold
   const complete = f.s.t === ep.scenario.config.duration && f.s.phase === 'truncated'
   const spent =
-    (!!incident && exposure > incident.riskSeconds) || (training.orders != null && used > training.orders)
+    !!overBudget ||
+    (!!incident && exposure > incident.riskSeconds) ||
+    (training.orders != null && used > training.orders)
   const aftershock =
     extraStart && extra
       ? {
@@ -262,7 +289,9 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       description:
         (incident
           ? '风险累计不超过 ' + incident.riskSeconds + ' 秒，处置不超过 ' + incident.orders + ' 令。'
-          : '') + '值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。',
+          : dutyLimit != null
+            ? '整班风险累计不超过 ' + dutyLimit + ' 秒。'
+            : '') + '值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。',
       done: full,
       missed: invalid || ruleViolation || spent || extraMissed,
       anchor: full ? stamp(f) : undefined,
@@ -292,7 +321,8 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     if (restored && !secondaryLive) progress.lost++
   }
   return {
-    version: challenge.version,
+    version: dutyLimit != null ? 'practice-4' : challenge.version,
+    dutyRisk: dutyLimit != null ? { exposure, limit: dutyLimit, exposed, riskBegan, overBudget } : undefined,
     training,
     used,
     spent,

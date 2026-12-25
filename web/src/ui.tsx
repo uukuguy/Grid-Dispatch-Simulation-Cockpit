@@ -91,6 +91,7 @@ export function intentText(o: Live, i: Intent) {
       (i.closed ? '合闸' : '分闸')
     )
   if (i.kind === 'agc') return i.enabled ? '投入简化 AGC · ' + num(i.mw) + ' MW' : '退出简化 AGC'
+  if (i.kind === 'voltage') return nameOf(o, key) + ' · 机端电压目标 ' + num(i.pu, 3) + ' pu'
   return nameOf(o, key) + ' → ' + num(i.mw) + ' MW'
 }
 export const num = (v: number | null | undefined, digits = 1) =>
@@ -389,6 +390,7 @@ export type Panel =
   | 'waves'
   | 'dispatch'
   | 'library'
+  | 'emergency'
   | 'quick'
   | 'archive'
   | 'guide'

@@ -187,9 +187,15 @@ function Confirm({ o, open, intent: i, busy, send }: DialogProps & { intent: Int
                   Object.keys(i.weights)
                     .filter((k) => i.weights[k] > 0)
                     .join(' · ')
-                : unit
-                  ? '当前实际出力 ' + num(unit.p) + ' MW'
-                  : '教学仿真工作副本'}
+                : i.kind === 'voltage' && unit
+                  ? '原目标 ' +
+                    num(unit.voltageTarget ?? unit.vm, 3) +
+                    ' pu · 无功 ' +
+                    num(unit.q) +
+                    ' Mvar，限幅后电压可能偏离目标'
+                  : unit
+                    ? '当前实际出力 ' + num(unit.p) + ' MW'
+                    : '教学仿真工作副本'}
           </p>
         </div>
       </div>
@@ -443,6 +449,7 @@ export function Dialogs(p: DialogProps) {
     case 'agc':
       return <AGCPanel {...p} />
     case 'library':
+    case 'emergency':
       return <TrainingCenter {...p} />
     case 'quick':
       return o.mode === 'practice' && !p.replay ? <QuickSwitch {...p} /> : null
@@ -572,6 +579,10 @@ export function Dialogs(p: DialogProps) {
           </p>
           <p>
             电源与外部交换正值表示注入。线路箭头由首末端功率决定，亮绿为正常、琥珀为重载、红色为越限或故障，虚线为断开。暂停时箭头只表示最近解的流向。
+          </p>
+          <p>
+            在支持调压的机组上切换「有功 /
+            电压」。有功目标按爬坡率跟踪。机端电压目标在延时后参与交流计算，无功达到上限或下限时，请核对实测电压和末端越限。
           </p>
           <h3>数据与存档</h3>
           <p>

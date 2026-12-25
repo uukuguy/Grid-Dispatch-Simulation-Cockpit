@@ -98,7 +98,9 @@ export function Range({
   disabled: boolean
   unit?: string
 }) {
-  const adjust = (n: number) => set(Math.min(max, Math.max(min, Math.round(n * 100) / 100)))
+  const digits = step < 0.01 ? 3 : 0
+  const scale = digits ? 1000 : 100
+  const adjust = (n: number) => set(Math.min(max, Math.max(min, Math.round(n * scale) / scale)))
   return (
     <div className="range">
       <div className="rangeSteps">
@@ -113,7 +115,7 @@ export function Range({
             max={max}
             step="any"
             disabled={disabled}
-            value={Math.round(value * 100) / 100}
+            value={Math.round(value * scale) / scale}
             onChange={(e) => set(Number(e.target.value))}
             onBlur={() => adjust(value)}
           />
@@ -136,15 +138,141 @@ export function Range({
       />
       <div className="ends">
         <span>
-          {num(min, 0)} {unit}
+          {num(min, digits)} {unit}
         </span>
         <span>
-          {num(max, 0)} {unit}
+          {num(max, digits)} {unit}
         </span>
       </div>
     </div>
   )
 }
+type Regulator = Live['units'][number]
+function qLimit(u: Regulator) {
+  return u.q == null ? '无功待核' : u.q >= u.qmax - 1e-5 ? '无功上限' : u.q <= u.qmin + 1e-5 ? '无功下限' : ''
+}
+export function UnitMode({ active, toggle }: { active: boolean; toggle: (v: boolean) => void }) {
+  return (
+    <div className="unitMode" role="group" aria-label="机组调节方式">
+      <button aria-pressed={!active} onClick={() => toggle(false)}>
+        有功
+      </button>
+      <button aria-pressed={active} onClick={() => toggle(true)}>
+        电压
+      </button>
+    </div>
+  )
+}
+
+export function VoltageEditor({
+  o,
+  unit,
+  readOnly,
+  order,
+  drafting,
+  deck = false,
+}: {
+  o: Live
+  unit: Regulator
+  readOnly: boolean
+  order: (i: Intent) => void
+  drafting: boolean
+  deck?: boolean
+}) {
+  const target = unit.voltageTarget ?? unit.vm
+  const [entry, setEntry] = useState<{ target: number; value: number }>()
+  const band = unit.voltageControl
+  if (!band) return null
+  const value = entry?.target === target ? entry.value : target
+  const measurement = o.network.buses.find((b) => b.id === unit.bus)?.vm
+  const limit = qLimit(unit)
+  const lock =
+    blocked(o.authority, unit.id) ||
+    unit.lock ||
+    (!unit.online
+      ? '设备离线'
+      : !unit.connected
+        ? '孤岛未验证'
+        : !o.summary.valid
+          ? '电压待核'
+          : o.pending.some((a) => a.command.intent.target === unit.id)
+            ? '指令待执行'
+            : '')
+  const disabled = readOnly || !!lock
+  const control = (
+    <Range
+      min={band.min}
+      max={band.max}
+      step={0.001}
+      unit="pu"
+      value={value}
+      set={(v) => setEntry({ target, value: v })}
+      disabled={disabled}
+    />
+  )
+  const submit = (
+    <button
+      className={'primary' + (deck ? ' send' : '')}
+      disabled={disabled || value === target || value < band.min || value > band.max}
+      onClick={() => order({ kind: 'voltage', target: unit.id, pu: value })}
+    >
+      {lock ? (
+        <>
+          <LockKeyhole />
+          <span>{lock}</span>
+        </>
+      ) : (
+        <>
+          <Zap fill="currentColor" />
+          {drafting ? '编入方案' : '下达指令'}
+        </>
+      )}
+    </button>
+  )
+  const stats = (
+    <>
+      <span>
+        目标 <b>{num(target, 3)} pu</b>
+      </span>
+      <span>
+        实测 <b>{num(measurement, 3)} pu</b>
+      </span>
+      <span className={limit ? 'amber' : ''}>
+        {limit || '无功'} <b>{num(unit.q)} Mvar</b>
+      </span>
+      <span>
+        延时 <b>{unit.delay} s</b>
+      </span>
+    </>
+  )
+  if (deck)
+    return (
+      <>
+        <div className="powerControl">
+          {control}
+          {submit}
+        </div>
+        <div className="controlInfo voltageInfo">{stats}</div>
+      </>
+    )
+  return (
+    <>
+      <div className="miniGrid">{stats}</div>
+      <div className="edit">
+        <div className="editLabel">
+          <strong>机端电压目标</strong>
+          <span>pu</span>
+        </div>
+        {control}
+      </div>
+      <p>
+        无功范围 {num(unit.qmin)} 至 {num(unit.qmax)} Mvar。达到限值后，实测电压可能偏离目标。
+      </p>
+      {submit}
+    </>
+  )
+}
+
 export function SwitchButtons({
   edge: e,
   order,
@@ -373,6 +501,8 @@ export function Inspector({
   const asset = unit || dc
   const isAgc = unit && o.agc.enabled && o.agc.weights[unit.id] > 0
   const [value, set] = useState(asset?.target ?? 0)
+  const [voltage, setVoltage] = useState(false)
+  useLayoutEffect(() => setVoltage(false), [o.id, selected])
   const [details, toggle] = useState(false)
   useLayoutEffect(() => {
     set(asset?.target ?? 0)
@@ -591,10 +721,14 @@ export function Inspector({
                   方案{plans.active ? (plans.lane === 0 ? ' A' : ' B') : ''}
                 </button>
               )}
-              <span className="controlKind">
-                <Settings2 />
-                {actionLabel}
-              </span>
+              {unit?.voltageControl ? (
+                <UnitMode active={voltage} toggle={setVoltage} />
+              ) : (
+                <span className="controlKind">
+                  <Settings2 />
+                  {actionLabel}
+                </span>
+              )}
               <strong title={commandName}>{commandName}</strong>
               <small>{targetId}</small>
               {assoc ? (
@@ -629,7 +763,17 @@ export function Inspector({
                 属性
               </button>
             </div>
-            {asset ? (
+            {unit?.voltageControl && voltage ? (
+              <VoltageEditor
+                deck
+                key={unit.id}
+                o={o}
+                unit={unit}
+                readOnly={readOnly}
+                order={order}
+                drafting={plans.active}
+              />
+            ) : asset ? (
               <>
                 <div className="powerControl">
                   <Range value={value} min={min} max={asset.cap} set={set} disabled={disabled} />
@@ -836,6 +980,19 @@ export function Inspector({
                     </>
                   )}
                 </div>
+                {unit?.voltageControl && (
+                  <div className="miniGrid regulatorValues">
+                    <span>
+                      电压目标 <b>{num(unit.voltageTarget ?? unit.vm, 3)} pu</b>
+                    </span>
+                    <span className={qLimit(unit) ? 'amber' : ''}>
+                      {qLimit(unit) || '无功范围'}{' '}
+                      <b>
+                        {num(unit.qmin, 0)} 至 {num(unit.qmax, 0)} Mvar
+                      </b>
+                    </span>
+                  </div>
+                )}
                 {dc && (
                   <div className="terminalNames hvdc">
                     {[dc.from, dc.to].map((k) => (

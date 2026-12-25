@@ -262,6 +262,10 @@ export class Episode {
     a.status = 'executed'
     a.message = '已执行'
     if (i.kind === 'switch') p.opened[k] = !i.closed
+    if (i.kind === 'voltage') {
+      p.units[k].voltageTarget = i.pu
+      a.message = '电压目标已生效，请核对实测电压和无功限幅'
+    }
     if (i.kind === 'generator' || i.kind === 'dc') {
       const d = i.kind === 'generator' ? p.units[k] : p.dc[k]
       d.target = i.mw

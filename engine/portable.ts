@@ -24,6 +24,7 @@ const sheet = z
     options: CreateSchema.refine((c) => c.mode === 'practice'),
     modelVersion: z.string(),
     rulesVersion: z.string(),
+    trainingVersion: z.enum(['practice-tier-1', 'practice-tier-2']).optional(),
     parent: z.object({ id, version: counter }).strict().optional(),
     time: counter,
     phase: z.enum(['running', 'paused', 'finished', 'truncated', 'exception']),
@@ -63,6 +64,7 @@ export function recordShift(a: Archive, updated: string): PortableShift {
     parent: a.parent,
     modelVersion: a.scenario.model.version,
     rulesVersion: a.scenario.config.version,
+    trainingVersion: a.scenario.training?.version === 'practice-tier-2' ? 'practice-tier-2' : undefined,
     time: last.t,
     phase: last.phase,
     tape,
@@ -76,7 +78,19 @@ export function playShift(record: PortableShift, parent?: Archive) {
     if (!parent || parent.id !== record.parent.id) throw Error('缺少分支的原始班次')
     const base = new Episode(parent.scenario, parent.id, parent.frames, parent.parent)
     episode = base.restore(record.parent.version, id)
-  } else episode = new Episode(generate(options), id)
+  } else {
+    const sc = generate(options)
+    // Tapes written before the duty risk clock did not include a training version.
+    // Preserve their original course conditions while replaying the same inputs.
+    if (record.trainingVersion !== 'practice-tier-2') {
+      sc.training.version = 'practice-tier-1'
+      if (!sc.course.challenge) sc.training.riskSeconds = undefined
+      // A pre-regulator shift restored from tape must offer exactly the same
+      // controls as its frozen IndexedDB counterpart, including in branches.
+      for (const unit of sc.model.generators) delete unit.voltageControl
+    }
+    episode = new Episode(sc, id)
+  }
   const s = episode.scenario
   if (
     s.model.version !== record.modelVersion ||

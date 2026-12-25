@@ -145,6 +145,27 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
           </>
         )}
       </div>
+      {goal.dutyRisk && (
+        <div className="riskRules">
+          <b className={goal.dutyRisk.overBudget || goal.dutyRisk.exposed ? 'amber' : ''}>
+            整班风险 {goal.dutyRisk.exposure} / {goal.dutyRisk.limit} 秒
+          </b>
+          <p>
+            失供、热过载、电压或交换越限、备用不足和调节缺额按仿真秒累计，同时发生只计一次。仅缺测会中断复稳计时。
+          </p>
+          {goal.dutyRisk.overBudget && <p className="amber">超过时限，无法获得交班星。其余目标仍可继续。</p>}
+          {seek && goal.dutyRisk.riskBegan && (
+            <button className="secondary" onClick={() => seek(goal.dutyRisk!.riskBegan!.v)}>
+              回放首次风险
+            </button>
+          )}
+          {seek && goal.dutyRisk.overBudget && (
+            <button className="secondary" onClick={() => seek(goal.dutyRisk!.overBudget!.v)}>
+              回放超时帧
+            </button>
+          )}
+        </div>
+      )}
       {goal.budget && (
         <div className="riskRules">
           <b className={goal.budget.spent ? 'amber' : 'mint'}>
@@ -199,6 +220,13 @@ export function TaskPrompt({ o, open }: { o: Live; open: (panel: Panel) => void 
   const goal = o.mission!
   const s = o.summary
   const risks = [
+    goal.dutyRisk &&
+      (goal.dutyRisk.exposed || goal.dutyRisk.overBudget) &&
+      (goal.dutyRisk.overBudget ? '风险超时 ' : '风险 ') +
+        goal.dutyRisk.exposure +
+        '/' +
+        goal.dutyRisk.limit +
+        's',
     goal.aftershock &&
       !goal.aftershock.inService &&
       '二次跳闸 · ' +

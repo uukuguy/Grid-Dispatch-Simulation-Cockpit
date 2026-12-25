@@ -28,8 +28,8 @@
   "transformers":[{"id":"T57","name":"星湾主变","from":"B5","to":"B7","mva":250,"r":0.003,"x":0.062}],
   "couplers":[{"id":"C45","name":"云港母联","from":"B4","to":"B5"}],
   "generators":[
-   {"id":"G1","bus":"B1","name":"云岭水电站","type":"水电","vm":1.025,"min":35,"max":270,"qmin":-95,"qmax":125,"ramp":4,"delay":2,"weight":0.6},
-   {"id":"G2","bus":"B2","name":"海湾电厂","type":"火电","vm":1.022,"min":95,"max":360,"qmin":-120,"qmax":175,"ramp":2,"delay":3,"weight":0.4},
-   {"id":"G3","bus":"B6","name":"东岬风电场","type":"风电","vm":1.016,"min":0,"max":180,"qmin":-82,"qmax":86,"ramp":5,"delay":2,"weight":0}
+   {"id":"G1","bus":"B1","name":"云岭水电站","type":"水电","vm":1.025,"voltageControl":{"min":0.99,"max":1.04},"min":35,"max":270,"qmin":-95,"qmax":125,"ramp":4,"delay":2,"weight":0.6},
+   {"id":"G2","bus":"B2","name":"海湾电厂","type":"火电","vm":1.022,"voltageControl":{"min":1,"max":1.04},"min":95,"max":360,"qmin":-120,"qmax":175,"ramp":2,"delay":3,"weight":0.4},
+   {"id":"G3","bus":"B6","name":"东岬风电场","type":"风电","vm":1.016,"voltageControl":{"min":1,"max":1.035},"min":0,"max":180,"qmin":-82,"qmax":86,"ramp":5,"delay":2,"weight":0}
   ]
 }

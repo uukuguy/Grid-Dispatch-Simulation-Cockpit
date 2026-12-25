@@ -17,7 +17,10 @@ type Page = (typeof pages)[number]['id']
 export function TrainingCenter(p: DialogProps) {
   const { o, catalog, replay, open } = p
   const challenges = catalog.courses.filter((c) => c.challenge)
-  const first: Page = !p.libraryDesk && challenges.some((c) => c.id === o.course.id) ? 'emergency' : 'library'
+  const first: Page =
+    p.panel === 'emergency' || (!p.libraryDesk && challenges.some((c) => c.id === o.course.id))
+      ? 'emergency'
+      : 'library'
   const [active, setActive] = useState<Page>(first)
   // Keep only visited panes mounted so switching modes never loses an unfinished fault script.
   const [visited, setVisited] = useState<Page[]>([first])

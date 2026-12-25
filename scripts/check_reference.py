@@ -77,6 +77,9 @@ def compare(grid):
     for check in case["cases"]:
         state = check["s"]
         net.gen["p_mw"] = [state["units"][g["id"]]["p"] for g in model["generators"]]
+        net.gen["vm_pu"] = [
+            state["units"][g["id"]].get("voltageTarget", g["vm"]) for g in model["generators"]
+        ]
         net.switch["closed"] = [not state["opened"].get(k, False) for k in switches]
         net.line["in_service"] = [not state["unavailable"].get(e["id"], False) for e in line]
         pp.runpp(

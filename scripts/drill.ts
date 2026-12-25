@@ -380,11 +380,15 @@ export function drill(
         advance(ep.s.t + 2)
         unit('G1', 134)
         unit('G3', 179)
-        unit('G2', 274)
+        if (course === 'outage' && scenario.authority.joint) {
+          // Clearing a trunk overload alone still leaves low voltage on the
+          // long urban feeders. Let the hydro unit respond before regulating it.
+          advance(ep.s.t + 2)
+          command({ kind: 'voltage', target: prefix + 'G1', pu: 1.04 }, '核对机组无功裕度和馈线末端电压')
+        } else unit('G2', 274)
         advance(ep.s.t + 30)
         if (course === 'outage' && scenario.authority.joint) {
-          // Joint feeders still see low voltage after the main thermal overload
-          // clears. Verify release of the protected circuit before restoring it.
+          // Only the repair event authorizes returning the protected line.
           advance(175)
           restore('L24')
         }
@@ -419,9 +423,14 @@ export function drill(
           acknowledge()
           close('L58:T')
           advance(ep.s.t + 2)
-          unit('G1', 134)
-          unit('G3', 179)
-          unit('G2', 274)
+          // With both northern exits open, west-side output would otherwise
+          // concentrate on L24 until repair. Use spare interchange headroom.
+          const north = damage.some((d) => d.target === prefix + 'L13')
+          // An eastern exit fault strands the wind plant behind L36. The
+          // alternative path needs a lower injection until L65 returns.
+          unit('G1', north ? 72 : 115)
+          unit('G3', north ? 179 : 70)
+          unit('G2', north ? 214 : 260)
           for (const event of scenario.events) {
             if (event.type === 'repair' && damage.some((d) => d.target === event.target)) {
               advance(event.at)
@@ -482,6 +491,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
         coverage: r.coverage,
         ens: r.metrics.ens,
         thermalSeconds: r.metrics.thermal,
+        voltageSeconds: r.metrics.voltage,
+        dutyRisk: r.mission.dutyRisk,
         decision: r.mission?.budget,
         unassessedRules: r.conditions.filter((f) => f.verdict === '无法判定').map((f) => f.rule.id),
         scores: r.scores,

@@ -176,6 +176,8 @@ function compact(i: Intent) {
       )
     case 'agc':
       return i.enabled ? num(i.mw) + ' MW' : '退出'
+    case 'voltage':
+      return num(i.pu, 3) + ' pu'
     case 'generator':
     case 'dc':
       return num(i.mw) + ' MW'

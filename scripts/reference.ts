@@ -12,7 +12,9 @@ const standby = Object.keys(s.opened).find((k) => s.opened[k] && k.endsWith(':T'
 if (!standby || !grid.edgeIndex.has(tested) || s.opened[tested + ':T'] || s.opened[tested + ':F'])
   throw Error('Invalid reference switching configuration')
 const cases = []
-for (const name of ['initial', 'one-ended', 'trip', 'transfer', 'redispatch']) {
+const steps = ['initial', 'one-ended', 'trip', 'transfer', 'redispatch']
+if (grid.model.generators.find((u) => u.id === 'G1')?.voltageControl) steps.push('voltage')
+for (const name of steps) {
   if (name === 'one-ended') s.opened[tested + ':F'] = true
   if (name === 'trip') {
     s.unavailable[tested] = true
@@ -27,6 +29,7 @@ for (const name of ['initial', 'one-ended', 'trip', 'transfer', 'redispatch']) {
     s.units.G2.p *= 0.95
     s.units.G3.p *= 1.05
   }
+  if (name === 'voltage') s.units.G1.voltageTarget = 1.04
   const r = solver.solve(s)
   if (!r.valid) throw Error(r.error)
   cases.push({

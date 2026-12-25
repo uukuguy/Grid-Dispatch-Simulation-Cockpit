@@ -18,13 +18,13 @@ import {
 } from 'lucide-react'
 import { canDispatch } from '../../engine/authority'
 import type { DialogProps } from './Dialogs'
-import { Range, SwitchButtons } from './Inspector'
+import { Range, SwitchButtons, UnitMode, VoltageEditor } from './Inspector'
 import { Modal, num, intentText, lineStatus, time } from './ui'
 import './dispatch.css'
 
 type Tab = 'generator' | 'line' | 'coupler' | 'dc' | 'agc' | 'alert' | 'orders'
 const names: Record<Tab, string> = {
-  generator: '机组有功',
+  generator: '机组调节',
   line: '线路开关',
   coupler: '母联分合',
   dc: '直流计划',
@@ -56,6 +56,7 @@ export function Dispatch(p: DialogProps) {
     }),
     [focus, pick] = useState(selected),
     [term, query] = useState('')
+  const [regulating, setRegulating] = useState('')
   const [draft, setDraft] = useState<{ id: string; value: number; previous: number }>()
   const inFlight = (id: string) => o.pending.some((a) => a.command.intent.target.split(':')[0] === id)
   const choices: Record<Tab, Item[]> = {
@@ -239,51 +240,70 @@ export function Dispatch(p: DialogProps) {
                     </button>
                   )}
                 </div>
-                <h3>{choice.name}</h3>
-                {unit && (
-                  <>
-                    <div className="miniGrid">
-                      <span>
-                        实际功率 <b>{num(unit.p)} MW</b>
-                      </span>
-                      <span>
-                        当前目标 <b>{num(unit.target)} MW</b>
-                      </span>
-                      <span>
-                        调节速率 <b>{num(unit.ramp)} MW/s</b>
-                      </span>
-                      <span>
-                        响应延迟 <b>{unit.delay} s</b>
-                      </span>
-                    </div>
-                    <div className="edit">
-                      <div className="editLabel">
-                        <strong>{dc ? '直流计划' : '有功目标'}</strong>
-                        <span>MW</span>
+                <div className="dispatchDevice">
+                  <h3>{choice.name}</h3>
+                  {gen?.voltageControl && (
+                    <UnitMode
+                      active={regulating === gen.id}
+                      toggle={(on) => setRegulating(on ? gen.id : '')}
+                    />
+                  )}
+                </div>
+                {gen?.voltageControl && regulating === gen.id ? (
+                  <VoltageEditor
+                    key={gen.id}
+                    o={o}
+                    unit={gen}
+                    readOnly={readOnly}
+                    order={order}
+                    drafting={p.drafting}
+                  />
+                ) : (
+                  unit && (
+                    <>
+                      <div className="miniGrid">
+                        <span>
+                          实际功率 <b>{num(unit.p)} MW</b>
+                        </span>
+                        <span>
+                          当前目标 <b>{num(unit.target)} MW</b>
+                        </span>
+                        <span>
+                          调节速率 <b>{num(unit.ramp)} MW/s</b>
+                        </span>
+                        <span>
+                          响应延迟 <b>{unit.delay} s</b>
+                        </span>
                       </div>
-                      <Range
-                        value={value}
-                        min={gen?.min ?? 0}
-                        max={unit.cap}
-                        disabled={disabled}
-                        set={(v) => setDraft({ id: unit.id, value: v, previous: unit.target })}
-                      />
-                    </div>
-                    {choice.restriction && (
-                      <div className="note amber">
-                        <LockKeyhole />
-                        {choice.restriction}
+                      <div className="edit">
+                        <div className="editLabel">
+                          <strong>{dc ? '直流计划' : '有功目标'}</strong>
+                          <span>MW</span>
+                        </div>
+                        <Range
+                          value={value}
+                          min={gen?.min ?? 0}
+                          max={unit.cap}
+                          disabled={disabled}
+                          set={(v) => setDraft({ id: unit.id, value: v, previous: unit.target })}
+                        />
                       </div>
-                    )}
-                    <button
-                      className="primary"
-                      disabled={disabled || Math.abs(value - unit.target) < 0.001}
-                      onClick={() => order({ kind: dc ? 'dc' : 'generator', target: unit.id, mw: value })}
-                    >
-                      <Zap />
-                      {p.drafting ? '编入方案' : '下达指令'} · {num(value)} MW
-                    </button>
-                  </>
+                      {choice.restriction && (
+                        <div className="note amber">
+                          <LockKeyhole />
+                          {choice.restriction}
+                        </div>
+                      )}
+                      <button
+                        className="primary"
+                        disabled={disabled || Math.abs(value - unit.target) < 0.001}
+                        onClick={() => order({ kind: dc ? 'dc' : 'generator', target: unit.id, mw: value })}
+                      >
+                        <Zap />
+                        {p.drafting ? '编入方案' : '下达指令'} · {num(value)} MW
+                      </button>
+                    </>
+                  )
                 )}
                 {line && (
                   <>

@@ -26,10 +26,18 @@ export function difficulty(course: Pick<Course, 'id' | 'level' | 'challenge'>, t
     ? high
       ? ((expert.riskSeconds as Record<string, number>)[course.id] ?? base.riskSeconds)
       : Math.round(base.riskSeconds * (low ? guided.riskScale : 1))
-    : undefined
+    : settings.dutyRiskSeconds[tier] + ((settings.dutyExtraSeconds as Record<string, number>)[course.id] ?? 0)
   const response = high ? expert.response[idx] : low ? guided.response : standard.response
   const hold = high ? expert.hold[idx] : low ? guided.hold : standard.hold
-  return { tier, version, orders, riskSeconds, response, hold, speed: low ? guided.speed : undefined }
+  return {
+    tier,
+    version,
+    orders,
+    riskSeconds: riskSeconds as number | undefined,
+    response,
+    hold,
+    speed: low ? guided.speed : undefined,
+  }
 }
 export type Difficulty = ReturnType<typeof difficulty>
 

@@ -222,6 +222,13 @@ function App() {
         if (res.mode === 'practice' && res.phase === 'running' && res.canPause)
           res = await call<Live>('pause', res.id, {})
         enter(res, undefined, c.actor.id)
+        // A shared link opens the picker once. It never starts or replaces a shift.
+        const link = new URL(location.href)
+        if (hosted && res.mode === 'practice' && link.searchParams.get('view') === 'emergency') {
+          setPanel('emergency')
+          link.searchParams.delete('view')
+          window.history.replaceState(window.history.state, '', link)
+        }
         if (!c.persistent) notify('临时练习 · 请在复盘档案下载备份，关闭页面后记录会丢失', 'error')
         else if (last)
           notify(

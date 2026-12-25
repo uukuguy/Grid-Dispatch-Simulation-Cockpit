@@ -35,7 +35,7 @@ export function Difficulty({
   tier: Tier
   choose: (t: Tier) => void
 }) {
-  const { hold, response, orders } = difficulty(course, tier)
+  const { hold, response, orders, riskSeconds } = difficulty(course, tier)
   const text =
     tier === 'expert'
       ? '追加跳闸与遥测中断 · ' + response + ' 秒内确认 · 限 ' + orders + ' 令'
@@ -45,7 +45,7 @@ export function Difficulty({
           : '首个扰动暂停接管 · 默认 1×'
         : course.challenge
           ? '局号决定后续扰动'
-          : '原始课程 · 自主值守'
+          : '按原场景自主值守'
   return (
     <section className="tierField">
       <div className="tierSelect" role="group" aria-label="练习难度">
@@ -61,7 +61,7 @@ export function Difficulty({
         ))}
       </div>
       <small>
-        {text} · 复稳 {hold} 秒
+        {text} · 复稳 {hold} 秒{!course.challenge && ' · 风险限 ' + riskSeconds + ' 秒'}
       </small>
     </section>
   )

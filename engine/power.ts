@@ -3,7 +3,7 @@ import { SparseBlocks } from './sparse'
 import config from '../data/config.json'
 
 export type SolverConfig = typeof config.solver
-export type Dispatch = { p: number; target: number; cap: number; online: boolean }
+export type Dispatch = { p: number; target: number; cap: number; online: boolean; voltageTarget?: number }
 export type Physical = {
   opened: Record<string, boolean>
   unavailable: Record<string, boolean>
@@ -239,7 +239,9 @@ export class ACSolver {
     for (const u of units) {
       const i = rep[grid.busIndex.get(u.bus)!]
       pv[i] = 1
-      v[i] = u.vm
+      // A voltage order changes the PV setpoint, never the observed voltage.
+      // Reactive saturation below still converts the bus to PQ for this solve.
+      v[i] = s.units[u.id].voltageTarget ?? u.vm
       specP[i] += s.units[u.id].p / base
       generation += s.units[u.id].p
     }
