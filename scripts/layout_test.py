@@ -25,7 +25,11 @@ with sync_playwright() as pw:
         page.set_viewport_size({"width": w, "height": h})
 
     def shot(name):
-        page.wait_for_timeout(550)
+        # Wait for the new layout and camera transition after viewport changes.
+        page.evaluate("""async()=>{for(let i=0;i<3;i++) await new Promise(requestAnimationFrame)
+          await Promise.all(document.getAnimations().filter(a=>a.transitionProperty==="transform" &&
+            a.effect.target.classList.contains('world')).map(a=>a.finished.catch(()=>{}))) }""")
+        page.wait_for_timeout(275)
         overlaps = page.evaluate("""()=>{
           const names = '.wireTag,.nodeBox,.province,.mapModes,.mapTools,.incident,.mobileTab,.tieChip,.stat,.pocketMission,.pocketSelection,.pocketStep'
           const a=[...document.querySelectorAll(names)].filter(e=>e.offsetWidth)

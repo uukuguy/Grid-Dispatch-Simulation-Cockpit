@@ -852,6 +852,7 @@ function LocalMap(props: MapProps) {
         {national && (
           <div className="mapModes nationalDensity" role="group" aria-label="潮流标注">
             <button
+              aria-label="重点潮流"
               title="显示直流、重载、退出及选中通道的数值"
               className={!expanded ? 'selected' : ''}
               aria-pressed={!expanded}
@@ -860,6 +861,7 @@ function LocalMap(props: MapProps) {
               重点<span>潮流</span>
             </button>
             <button
+              aria-label="全部潮流"
               title="显示全部省间通道的数值"
               className={expanded ? 'selected' : ''}
               aria-pressed={expanded}
