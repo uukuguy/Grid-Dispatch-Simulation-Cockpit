@@ -696,7 +696,11 @@ function LocalMap(props: MapProps) {
               const muted = national && !expanded && !lit.has(l.id)
               const quiet = muted && !hit
               const highlight = national && !expanded && !muted
-              const stroke = quiet ? 1.8 : lineWidth(l) + (highlight ? 1.45 : 0)
+              const stroke = quiet ? Math.max(2.85, 1.7 / scale) : lineWidth(l) + (highlight ? 2.15 : 0)
+              const cue = quiet && l.flow != null && Math.abs(l.flow) > 0.01
+              const [x, y] = at(l, 0.55),
+                [u, v] = at(l, 0.56)
+              const heading = (Math.atan2(v - y, u - x) * 180) / Math.PI + ((l.flow ?? 0) < 0 ? 180 : 0)
               const glow = !quiet && !l.open && (!national || highlight || hit || priority(l))
               const main = l.open ? '9 8' : l.hvdc ? '14 4' : undefined
               return (
@@ -708,11 +712,14 @@ function LocalMap(props: MapProps) {
                   fill="none"
                   strokeLinejoin="round"
                   strokeLinecap="round"
-                  opacity={
-                    l.e && !allowed(splitId(l.e.from)) && !allowed(splitId(l.e.to)) ? 0.2 : quiet ? 0.56 : 1
-                  }
+                  opacity={l.e && !allowed(splitId(l.e.from)) && !allowed(splitId(l.e.to)) ? 0.2 : 1}
                 >
-                  <path d={l.d} stroke="#03131d" strokeWidth={stroke + (quiet ? 3 : 5)} opacity=".77" />
+                  <path
+                    d={l.d}
+                    stroke="#03131d"
+                    strokeWidth={stroke + (quiet ? 4.2 : 5)}
+                    opacity={quiet ? '.92' : '.77'}
+                  />
                   {glow && (
                     <>
                       <path
@@ -731,10 +738,20 @@ function LocalMap(props: MapProps) {
                   )}
                   <path
                     d={l.d}
-                    stroke={quiet ? '#8dbdb8' : l.color}
+                    data-track={quiet ? 'connected' : undefined}
+                    stroke={quiet ? '#78d9c6' : l.color}
                     strokeWidth={stroke}
                     strokeDasharray={main}
                   />
+                  {cue && (
+                    <path
+                      d="M-5,-5 L5,0 -5,5"
+                      fill="#9ef3e1"
+                      stroke="#081a24"
+                      strokeWidth="1.4"
+                      transform={'translate(' + x + ' ' + y + ') rotate(' + heading + ')'}
+                    />
+                  )}
                   {glow && (
                     <path d={l.d} stroke="#edffff" strokeWidth={highlight ? 1.3 : 0.82} opacity=".79" />
                   )}
