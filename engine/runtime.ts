@@ -15,6 +15,7 @@ import {
   type Scenario,
 } from './scenario'
 import { CommandSchema } from './commands'
+import { study, StudySchema } from './planning'
 
 export type Actor = { id: string; role: 'learner' | 'instructor' | 'admin' | 'local' }
 export type Listing = {
@@ -325,6 +326,10 @@ export class Runtime {
           if (!zone && hits.length >= 60) break
         }
         return zone ? hits : hits.slice(0, 60)
+      }
+      case 'study': {
+        if (e.scenario.latency || e.exam) deny('该课程关闭推演')
+        return study(e, StudySchema.parse(data))
       }
       case 'preview': {
         const intent = CommandSchema.shape.intent.parse(data)

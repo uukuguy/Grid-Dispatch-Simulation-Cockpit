@@ -209,6 +209,7 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
     'resume',
     'finish',
     'preview',
+    'study',
     'branch',
     'inject',
     'review',

@@ -517,6 +517,12 @@ export class Episode {
         : sc.course,
       hint: this.exam ? undefined : sc.hint,
       canPause: this.canPause,
+      canStudy:
+        !this.exam &&
+        !sc.latency &&
+        !ended(now) &&
+        now.phase !== 'exception' &&
+        !Object.values(f.s.physical.missing).some(Boolean),
       canStep: !this.exam || sc.config.exam.allowStep,
       canRate: !this.exam || sc.config.exam.allowRate,
       areas: sc.model.areas,
@@ -564,11 +570,27 @@ export class Episode {
     }
     return out
   }
-  preview(intent: Intent) {
-    if (this.exam || this.end) throw Error('当前模式禁止预演')
-    const priv = { ...this.scenario, events: [] }
+  // Start from the measured present. Freeze external inputs, including load
+  // forecasts. Pending actions, ramping, AGC and intrinsic protection still run.
+  studyCopy() {
+    if (this.exam || this.end || this.s.phase === 'exception' || this.scenario.latency)
+      throw Error('当前模式禁止预演')
+    if (Object.values(this.s.physical.missing).some(Boolean)) throw Error('量测不完整，暂停推演')
+    const { t, weather } = this.s
+    const priv = {
+      ...this.scenario,
+      events: [],
+      weather: [[t, weather.temp, weather.wind]],
+      curve: [[t, interpolate(this.scenario.curve, t)]],
+    }
     const temp = new Episode(priv, this.id, [this.current])
     temp.s.injected = []
+    temp.s.cursor = 0
+    temp.s.phase = 'paused'
+    return temp
+  }
+  preview(intent: Intent) {
+    const temp = this.studyCopy()
     const cmd = temp.command({
       id: crypto.randomUUID(),
       version: temp.s.v,

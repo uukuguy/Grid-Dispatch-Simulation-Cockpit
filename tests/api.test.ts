@@ -61,6 +61,7 @@ test('HTTP, WS, review permissions, restart and immutable exam branch', async (t
     branch: { v: 0 },
     inject: { at: 1, type: 'trip', target: 'L12' },
     preview: { kind: 'generator', target: 'G1', mw: 80 },
+    study: { version: 0, steps: [{ kind: 'generator', target: 'G1', mw: 80 }] },
   })) {
     assert.equal((await post(base + k, alice, op)).statusCode, 403, k)
   }
