@@ -8,3 +8,12 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Local runtime, tools and generated results
+var/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+*.tsbuildinfo
+.env*
+/art/renders/

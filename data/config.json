@@ -1,0 +1,9 @@
+{
+ "version":"training-1.0","step":5,"duration":600,"speeds":[1,2,5,10,30],"speed":5,
+ "breakerDelay":2,"couplerDelay":3,"agcDelay":2,"controlPeriod":5,
+ "solver":{"tolerance":1e-8,"iterations":16,"qPasses":5,"timeoutMs":8000},
+ "limits":{"vmin":0.95,"vmax":1.05,"emergencyMin":0.90,"emergencyMax":1.10,"thermal":100,"emergency":120,"allowedSeconds":60,"reserve":85,"balanceTolerance":0.01},
+ "scoring":{"thermalSeconds":180,"voltageSeconds":160,"exchangeSeconds":150,"outageSeconds":120,"reserveSeconds":300,"rulePoints":15,"responseSeconds":90,"version":"training-S1"},
+ "weather":{"wind":8.2,"temp":26.8,"hazardHourly":48,"windowSeconds":140,"windMultiplier":1.7,"repairSeconds":165},
+ "exam":{"allowPause":false,"allowRate":false,"allowStep":false}
+}

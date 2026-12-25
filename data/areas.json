@@ -1,0 +1,10 @@
+[
+ {"id":"A0","name":"云港","scale":4,"bias":1.00,"pattern":"ring","type":"沿海负荷中心","x":0.72,"y":0.57},
+ {"id":"A1","name":"岚川","scale":3.3,"bias":0.93,"pattern":"tree","type":"水电外送","x":0.27,"y":0.60},
+ {"id":"A2","name":"朔原","scale":4.1,"bias":0.89,"pattern":"comb","type":"风电汇集","x":0.42,"y":0.19},
+ {"id":"A3","name":"星岚","scale":4.6,"bias":1.08,"pattern":"mesh","type":"都市受端","x":0.86,"y":0.31},
+ {"id":"A4","name":"安澜","scale":3.2,"bias":1.01,"pattern":"mesh","type":"工业负荷","x":0.47,"y":0.46},
+ {"id":"A5","name":"南屿","scale":3.6,"bias":1.04,"pattern":"ring","type":"滨海受端","x":0.51,"y":0.82},
+ {"id":"A6","name":"雪原","scale":3.0,"bias":0.90,"pattern":"tree","type":"西部基地","x":0.13,"y":0.32},
+ {"id":"A7","name":"北辰","scale":3.2,"bias":0.99,"pattern":"comb","type":"调峰基地","x":0.63,"y":0.25}
+]

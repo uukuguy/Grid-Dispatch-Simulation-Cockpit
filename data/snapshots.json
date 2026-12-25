@@ -1,0 +1,5 @@
+[
+ {"id":"evening","name":"晚高峰","version":"S-1","timestamp":"2026-08-14T19:30:00+08:00","factor":1,"output":{"G1":172,"G2":268,"G3":104},"opened":["L58:T"],"tagged":[],"local":[]},
+ {"id":"night","name":"夜间低谷","version":"S-1","timestamp":"2026-08-15T02:15:00+08:00","factor":0.72,"output":{"G1":121,"G2":178,"G3":92},"opened":["L58:T"],"tagged":[],"local":["L12:F"]},
+ {"id":"peak","name":"迎峰度夏","version":"S-1","timestamp":"2026-08-16T18:40:00+08:00","factor":1.12,"output":{"G1":208,"G2":300,"G3":97},"opened":["L58:T"],"tagged":["L12"],"local":[]}
+]

@@ -1,0 +1,35 @@
+{
+  "version":"CN-SYN-1.0","baseMva":100,"timezone":"Asia/Shanghai","source":"潮境合成教学模型 · 示例限额",
+  "boundary":{"id":"EX9","bus":"B9","vm":1.02,"min":-180,"max":260,"qmin":-240,"qmax":250},
+  "buses":[
+    {"id":"B1","name":"云岭水电站","region":"西岭","kv":220,"demand":26,"critical":false},
+    {"id":"B2","name":"海湾电厂","region":"西岭","kv":220,"demand":22,"critical":false},
+    {"id":"B3","name":"北川变电站","region":"北川","kv":220,"demand":126,"critical":false},
+    {"id":"B4","name":"云港枢纽 Ⅰ","region":"中枢","kv":220,"demand":56,"critical":false},
+    {"id":"B5","name":"云港枢纽 Ⅱ","region":"中枢","kv":220,"demand":24,"critical":false},
+    {"id":"B6","name":"东岬风电场","region":"东岬","kv":220,"demand":16,"critical":false},
+    {"id":"B7","name":"星湾城区","region":"东岬","kv":110,"demand":186,"critical":true},
+    {"id":"B8","name":"南港工业区","region":"南港","kv":220,"demand":154,"critical":false},
+    {"id":"B9","name":"西南联络站","region":"南港","kv":220,"demand":38,"critical":false}
+  ],
+  "lineParameters":{"r":0.047,"x":0.38,"c":10.2},
+  "lines":[
+    {"id":"L13","name":"云北线","from":"B1","to":"B3","km":68,"ka":0.53},
+    {"id":"L12","name":"云湾线","from":"B1","to":"B2","km":49,"ka":0.46},
+    {"id":"L36","name":"北岬线","from":"B3","to":"B6","km":71,"ka":0.40},
+    {"id":"L34","name":"北枢线","from":"B3","to":"B4","km":47,"ka":0.304},
+    {"id":"L24","name":"湾枢线","from":"B2","to":"B4","km":58,"ka":0.59},
+    {"id":"L65","name":"东枢线","from":"B6","to":"B5","km":73,"ka":0.36},
+    {"id":"L29","name":"湾南线","from":"B2","to":"B9","km":45,"ka":0.48},
+    {"id":"L98","name":"南港线","from":"B9","to":"B8","km":62,"ka":0.65},
+    {"id":"L48","name":"枢港线","from":"B4","to":"B8","km":52,"ka":0.38},
+    {"id":"L58","name":"港城备用线","from":"B5","to":"B8","km":49,"ka":0.57}
+  ],
+  "transformers":[{"id":"T57","name":"星湾主变","from":"B5","to":"B7","mva":250,"r":0.003,"x":0.062}],
+  "couplers":[{"id":"C45","name":"云港母联","from":"B4","to":"B5"}],
+  "generators":[
+   {"id":"G1","bus":"B1","name":"云岭水电站","type":"水电","vm":1.025,"min":35,"max":270,"qmin":-95,"qmax":125,"ramp":4,"delay":2,"weight":0.6},
+   {"id":"G2","bus":"B2","name":"海湾电厂","type":"火电","vm":1.022,"min":95,"max":360,"qmin":-120,"qmax":175,"ramp":2,"delay":3,"weight":0.4},
+   {"id":"G3","bus":"B6","name":"东岬风电场","type":"风电","vm":1.016,"min":0,"max":180,"qmin":-82,"qmax":86,"ramp":5,"delay":2,"weight":0}
+  ]
+}

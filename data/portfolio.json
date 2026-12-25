@@ -1,0 +1,93 @@
+[
+  {
+    "id": "harbor",
+    "name": "云港沿海电网",
+    "short": "云港",
+    "type": "港城环网",
+    "buses": 2304,
+    "pattern": "ring",
+    "seed": 137,
+    "block": 18,
+    "kv": 35,
+    "length": 1,
+    "description": "沿海双环，港区重载与城市保供并存。"
+  },
+  {
+    "id": "valley",
+    "name": "岚川水电集群",
+    "short": "岚川",
+    "type": "山地辐射网",
+    "buses": 1536,
+    "pattern": "tree",
+    "seed": 427,
+    "block": 21,
+    "kv": 110,
+    "length": 1.35,
+    "description": "长距离水电送出，径向山谷负荷，故障隔离后缺少旁路。"
+  },
+  {
+    "id": "plains",
+    "name": "朔原风电基地",
+    "short": "朔原",
+    "type": "风电汇集网",
+    "buses": 4096,
+    "pattern": "comb",
+    "seed": 171,
+    "block": 27,
+    "kv": 35,
+    "length": 1.2,
+    "description": "集中式风电与梳状集电走廊，关注波动与备用不足。"
+  },
+  {
+    "id": "metro",
+    "name": "星岚都市圈",
+    "short": "星岚",
+    "type": "高密度网格",
+    "buses": 12000,
+    "pattern": "mesh",
+    "seed": 338,
+    "block": 36,
+    "kv": 35,
+    "length": 0.75,
+    "description": "多联络城市配电网，密集交叉供电，检验潮流转移。"
+  },
+  {
+    "id": "union",
+    "name": "瀚海互联电网",
+    "short": "瀚海",
+    "type": "国调 · 八省互联",
+    "buses": 50000,
+    "pattern": "national",
+    "seed": 901,
+    "block": 52,
+    "kv": 35,
+    "length": 0.95,
+    "description": "八省交直流互联，跨区断面和直流双极闭锁后的省间支援。"
+  },
+  {
+    "id": "county",
+    "name": "临海地区网",
+    "short": "临海",
+    "type": "地调 · 双环",
+    "buses": 180,
+    "pattern": "ring",
+    "seed": 137,
+    "block": 8,
+    "kv": 35,
+    "length": 1,
+    "description": "沿海双环，港区重载与城市保供并存。"
+  },
+  {
+    "id": "lab",
+    "name": "九母线校核网",
+    "short": "校核",
+    "type": "核心拓扑",
+    "buses": 9,
+    "pattern": "none",
+    "seed": 137,
+    "block": 1,
+    "kv": 35,
+    "length": 1,
+    "description": "保留骨干、母联与主变，方便手工核对。"
+  }
+]
