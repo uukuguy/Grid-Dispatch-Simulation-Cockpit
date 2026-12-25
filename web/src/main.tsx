@@ -30,7 +30,7 @@ import { deskContext, provinceIndex } from './province'
 import { places } from './Territory'
 import { Inspector } from './Inspector'
 import { Header, Footer, Stats, EventStrip, type Notice } from './Hud'
-import { time, num, pictures, busMap, lineStatus } from './ui'
+import { time, num, pictures, generatorPicture, busMap, lineStatus } from './ui'
 import { Brand, Modal, IconButton, type Panel, type View, splitId, prefix, nameOf, intentText } from './ui'
 import { Dialogs } from './Dialogs'
 import { sound } from './audio'
@@ -78,7 +78,7 @@ function Pocket({
   const line = o.network.edges.find((x) => x.id === selected)
   const dc = o.dc.find((x) => x.id === selected)
   const key = splitId(selected)
-  const picture = pictures[busMap[key] ?? key] ?? pictures.B9
+  const picture = pictures[gen ? generatorPicture(gen.type) : (busMap[key] ?? key)] ?? pictures.B9
   const bus = o.network.buses.find((x) => x.id === selected)
   const m = gen || dc
   const info = m

@@ -18,6 +18,8 @@ import {
 import type { Live } from '../../engine/runtime'
 import type { Intent } from '../../engine/commands'
 import type { EdgeView } from '../../engine/instruments'
+import solarTower from './art/Bcsp.webp'
+import solarArray from './art/Bpv.webp'
 import hydro from './art/B1.webp'
 import coal from './art/B2.webp'
 import north from './art/B3.webp'
@@ -27,7 +29,16 @@ import city from './art/B7.webp'
 import port from './art/B8.webp'
 import inter from './art/B9.webp'
 
+export function generatorPicture(type: string) {
+  if (type === '光热') return 'Bcsp'
+  if (type === '光伏') return 'Bpv'
+  if (/风/.test(type)) return 'B6'
+  if (/水|抽蓄/.test(type)) return 'B1'
+  return 'B2'
+}
 export const pictures: Record<string, string> = {
+  Bcsp: solarTower,
+  Bpv: solarArray,
   B1: hydro,
   B2: coal,
   B3: north,

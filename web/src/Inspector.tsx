@@ -40,6 +40,7 @@ import {
   IconButton,
   nodeTitle,
   pictures,
+  generatorPicture,
   busMap,
   num,
   time,
@@ -415,11 +416,7 @@ export function Inspector({
   const go = () => open('chart')
   const assoc = o.alarms.find((a) => a.acked === null && (a.target === selected || a.target === bus))
   const idPic = unit
-    ? /风/.test(unit.type)
-      ? 'B6'
-      : /水|抽蓄/.test(unit.type)
-        ? 'B1'
-        : 'B2'
+    ? generatorPicture(unit.type)
     : /^U/.test(bus) || splitId(bus) === 'B9'
       ? 'B9'
       : b?.critical
