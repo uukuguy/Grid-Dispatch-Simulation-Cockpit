@@ -78,12 +78,13 @@ export type DialogProps = BaseProps & {
   readOnly: boolean
   zone: string
   group: string
+  focusedAsset: string
   replay: boolean
   start: (options: Create, director?: Director) => void
   archive: (id: string, finished: boolean) => void
   branch: (v: number) => void
   select: (id: string) => void
-  net: (id: string, group?: string) => void
+  net: (id: string, group?: string, asset?: string) => void
   run: (op: string, data?: unknown) => void
   seek: (v: number) => void
   send: (i: Intent, ticket: string, reason: string, advance: boolean) => void

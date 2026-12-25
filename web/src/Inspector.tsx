@@ -199,6 +199,86 @@ function Links({ o, items, select }: { o: Live; items: EdgeView[]; select: Props
     </div>
   )
 }
+function Province({ o, index, select }: Pick<Props, 'o' | 'select'> & { index: number }) {
+  const area = o.areas[index]
+  if (!area) return null
+  const pre = index ? area.id + '-' : ''
+  const groups = Object.entries(o.zones)
+    .filter(([key]) => prefix(key) === pre && /^B/.test(splitId(key)))
+    .map(([, z]) => z)
+  const units = o.units.filter((u) => prefix(u.id) === pre)
+  const demand = groups.reduce((n, z) => n + z.demand, 0)
+  const unknown = !o.summary.valid || groups.some((z) => z.unknown > 0)
+  const production = unknown ? null : units.reduce((n, u) => n + (u.p ?? 0), 0)
+  const imported = o.network.edges.find((e) => e.id === 'TU' + index)?.pt
+  const reserve = unknown ? null : units.reduce((n, u) => n + (u.connected ? u.cap - (u.p ?? 0) : 0), 0)
+  return (
+    <div className="areaInspector">
+      <button className="areaTitle" onClick={() => select(pre + 'G2')}>
+        <b>{area.name}省</b>
+        <span>{area.type}</span>
+        <ArrowUpRight size={17} />
+      </button>
+      <div className="metrics">
+        <Metric label="省内负荷" value={num(demand, 0)} unit="MW" />
+        <Metric label="省内出力" value={num(production, 0)} unit="MW" />
+        <Metric label="上调备用" value={num(reserve, 0)} unit="MW" />
+      </div>
+      <div className="miniGrid">
+        <span>
+          省侧{imported == null ? '交换' : imported <= 0 ? '受入' : '送出'}{' '}
+          <b>{num(imported == null ? null : Math.abs(imported))} MW</b>
+        </span>
+        <span>
+          失供 <b>{num(unknown ? null : groups.reduce((n, z) => n + z.unserved, 0))} MW</b>
+        </span>
+      </div>
+      <div className="links">
+        {units.map((u) => (
+          <button key={u.id} onClick={() => select(u.id)}>
+            <span>
+              <i className={u.connected ? 'mint' : 'red'} />
+              {u.name.split(' · ').at(-1)}
+            </span>
+            <span>
+              {num(u.p, 0)} MW <ChevronRight />
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+function sectionPower(o: Live, id: string, sign: number) {
+  const edge = o.network.edges.find((e) => e.id === id)
+  const value = edge
+    ? edge.unavailable || !edge.positions.every(Boolean)
+      ? 0
+      : edge.p
+    : o.dc.find((d) => d.id === id)?.p
+  return value == null || !o.summary.valid ? null : value * sign
+}
+function TransferLinks({ o, select, selected }: Pick<Props, 'o' | 'selected' | 'select'>) {
+  return (
+    <div className="transferLinks">
+      <strong>
+        监视断面 <small>MW</small>
+      </strong>
+      {o.sections.map((s) => (
+        <button key={s.id} onClick={() => select(s.id)} className={selected === s.id ? 'active' : ''}>
+          <span>{s.name}</span>
+          <span className={toneFor(s.flow == null ? null : Math.abs(s.flow), s.limit)}>
+            {num(s.flow, 0)} <small>/ {num(s.limit, 0)}</small> <ChevronRight />
+          </span>
+          <i
+            className={toneFor(s.flow == null ? null : Math.abs(s.flow), s.limit)}
+            style={{ width: (s.flow == null ? 0 : Math.min(100, (Math.abs(s.flow) / s.limit) * 100)) + '%' }}
+          />
+        </button>
+      ))}
+    </div>
+  )
+}
 export function Inspector({ o, selected, select, open, order, readOnly, net }: Props) {
   const key = splitId(selected),
     bus = prefix(selected) + (busMap[key] ?? key)
@@ -206,6 +286,8 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
   const b = o.network.buses.find((x) => x.id === bus)
   const e = o.network.edges.find((x) => x.id === selected)
   const dc = o.dc.find((d) => d.id === selected)
+  const section = o.sections.find((x) => x.id === selected)
+  const prov = selected.match(/^T?U(\d)$/)?.[1]
   const known = b || e || dc
   const asset = unit || dc
   const isAgc = unit && o.agc.enabled && o.agc.weights[unit.id] > 0
@@ -236,22 +318,28 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
         ? '缺测'
         : !o.summary.valid
           ? '未知'
-          : !b && e?.unavailable
-            ? '故障退出'
-            : b?.supply === 0
-              ? '失电'
-              : b?.supply === 2
-                ? '孤岛未验证'
-                : asset && !asset.online
-                  ? '已退出'
-                  : e
-                    ? lineStatus(e)
-                    : '运行中'
-  const title = (known?.name ?? '省间断面').split(' · ').at(-1)
+          : section
+            ? section.flow == null
+              ? '未知'
+              : Math.abs(section.flow) > section.limit
+                ? '断面超限'
+                : '限额内'
+            : !b && e?.unavailable
+              ? '故障退出'
+              : b?.supply === 0
+                ? '失电'
+                : b?.supply === 2
+                  ? '孤岛未验证'
+                  : asset && !asset.online
+                    ? '已退出'
+                    : e
+                      ? lineStatus(e)
+                      : '运行中'
+  const title = (known?.name ?? section?.name ?? '监视断面').split(' · ').at(-1)
   const linked = o.network.edges.filter((l) => l.from === bus || l.to === bus)
   const go = () => open('chart')
   const assoc = o.alarms.find((a) => a.acked === null && (a.target === selected || a.target === bus))
-  const idPic = splitId(bus) === 'B5' ? 'B4' : splitId(bus)
+  const idPic = /^U/.test(bus) ? 'B9' : splitId(bus) === 'B5' ? 'B4' : splitId(bus)
   const activeKey = asset?.id ?? selected
   const latest = o.receipts.find((a) => a.command.intent.target.split(':')[0] === activeKey)
   const min = unit?.min ?? 0
@@ -307,22 +395,28 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
               <div className="deviceId">
                 {unit?.id ?? selected} <i>/</i>{' '}
                 {b
-                  ? nodeTitle[idPic]
-                  : dc
-                    ? '直流输电'
-                    : e?.kind === 'transformer'
-                      ? '变压器'
-                      : e?.kind === 'coupler'
-                        ? '母联开关'
-                        : '交流线路'}
+                  ? prov !== undefined
+                    ? '换流枢纽'
+                    : idPic === 'B9' && o.areas.length
+                      ? '省间联络'
+                      : nodeTitle[idPic]
+                  : section
+                    ? '监视断面'
+                    : dc
+                      ? '直流输电'
+                      : e?.kind === 'transformer'
+                        ? '变压器'
+                        : e?.kind === 'coupler'
+                          ? '母联开关'
+                          : '交流线路'}
               </div>
               <h2>{title}</h2>
               <b
                 className={
                   'state ' +
-                  (['运行中', '已合闸'].includes(quality)
+                  (['运行中', '已合闸', '限额内'].includes(quality)
                     ? 'mint'
-                    : /失电|故障|过载|退出/.test(quality)
+                    : /失电|故障|过载|退出|超限/.test(quality)
                       ? 'red'
                       : 'amber')
                 }
@@ -350,6 +444,7 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
               <strong>确认</strong>
             </button>
           )}
+          {prov !== undefined && <Province o={o} index={Number(prov)} select={select} />}
           {asset && (
             <>
               <div className="readingRow">
@@ -383,6 +478,16 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                   </>
                 )}
               </div>
+              {dc && (
+                <div className="terminalNames hvdc">
+                  {[dc.from, dc.to].map((k) => (
+                    <button key={k} onClick={() => select('T' + k)}>
+                      {o.areas[Number(k[1])].name}省<small>{k}</small>
+                    </button>
+                  ))}
+                  <ArrowRight />
+                </div>
+              )}
               {unit && (
                 <button className="trendLink" onClick={go}>
                   <Activity />
@@ -462,7 +567,7 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                       电压 <b>{num(b.vm, 3)} pu</b>
                     </span>
                     <span>
-                      失供 <b>{num(zone.unserved)} MW</b>
+                      失供 <b>{num(zone.unknown || !o.summary.valid ? null : zone.unserved)} MW</b>
                     </span>
                   </div>
                   <button className="trendLink" onClick={go}>
@@ -482,11 +587,13 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                   />
                 </div>
               )}
-              <button className="agcLink more" onClick={() => net(bus)}>
-                <Waypoints />
-                区域接线<span>{zone.count.toLocaleString()} 母线</span>
-                <ChevronRight />
-              </button>
+              {zone.groups > 0 && (
+                <button className="agcLink more" onClick={() => net(bus)}>
+                  <Waypoints />
+                  区域接线<span>{zone.count.toLocaleString()} 母线</span>
+                  <ChevronRight />
+                </button>
+              )}
               <button
                 className="linksTitle"
                 aria-expanded={details || !unit}
@@ -541,24 +648,34 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
               )}
             </>
           )}
+          {known && o.areas.length > 0 && <TransferLinks o={o} select={select} selected={selected} />}
           {!known && (
             <>
               <p className="note">监视跨区输电与外部交换，限额来自教学模型。</p>
-              {o.sections.map((sec) => (
-                <div key={sec.id} className="edit">
-                  <div className="editLabel">
-                    <strong>{sec.name}</strong>
-                    {num(sec.flow)} / {sec.limit} MW
+              {o.sections
+                .filter((sec) => sec.id === selected)
+                .map((sec) => (
+                  <div key={sec.id} className="edit">
+                    <div className="editLabel">
+                      <strong>{sec.name}</strong>
+                      {num(sec.flow)} / {sec.limit} MW
+                    </div>
+                    {sec.terms.map((a) => (
+                      <button className="agcLink" key={a.edge} onClick={() => select(a.edge)}>
+                        {a.sign > 0 ? <ArrowUpRight /> : <ArrowDownRight />}
+                        {nameOf(o, a.edge)}
+                        <span>{num(sectionPower(o, a.edge, a.sign), 0)} MW</span>
+                        <ChevronRight />
+                      </button>
+                    ))}
                   </div>
-                  {sec.terms.map((a) => (
-                    <button className="agcLink" key={a.edge} onClick={() => select(a.edge)}>
-                      {a.sign > 0 ? <ArrowUpRight /> : <ArrowDownRight />}
-                      {nameOf(o, a.edge)}
-                      <ChevronRight />
-                    </button>
-                  ))}
-                </div>
-              ))}
+                ))}
+              {o.areas.length > 0 && (
+                <>
+                  <Province o={o} index={0} select={select} />
+                  <TransferLinks o={o} select={select} selected={selected} />
+                </>
+              )}
             </>
           )}
         </div>

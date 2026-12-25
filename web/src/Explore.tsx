@@ -45,7 +45,7 @@ export function SearchBox({ o, open, select, net, home }: DialogProps) {
         call<Hit[]>('search', o.id, { q: q.trim() })
           .then((hits) => {
             if (!live) return
-            const units = [...o.units, ...o.dc]
+            const units = [...o.units, ...o.dc, ...o.sections]
               .filter((a) => (a.name + a.id).toLowerCase().includes(q.trim().toLowerCase()))
               .map((u) => ({ id: u.id, name: u.name, group: 'core', zone: '' }))
             const items = [...units, ...hits]
@@ -64,7 +64,7 @@ export function SearchBox({ o, open, select, net, home }: DialogProps) {
       open(null)
       home()
       select(h.id)
-    } else net(h.zone, h.group)
+    } else net(h.zone, h.group, h.id)
   }
   return (
     <Modal title="设备搜索" kicker={num(o.profile.buses, 0) + ' BUSES'} close={() => open(null)}>
@@ -199,7 +199,7 @@ export function Detail(p: DialogProps) {
   const [gid, set] = useState(group),
     [list, show] = useState<Hit[]>([]),
     [d, change] = useState<Page>()
-  const [selected, focus] = useState(''),
+  const [selected, focus] = useState(p.focusedAsset),
     [err, fail] = useState('')
   useEffect(() => {
     void call<Hit[]>('search', o.id, { zone })

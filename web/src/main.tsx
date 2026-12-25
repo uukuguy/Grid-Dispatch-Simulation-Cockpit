@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import {
   AlertTriangle,
@@ -27,6 +28,7 @@ import { call, subscribe, offline } from './client'
 import GridMap from './Map'
 import { Inspector } from './Inspector'
 import { Header, Footer, Stats, EventStrip, type Notice } from './Hud'
+import { time, num, pictures, busMap, lineStatus } from './ui'
 import { Brand, Modal, IconButton, type Panel, type View, splitId, prefix, nameOf, intentText } from './ui'
 import { Dialogs } from './Dialogs'
 import { sound } from './audio'
@@ -53,6 +55,69 @@ function save(key: string, x: string) {
     /* session only */
   }
 }
+function Pocket({
+  o,
+  selected,
+  control,
+  guide,
+}: {
+  o: Live
+  selected: string
+  control: () => void
+  guide: () => void
+}) {
+  const gen = o.units.find((x) => x.id === selected || x.bus === selected)
+  const line = o.network.edges.find((x) => x.id === selected)
+  const dc = o.dc.find((x) => x.id === selected)
+  const key = splitId(selected)
+  const picture = pictures[busMap[key] ?? key] ?? pictures.B9
+  const bus = o.network.buses.find((x) => x.id === selected)
+  const m = gen || dc
+  const info = m
+    ? m.online
+      ? num(m.p) + ' MW  /  目标 ' + num(m.target) + ' MW'
+      : '设备退出'
+    : line
+      ? lineStatus(line) + ' · ' + num(line.loading) + '%'
+      : bus
+        ? num(bus.vm, 3) + ' pu · ' + bus.kv + ' kV'
+        : o.profile.name
+  return (
+    <>
+      <button className="pocketMission" onClick={guide}>
+        <div>
+          <strong>{o.course.title}</strong>
+          <span>{o.course.goal}</span>
+        </div>
+        <div>
+          <b>
+            {time(o.t)} <small>/ {time(o.duration)}</small>
+          </b>
+          <span>
+            {o.phase === 'running'
+              ? '运行中'
+              : o.phase === 'paused'
+                ? '已暂停'
+                : o.phase === 'exception'
+                  ? '求解异常'
+                  : '已结束'}{' '}
+            · {o.mode === 'exam' ? '考核' : '练习'}
+          </span>
+        </div>
+      </button>
+      <button className="pocketSelection" onClick={control}>
+        <img src={picture} alt="" />
+        <div>
+          <strong>{nameOf(o, selected)}</strong>
+          <span>{info}</span>
+        </div>
+        <b>
+          设备控制 <ChevronRight size={14} />
+        </b>
+      </button>
+    </>
+  )
+}
 function App() {
   const [catalog, setCatalog] = useState<Catalog>()
   const [live, setLive] = useState<Live>(),
@@ -68,7 +133,8 @@ function App() {
   const [panel, setPanel] = useState<Panel>(null),
     [intent, setIntent] = useState<Intent>()
   const [zone, setZone] = useState('B2'),
-    [group, setGroup] = useState('')
+    [group, setGroup] = useState(''),
+    [focusedAsset, setFocusedAsset] = useState('')
   const [toast, say] = useState<{ msg: string; type: string }>(),
     noticeTimer = useRef(0)
   const [motion, setMotion] = useState(
@@ -186,11 +252,12 @@ function App() {
       !o.sections.some((s) => s.id === id)
     ) {
       const match = id.match(/^(?:F|T)?((?:A\d-)?B\d+)D(\d+)/)
-      if (match) net(match[1], match[1] + 'D' + match[2])
+      if (match) net(match[1], match[1] + 'D' + match[2], id)
       return
     }
     if (focus) {
-      if (/^(D\d|X|TU|U\d)/.test(id)) setView('national')
+      if (o.areas.length && (/^(D\d|X|TU|U\d)/.test(id) || o.sections.some((s) => s.id === id)))
+        setView('national')
       else if (!o.sections.some((s) => s.id === id)) {
         if (view === 'national') setView('scene')
         setArea(prefix(id))
@@ -200,7 +267,20 @@ function App() {
     setMobile(true)
     if (audio) sound('tap')
   }
-  function net(zone: string, group = '') {
+  function changeView(next: View) {
+    if (next === 'national' && view !== 'national') {
+      setSelected('TU' + (area ? area[1] : '0'))
+    } else if (view === 'national' && next !== 'national') {
+      const id = selected.match(/^T?U(\d)$/)?.[1]
+      const region = id ? (id === '0' ? '' : 'A' + id + '-') : area
+      setArea(region)
+      setSelected(region + 'G2')
+    }
+    setView(next)
+    setMobile(false)
+  }
+  function net(zone: string, group = '', asset = '') {
+    setFocusedAsset(asset)
     setGroup(group)
     setZone(zone)
     open('net')
@@ -375,6 +455,13 @@ function App() {
       </div>
     )
   const shared = { o, catalog, open, notify }
+  const notice = toast && (
+    <div className={'toast ' + toast.type} role="status">
+      {toast.type === 'error' ? <AlertTriangle /> : toast.type === 'ok' ? <Check /> : <Info />}
+      {toast.msg}
+    </div>
+  )
+  const modal = panel && document.querySelector('dialog[open]')
   return (
     <div className={'app ' + (motion ? '' : 'quiet ') + (past ? 'past ' : '') + (mobile ? 'mobileOpen' : '')}>
       <Header
@@ -400,29 +487,44 @@ function App() {
               {...{
                 o,
                 view,
-                setView,
+                setView: changeView,
                 area,
                 setArea,
                 selected,
                 select,
                 open,
-                motionOn: motion,
+                motionOn: motion && !panel,
                 filter,
                 reset,
               }}
             />
             <Stats o={o} open={open} />
+            <Pocket o={o} selected={selected} control={() => setMobile(true)} guide={() => open('guide')} />
             {!up && <div className="networkIssue">连接中断 · 保留 v{o.version}，正在获取完整快照</div>}
             {busy && <div className="loadingBar" />}
+            {o.phase === 'paused' && o.canStep && !past && (
+              <button
+                className="pocketStep"
+                disabled={readOnly}
+                onClick={() => run('advance', { seconds: 30 })}
+              >
+                推进 30 秒
+              </button>
+            )}
             <button className="mobileTab" onClick={() => setMobile(!mobile)}>
               <PanelRight />
-              {mobile ? '返回沙盘' : nameOf(o, selected)}
+              {mobile ? '返回沙盘' : nameOf(o, selected).split(' · ').at(-1)}
             </button>
           </div>
           <EventStrip {...{ o, open, select, order, readOnly }} />
         </div>
         {mobile && (
           <button aria-label="关闭设备栏" className="mobileCover" onClick={() => setMobile(false)} />
+        )}
+        {mobile && (
+          <button className="closeSide" aria-label="收起操作面板" onClick={() => setMobile(false)}>
+            <X />
+          </button>
         )}
         <Inspector {...{ o, selected, select, open, readOnly, order, net }} />
       </main>
@@ -460,6 +562,7 @@ function App() {
             net,
             zone,
             group,
+            focusedAsset,
             branch,
             seek,
             report,
@@ -477,12 +580,7 @@ function App() {
           }}
         />
       )}
-      {toast && (
-        <div className={'toast ' + toast.type} role="status">
-          {toast.type === 'error' ? <AlertTriangle /> : toast.type === 'ok' ? <Check /> : <Info />}
-          {toast.msg}
-        </div>
-      )}
+      {notice && (modal ? createPortal(notice, modal) : notice)}
     </div>
   )
 }

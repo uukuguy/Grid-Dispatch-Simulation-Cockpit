@@ -26,7 +26,11 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import layout from '../../data/layout.json'
-import art from './art/harbor.webp'
+import harbor from './art/harbor.webp'
+import atlas from './art/atlas.webp'
+import valley from './art/valley.webp'
+import plains from './art/plains.webp'
+import metro from './art/metro.webp'
 import motion from './scene.json'
 import type { Live } from '../../engine/runtime'
 import type { EdgeView } from '../../engine/instruments'
@@ -52,6 +56,7 @@ type Path = {
   color: string
   id: string
   e?: EdgeView
+  loading: number | null
   flow: number | null
   open: boolean
   selected: boolean
@@ -69,8 +74,13 @@ const offsets: Record<string, XY> = {
   L48: [-54, 14],
   L58: [51, -12],
   T57: [5, -33],
-  D10: [5, -210],
-  D23: [0, -104],
+  D10: [5, 166],
+  D23: [0, -204],
+  X05: [85, 47],
+  X45: [-61, 0],
+  X51: [-50, 36],
+  X16: [-43, 6],
+  X30: [47, 21],
 }
 const loc = layout as Record<string, number[]>
 const tint = { mint: '#51f6cd', cyan: '#54daff', amber: '#ffbd56', red: '#ff6357', off: '#98a9b8' }
@@ -79,7 +89,20 @@ const at = ({ a, b, c }: Path, t: number): XY => [
   (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1],
 ]
 const tagAt = (id: string) =>
-  (({ L12: 0.56, L48: 0.63, L29: 0.69, L65: 0.61, L34: 0.56 }) as Record<string, number>)[splitId(id)] ?? 0.5
+  (
+    ({
+      L12: 0.56,
+      L48: 0.63,
+      L29: 0.69,
+      L65: 0.61,
+      L34: 0.56,
+      D10: 0.58,
+      D23: 0.53,
+      X45: 0.48,
+      X05: 0.4,
+      X14: 0.499,
+    }) as Record<string, number>
+  )[splitId(id)] ?? 0.5
 const lineWidth = (e: Path) => (e.selected ? 4.6 : e.open ? 1.9 : 3.1)
 const colors: Record<string, string> = {
   B1: '#4ae4ff',
@@ -141,6 +164,7 @@ function paths(o: Live, view: View, area: string, selected: string, points: Reco
       c,
       color,
       e,
+      loading,
       flow: p,
       open,
       hvdc,
@@ -174,14 +198,21 @@ function stations(o: Live, view: View) {
     } as Record<string, XY>
   return loc as Record<string, XY>
 }
-function drawEnvironment(ctx: CanvasRenderingContext2D, t: number, v: number, steam: boolean, wind: boolean) {
+function drawEnvironment(
+  ctx: CanvasRenderingContext2D,
+  t: number,
+  angle: number,
+  v: number,
+  steam: boolean,
+  wind: boolean
+) {
   // Wind speed and thermal availability control the moving machinery.
   ctx.lineCap = 'round'
   for (const [x, y, r] of motion.wind) {
     ctx.save()
     ctx.translate(x, y)
     ctx.scale(0.96, 0.88)
-    ctx.rotate((wind ? t * (0.32 + v * 0.075) : 0) + x * 0.48)
+    ctx.rotate((wind ? angle : 0) + x * 0.48)
     for (let j = 0; j < 3; j++) {
       ctx.rotate((Math.PI * 2) / 3)
       ctx.beginPath()
@@ -216,6 +247,21 @@ function drawEnvironment(ctx: CanvasRenderingContext2D, t: number, v: number, st
         ctx.fillRect(u - rad, h - rad, rad * 2, rad * 2)
       }
     }
+  if (v > 12) {
+    // Only show precipitation during the synthetic storm's high-wind interval.
+    const intensity = Math.min(1, (v - 12) * 0.25)
+    ctx.strokeStyle = 'rgba(193,224,255,' + intensity * 0.45 + ')'
+    ctx.lineWidth = 1.05
+    ctx.beginPath()
+    for (let n = 0; n < 255; n++) {
+      const fall = (t * (480 + (n % 83)) + n * 37) % 1080
+      const x = ((n * 397 - fall * 0.29 + 1620) % 1620) - 181,
+        y = fall - 178
+      ctx.moveTo(x, y)
+      ctx.lineTo(x - 4, y + 14)
+    }
+    ctx.stroke()
+  }
   for (const path of motion.routes) {
     for (let j = 0; j < 3; j++) {
       const q = ((t * 0.076 + j * 0.36 + path[0][1] * 0.67) % 1) * (path.length - 1)
@@ -236,6 +282,7 @@ function Motion({
   motionOn,
 }: Pick<MapProps, 'o' | 'view' | 'area' | 'motionOn'> & { lines: Path[] }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const elapsed = useRef({ time: 0, angle: 0, ms: 0 })
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d')
     if (!ctx) return
@@ -245,12 +292,17 @@ function Motion({
       o.units.some((u) => u.id === area + id && u.connected && u.p !== null && u.p > 0)
     const render = (ms: number) => {
       if (motionOn) frame = requestAnimationFrame(render)
-      if (ms - last < 1000 / 42) return
+      if (ms - last < 15 || document.hidden) return
       last = ms
-      const t = motionOn ? ms * 0.001 : 0
+      const clock = elapsed.current,
+        dt = motionOn ? Math.min(0.05, (ms - clock.ms) * 0.001) : 0
+      clock.ms = ms
+      clock.time += dt
+      clock.angle += dt * (0.32 + o.weather.wind * 0.075)
+      const t = clock.time
       ctx.setTransform(1, 0, 0, 1, 180, 160)
       ctx.clearRect(-180, -160, 1560, 1040)
-      if (view === 'scene') drawEnvironment(ctx, t, o.weather.wind, online('G2'), online('G3'))
+      if (view === 'scene') drawEnvironment(ctx, t, clock.angle, o.weather.wind, online('G2'), online('G3'))
       for (const path of lines) {
         if (path.open || path.flow == null || Math.abs(path.flow) < 0.01) continue
         const { a, b } = path
@@ -285,60 +337,19 @@ function Motion({
   }, [lines, o, area, view, motionOn])
   return <canvas className="mapMotion" ref={canvas} width="1560" height="1040" />
 }
-function NationalSurface({ points }: { points: Record<string, XY> }) {
-  const tiles = useMemo(() => {
-    const paths = Object.keys(points).map(() => ''),
-      edges = paths.map(() => ''),
-      all = Object.values(points)
-    const nearest = (x: number, y: number) => {
-      const dist = all.map(([a, b]) => Math.hypot(a - x, b - y))
-      return dist.indexOf(Math.min(...dist))
-    }
-    const size = 9,
-      h = size * Math.sqrt(3)
-    for (let col = 0; col < 91; col++)
-      for (let row = 0; row < 47; row++) {
-        const x = col * size * 1.5,
-          y = (row + (col % 2) * 0.5) * h
-        if (
-          Math.hypot((x - 586) / 577, (y - 378) / 329) +
-            0.047 * Math.sin(x * 0.04 + y * 0.016) +
-            0.064 * Math.cos(y * 0.05 - x * 0.014) >
-          1
-        )
-          continue
-        const i = nearest(x + 12 * Math.sin(y * 0.04), y + 10 * Math.cos(x * 0.04))
-        let d = ''
-        for (let k = 0; k < 6; k++) {
-          const u = x + size * 0.96 * Math.cos((k * Math.PI) / 3),
-            v = y + size * 0.96 * Math.sin((k * Math.PI) / 3)
-          d += (k ? 'L' : 'M') + u.toFixed(1) + ' ' + v.toFixed(1)
-        }
-        paths[i] += d + 'Z'
-        if (nearest(x + 14, y) !== i || nearest(x, y + h) !== i) edges[i] += d + 'Z'
-      }
-    return { paths, edges }
-  }, [points])
-  return (
-    <svg className="worldSvg" viewBox="0 0 1200 720">
-      {tiles.paths.map((d, i) => (
-        <g key={i}>
-          <path
-            d={d}
-            fill={['#163844', '#183149', '#123b47', '#1f3349', '#21444f', '#172f41', '#173e45', '#1e3951'][i]}
-            stroke="#99dfff19"
-            strokeWidth=".6"
-          />
-          <path d={tiles.edges[i]} fill="#67d6fd23" />
-        </g>
-      ))}
-    </svg>
-  )
-}
+// All artwork is drawn in the same 1200 × 720 projection as data/layout.json.
+const landscapes: Record<string, string> = { tree: valley, comb: plains, mesh: metro }
 export default function GridMap(props: MapProps) {
   const { o, view, setView, area, setArea, selected, select, open, filter, reset } = props
-  const el = useRef<HTMLDivElement>(null),
-    drag = useRef<{ x: number; y: number; u: number; v: number } | null>(null)
+  const el = useRef<HTMLDivElement>(null)
+  const fingers = useRef(new Map<number, XY>())
+  const drag = useRef<{
+    x: number
+    y: number
+    distance: number
+    camera: { x: number; y: number; k: number }
+  } | null>(null)
+  const moved = useRef(false)
   const [dim, setDim] = useState([1000, 730]),
     [camera, setCam] = useState({ x: 0, y: 0, k: 1 })
   const [hover, setHover] = useState('')
@@ -354,8 +365,14 @@ export default function GridMap(props: MapProps) {
   const home = () => setCam({ x: 0, y: 0, k: 1 })
   useEffect(home, [view, area, reset])
   const [width, height] = dim
-  const scale = Math.max(0.26, Math.min(width / 1200, (height - 97) / 666)) * camera.k
-  const scaleX = Math.max(scale, Math.min(scale * 1.16, (width / 1200) * camera.k))
+  const portrait = width <= 560 && height > 450
+  const compact = height < 370
+  const scale =
+    Math.max(0.25, Math.min(width / (portrait ? 880 : 1200), (height - (compact ? 54 : 97)) / 666)) * camera.k
+  const scaleX = portrait
+    ? (width / 1150) * camera.k
+    : Math.max(scale, Math.min(scale * 1.16, (width / 1200) * camera.k))
+  const high = portrait || compact
   const pan = (x: number, y: number, k: number) => {
     const mx = width * (0.12 + (k - 1) * 0.54),
       my = height * (0.15 + (k - 1) * 0.56)
@@ -365,17 +382,54 @@ export default function GridMap(props: MapProps) {
     const k = Math.max(0.9, Math.min(3.6, camera.k * delta))
     pan(x + ((camera.x - x) * k) / camera.k, y + ((camera.y - y) * k) / camera.k, k)
   }
+  function gesture() {
+    const [a, b] = [...fingers.current.values()]
+    if (!a) return null
+    const rect = el.current!.getBoundingClientRect()
+    const x = (b ? (a[0] + b[0]) / 2 : a[0]) - rect.left - width / 2
+    const y = (b ? (a[1] + b[1]) / 2 : a[1]) - rect.top - height / 2 + 11
+    return { x, y, distance: b ? Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])) : 0, camera }
+  }
+  function start(e: PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0 || fingers.current.size >= 2) return
+    if (!fingers.current.size) moved.current = false
+    fingers.current.set(e.pointerId, [e.clientX, e.clientY])
+    if (!(e.target as Element).closest('button,[role=button]')) e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = gesture()
+    if (fingers.current.size === 2) moved.current = true
+  }
   function move(e: PointerEvent<HTMLDivElement>) {
-    if (!drag.current) return
-    const { x, y, u, v } = drag.current
-    if (!dragging && Math.hypot(e.clientX - x, e.clientY - y) < 4) return
+    const from = drag.current
+    if (!from || !fingers.current.has(e.pointerId)) return
+    fingers.current.set(e.pointerId, [e.clientX, e.clientY])
+    const to = gesture()!
+    if (!moved.current && Math.hypot(from.x - to.x, from.y - to.y) < 5) return
+    moved.current = true
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId)
+    const k = from.distance
+      ? Math.min(3.6, Math.max(0.9, (from.camera.k * to.distance) / from.distance))
+      : from.camera.k
     setDrag(true)
-    pan(u + e.clientX - x, v + e.clientY - y, camera.k)
+    pan(
+      to.x + ((from.camera.x - from.x) * k) / from.camera.k,
+      to.y + ((from.camera.y - from.y) * k) / from.camera.k,
+      k
+    )
+  }
+  function release(e: PointerEvent<HTMLDivElement>) {
+    if (!fingers.current.delete(e.pointerId)) return
+    drag.current = gesture()
+    if (!drag.current) setDrag(false)
   }
   const points = useMemo(() => stations(o, view), [view, o.id])
   const lines = useMemo(() => paths(o, view, area, selected, points), [o, view, area, selected, points])
   const scene = view === 'scene',
     national = view === 'national'
+  const provinceIndex = area ? Number(area[1]) : 0
+  const pattern = o.areas[provinceIndex]?.pattern ?? o.profile.pattern
+  const art = national ? atlas : (landscapes[pattern] ?? harbor)
+  const displayedName = o.areas[provinceIndex]?.name ?? o.profile.name
+  const localExchange = o.network.edges.find((e) => e.id === 'TU' + provinceIndex)
   const shown = lines.find((e) => e.id === hover)
   const key = splitId(selected.split(':')[0])
   const selection = busMap[key] ?? key
@@ -401,22 +455,21 @@ export default function GridMap(props: MapProps) {
         )
       }}
     >
-      {scene && <div className="fillMap" style={{ backgroundImage: 'url(' + art + ')' }} />}
+      {scene && <img draggable="false" className="fillMap" src={art} alt="" />}
       <div
         className="mapViewport"
-        onPointerDown={(e) => {
-          if (e.button !== 0 || (e.target as Element).closest('button,[role=button]')) return
-          e.currentTarget.setPointerCapture(e.pointerId)
-          drag.current = { x: e.clientX, y: e.clientY, u: camera.x, v: camera.y }
-        }}
+        onPointerDown={start}
         onPointerMove={move}
-        onPointerUp={() => {
-          drag.current = null
-          setDrag(false)
+        onPointerUp={release}
+        onPointerCancel={release}
+        onPointerLeave={(e) => {
+          if (!e.currentTarget.hasPointerCapture(e.pointerId)) release(e)
         }}
-        onPointerCancel={() => {
-          drag.current = null
-          setDrag(false)
+        onClickCapture={(e) => {
+          if (moved.current && e.detail > 0) {
+            e.preventDefault()
+            e.stopPropagation()
+          }
         }}
       >
         <div
@@ -427,19 +480,25 @@ export default function GridMap(props: MapProps) {
                 'translate3d(' +
                 (width / 2 - 600 * scaleX + camera.x) +
                 'px,' +
-                (height / 2 - 360 * scale + camera.y - 11) +
+                (height / 2 - 360 * scale + camera.y + (portrait ? 10 : compact ? 4 : -11)) +
                 'px,0) scale(' +
                 scaleX +
                 ',' +
                 scale +
                 ')',
-              '--label-scale': Math.max(0.8, Math.min(1.65, 1 / Math.min(scale, 1.22))),
-              '--label-x': Math.max(0.74, Math.min(1.58, 1 / Math.min(scaleX, 1.22))),
+              '--label-scale': Math.max(0.8, Math.min(high ? 2.22 : 1.65, 1 / Math.min(scale, 1.22))),
+              '--label-x': Math.max(0.74, Math.min(high ? 2.16 : 1.58, 1 / Math.min(scaleX, 1.22))),
             } as CSSProperties
           }
         >
-          {scene && <img draggable="false" src={art} className="mapArt" alt="云港沿海电网立体沙盘" />}
-          {national && <NationalSurface points={points} />}
+          {(scene || national) && (
+            <img
+              draggable="false"
+              src={art}
+              className={'mapArt ' + (national ? 'atlas' : pattern)}
+              alt={national ? '瀚海八省虚构地形图' : displayedName + '立体沙盘'}
+            />
+          )}
           {scene &&
             Object.entries(points).map(([id, [x, y]]) => {
               const zone = o.zones[area + id]
@@ -530,17 +589,29 @@ export default function GridMap(props: MapProps) {
           </svg>
           <Motion {...props} lines={lines} />
           {lines.map((l) => {
+            // At overview scale the gap between two provincial callouts can be smaller than a number.
+            if (
+              national &&
+              scaleX < 0.56 &&
+              ['X14', 'X27', 'X45'].includes(l.id) &&
+              !l.open &&
+              !l.selected &&
+              (l.loading ?? 0) < 100
+            )
+              return null
             if (!filter.flows && !l.selected && !l.open && !l.e?.unavailable) return null
             const [x, y] = at(l, tagAt(l.id))
             return (
               <button
                 key={l.id}
+                aria-label={(l.e?.name ?? o.dc.find((d) => d.id === l.id)?.name ?? l.id) + ' 潮流标签'}
                 style={{ left: x, top: y, '--wire': l.color } as CSSProperties}
                 className={
                   'wireTag ' +
+                  (l.hvdc ? 'hvdc ' : '') +
                   (l.open ? 'open ' : '') +
                   (l.selected ? 'chosen ' : '') +
-                  (l.e?.unavailable || (l.e?.loading ?? 0) > 100 ? 'danger' : '')
+                  (l.e?.unavailable || (!l.e && l.open) || (l.loading ?? 0) > 100 ? 'danger' : '')
                 }
                 onClick={() => select(l.id)}
                 onMouseEnter={() => setHover(l.id)}
@@ -567,11 +638,26 @@ export default function GridMap(props: MapProps) {
             ? o.areas.map((a, i) => {
                 const [x, y] = points['U' + i],
                   e = o.network.edges.find((l) => l.id === 'TU' + i)!
-                const chosen = selected === e.id
+                const chosen = selected === e.id || selected === e.from
+                const p = i ? a.id + '-' : ''
+                const alerts = o.alarms.filter(
+                  (w) => /^(B|G|L|T57|C45)/.test(splitId(w.target)) && prefix(w.target) === p
+                )
+                const unknown = e.p == null || o.zones[p + 'B9'].unknown > 0
                 return (
-                  <div key={i} className={'province ' + (chosen ? 'chosen' : '')} style={{ left: x, top: y }}>
-                    <button onClick={() => select(e.id)}>
-                      <b>{a.name}省</b>
+                  <div
+                    key={i}
+                    className={
+                      'province ' +
+                      (chosen ? 'chosen ' : '') +
+                      (unknown ? 'unknown ' : alerts.length ? 'affected ' : '')
+                    }
+                    style={{ left: x, top: y }}
+                  >
+                    <button onClick={() => select(e.id)} aria-label={a.name + '省交换详情'}>
+                      <b>
+                        {a.name}省 {alerts.length > 0 && <TriangleAlert size={13} />}
+                      </b>
                       <small>
                         {e.p == null
                           ? '交换未知'
@@ -579,6 +665,7 @@ export default function GridMap(props: MapProps) {
                       </small>
                     </button>
                     <button
+                      title={'进入' + a.name + '省调'}
                       aria-label={'进入' + a.name + '省调'}
                       onClick={() => {
                         setArea(i ? a.id + '-' : '')
@@ -612,8 +699,14 @@ export default function GridMap(props: MapProps) {
                       : num(b.vm, 3) + ' pu'
                   : u
                     ? num(u.p, 0) + ' MW'
-                    : id === 'B9' && !area
-                      ? num(o.summary.external, 0) + ' MW'
+                    : id === 'B9'
+                      ? localExchange
+                        ? localExchange.pt == null
+                          ? '交换未知'
+                          : (localExchange.pt <= 0 ? '受入 ' : '送出 ') +
+                            num(Math.abs(localExchange.pt), 0) +
+                            ' MW'
+                        : num(o.summary.external, 0) + ' MW'
                       : center || id === 'B3'
                         ? num(b.vm == null ? null : b.vm * b.kv, 1) + ' kV'
                         : num(z.demand - z.unserved, 0) + ' MW'
@@ -628,7 +721,9 @@ export default function GridMap(props: MapProps) {
                         : u && !u.online
                           ? '退出'
                           : null
-                const text = center ? '云港枢纽' : b.name.split(' · ').at(-1)
+                const text = center
+                  ? b.name.split(' · ').at(-1)?.replace(/ Ⅰ$/, '')
+                  : b.name.split(' · ').at(-1)
                 return (
                   <button
                     key={id}
@@ -664,7 +759,7 @@ export default function GridMap(props: MapProps) {
           {scene && (
             <button
               className={'tieChip ' + (key === 'C45' ? 'chosen' : '')}
-              aria-label="云港母联开关"
+              aria-label={o.network.edges.find((x) => x.id === area + 'C45')?.name + '开关'}
               style={{ left: 595, top: 319 }}
               onClick={() => select(area + 'C45')}
             >
@@ -675,9 +770,12 @@ export default function GridMap(props: MapProps) {
             </button>
           )}
           {shown && (
-            <div className="wireTooltip" style={{ left: at(shown, 0.5)[0], top: at(shown, 0.5)[1] - 24 }}>
-              <strong>{shown.e?.name ?? shown.id}</strong> {shown.e ? lineStatus(shown.e) : '直流计划'} ·{' '}
-              {num(shown.e?.loading)}%
+            <div
+              className="wireTooltip"
+              style={{ left: at(shown, tagAt(shown.id))[0], top: at(shown, tagAt(shown.id))[1] - 34 }}
+            >
+              <strong>{shown.e?.name ?? o.dc.find((d) => d.id === shown.id)?.name ?? shown.id}</strong>{' '}
+              {shown.e ? lineStatus(shown.e) : shown.open ? '直流退出' : '直流输送'} · {num(shown.loading)}%
             </div>
           )}
         </div>

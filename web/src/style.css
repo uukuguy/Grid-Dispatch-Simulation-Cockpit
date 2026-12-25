@@ -3464,3 +3464,526 @@ footer {
     z-index: 5;
   }
 }
+
+/* National atlas and transfer instrumentation */
+.fillMap {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.mapArt.tree {
+  filter: brightness(0.64) saturate(1.12);
+}
+.mapArt.comb {
+  filter: brightness(0.79) saturate(1.1);
+}
+.mapArt.atlas {
+  filter: brightness(0.82) saturate(0.91);
+}
+.national .incident {
+  left: 80px;
+  transform: none;
+}
+.province {
+  background: linear-gradient(135deg, #173549fb, #0b1e30f7);
+  border-color: #78bdd6a3;
+  padding: 0;
+  gap: 0;
+  border-radius: 7px;
+  box-shadow:
+    0 6px 19px #02101acc,
+    0 0 0 3px #08152177;
+}
+.province button:first-child {
+  padding: 7px 2px 7px 10px;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+.province button:first-child b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+}
+.province button + button {
+  padding: 8px;
+  align-self: stretch;
+  color: #b9e5ff;
+  border-radius: 0 6px 6px 0;
+}
+.province.affected {
+  border-color: #ff9869;
+}
+.province.affected b svg,
+.province.unknown small {
+  color: var(--amber);
+}
+.province button + button:hover {
+  background: #1da48e45;
+  color: white;
+}
+.province:hover {
+  border-color: var(--mint);
+}
+.areaInspector {
+  padding: 12px;
+  margin: 12px 0;
+  background: #132333;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.areaInspector .areaTitle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.areaTitle b {
+  color: var(--mint);
+  font-size: 16px;
+}
+.areaTitle span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.areaTitle svg {
+  margin-left: auto;
+  color: var(--mint);
+}
+.areaInspector .metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.areaInspector .metric strong {
+  font-size: 21px;
+}
+.areaInspector .metric small {
+  font-size: 10px;
+}
+.areaInspector .metric {
+  padding: 0;
+  background: none;
+  border: none;
+}
+.areaInspector .miniGrid {
+  padding: 9px 0;
+}
+.areaInspector .links {
+  margin-bottom: 0;
+}
+.transferLinks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 14px;
+  margin-bottom: 10px;
+}
+.transferLinks strong {
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 500;
+}
+.transferLinks button {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  position: relative;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--line);
+  font-size: 12px;
+  padding: 10px 0;
+}
+.transferLinks button span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.transferLinks button span:nth-child(2) {
+  font: 600 16px var(--num);
+}
+.transferLinks button svg {
+  width: 13px;
+  height: 13px;
+}
+.transferLinks button small {
+  color: var(--sub);
+  font-size: 13px;
+}
+.transferLinks button.active,
+.transferLinks button:hover {
+  color: var(--mint);
+}
+.transferLinks button i {
+  height: 2px;
+  background: currentColor;
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+}
+.terminalNames.hvdc {
+  margin-top: 10px;
+}
+dialog .toast {
+  max-width: 90vw;
+  font-size: 14px;
+  white-space: normal;
+}
+@media (max-width: 1200px), (max-height: 775px) {
+  .province button:first-child {
+    padding: 6px 1px 6px 8px;
+  }
+  .province button:first-child b {
+    font-size: 13px;
+  }
+  .province button + button {
+    padding: 6px;
+  }
+  .province small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 660px) {
+  .national .incident {
+    left: 16px;
+  }
+  .province button:first-child {
+    padding: 7px;
+  }
+  .province button + button {
+    padding: 7px;
+  }
+}
+.closeSide,
+.pocketSelection,
+.pocketMission {
+  display: none;
+}
+@media (max-height: 640px), (max-width: 960px) {
+  .app {
+    min-height: 0;
+  }
+  .closeSide {
+    position: absolute;
+    right: min(340px, 93vw);
+    top: 10px;
+    background: #102435;
+    border: 1px solid #356175;
+    color: white;
+    border-radius: 9px 0 0 9px;
+    display: flex;
+    z-index: 15;
+    width: 36px;
+    height: 42px;
+  }
+  .side {
+    width: min(340px, calc(100vw - 44px));
+  }
+  .closeSide {
+    right: min(340px, calc(100vw - 44px));
+  }
+  .mapBottom .legend {
+    display: none;
+  }
+}
+@media (min-width: 561px) and (max-width: 1150px) and (min-height: 601px) {
+  .mapTools {
+    flex-direction: row;
+    top: 90px;
+    left: 12px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mapTools hr {
+    width: 0;
+    height: 18px;
+    border-right: 1px solid var(--line);
+  }
+  .mapTools .iconBtn {
+    height: 28px;
+    width: 28px;
+  }
+  .map .incident {
+    left: 62%;
+    transform: translateX(-50%);
+    top: 72px;
+  }
+}
+@media (max-height: 600px) {
+  .app {
+    min-height: 0;
+  }
+  .eventStrip {
+    display: none;
+  }
+  .deviceScroll {
+    padding-bottom: 30px;
+  }
+  .side .mission {
+    display: none;
+  }
+  .deviceHero {
+    height: 80px;
+  }
+  .mapTools {
+    top: 48%;
+  }
+  .map .incident {
+    left: auto;
+    right: 12px;
+    top: 51px;
+    transform: none;
+    font-size: 11px;
+    padding: 7px;
+    max-width: 42%;
+    white-space: normal;
+  }
+  .province {
+    gap: 0;
+  }
+  .province button:first-child {
+    padding: 4px 1px 4px 6px;
+  }
+  .province button:first-child b {
+    font-size: 12px;
+  }
+  .province small {
+    font-size: 10px;
+  }
+  .province button + button {
+    padding: 4px;
+  }
+  .mapModes button,
+  .areaChip {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .mapModes svg {
+    width: 13px;
+    height: 13px;
+  }
+  .mobileTab {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+  .modal {
+    max-height: 96dvh;
+  }
+  .modalBody {
+    padding: 15px;
+  }
+}
+@media (max-width: 560px) {
+  .province button:first-child b {
+    font-size: 13px;
+  }
+  .province small {
+    font-size: 11px;
+  }
+  .province button + button {
+    padding: 4px 5px 4px 1px;
+  }
+  .province button + button svg {
+    width: 14px;
+  }
+  .province button:first-child {
+    padding: 5px;
+  }
+  .wireTag {
+    font-size: 13px;
+  }
+  .nodeBox {
+    font-size: 14px;
+  }
+  .mapModes button,
+  .areaChip {
+    padding: 6px;
+    gap: 4px;
+  }
+  .mapModes svg,
+  .areaChip svg {
+    width: 13px;
+  }
+  .areaChip {
+    max-width: 56px;
+    overflow: hidden;
+  }
+  .mapModes button:not(.selected) svg {
+    display: none;
+  }
+  .mapBottom {
+    max-width: calc(100% - 115px);
+  }
+  .mapTools {
+    top: 119px;
+  }
+  .map .incident {
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 7px 10px;
+    top: 65px;
+  }
+  .mobileTab {
+    padding: 8px;
+  }
+}
+@media (max-width: 560px) and (min-height: 710px) {
+  .fillMap {
+    opacity: 0.56;
+    filter: blur(16px) brightness(0.47);
+  }
+  .mapTools {
+    top: 146px;
+  }
+  .map .incident {
+    top: 126px;
+    left: auto;
+    right: 10px;
+    transform: none;
+    max-width: calc(100% - 184px);
+    white-space: normal;
+    padding: 6px 9px;
+    font-size: 11px;
+    gap: 5px;
+  }
+  .incident svg {
+    width: 14px;
+  }
+  .incident svg:last-child {
+    display: none;
+  }
+  .pocketMission,
+  .pocketSelection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    position: absolute;
+    z-index: 3;
+    left: 12px;
+    right: 12px;
+    background: linear-gradient(90deg, #102738f5, #0c1e2fea);
+    padding: 9px 13px;
+    border: 1px solid #295061;
+    border-radius: 9px;
+  }
+  .pocketMission {
+    top: 63px;
+  }
+  .pocketSelection {
+    bottom: 63px;
+    padding: 8px 11px 8px 0;
+    gap: 5px;
+  }
+  .pocketSelection img {
+    width: 95px;
+    height: 52px;
+    object-fit: contain;
+  }
+  .pocketMission div,
+  .pocketSelection div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    overflow: hidden;
+  }
+  .pocketSelection div {
+    flex: 1;
+  }
+  .pocketMission span,
+  .pocketSelection span {
+    font-size: 11px;
+    color: #b3c6d5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pocketMission strong,
+  .pocketSelection strong {
+    font-size: 14px;
+    color: #ecf7ff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pocketMission div:last-child {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .pocketMission b {
+    font: 600 16px var(--cond);
+    color: var(--mint);
+  }
+  .pocketMission small {
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .pocketSelection b {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: var(--mint);
+    font-weight: 500;
+  }
+}
+/* A focused controls layer must never scroll the transformed world independently of its camera. */
+.mapViewport,
+.map,
+.board {
+  overflow: clip;
+}
+.pocketStep {
+  display: none;
+}
+@media (max-width: 560px) and (min-height: 710px) {
+  .pocketStep {
+    display: flex;
+    position: absolute;
+    bottom: 14px;
+    right: 10px;
+    z-index: 4;
+    color: var(--mint);
+    background: #112d38;
+    padding: 8px 13px;
+    border: 1px solid #2b6d71;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+  .pocketStep + .mobileTab {
+    display: none;
+  }
+}
+@media (max-width: 960px), (max-width: 1180px) and (min-height: 786px) {
+  .national .wireTag small {
+    display: none;
+  }
+}
+@media (max-height: 780px) {
+  .terminalNames.hvdc {
+    margin-block: 5px;
+  }
+  .terminalNames.hvdc button {
+    padding: 6px;
+    gap: 8px;
+    flex-direction: row;
+  }
+  .compactHero:has(+ .readingRow) {
+    height: 75px;
+  }
+  .transferLinks {
+    margin-block: 8px;
+  }
+  .transferLinks button {
+    padding: 5px 0;
+  }
+}
+@media (min-width: 1151px) and (min-height: 601px) {
+  .map .incident {
+    left: 26px;
+    transform: none;
+    padding-inline: 13px;
+    max-width: 25%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

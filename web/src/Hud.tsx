@@ -148,7 +148,13 @@ export function Stats({ o, open }: { o: Live; open: (p: Panel) => void }) {
         [Zap, '系统负荷', m.demand, 'cyan', 'MW'],
         [Activity, '发电出力', m.generation, 'mint', 'MW'],
         [CircleGauge, '上调备用', m.reserve, m.reserveLow ? 'amber' : 'violet', 'MW'],
-        [PowerOff, '失供负荷', m.unserved, m.unserved ? 'red' : m.unknown ? 'amber' : 'pale', 'MW'],
+        [
+          PowerOff,
+          m.unknown || !m.valid ? '失供待核' : '失供负荷',
+          m.unknown || !m.valid ? null : m.unserved,
+          m.unserved ? 'red' : m.unknown || !m.valid ? 'amber' : 'pale',
+          'MW',
+        ],
         [ChartNoAxesCombined, '最高负载率', m.peak, toneFor(m.peak), '%'],
       ].map(([I, label, value, tone, unit]) => {
         const Icon = I as typeof Activity
