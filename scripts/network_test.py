@@ -51,6 +51,7 @@ with sync_playwright() as p:
     canvas = page.locator(".all:not(.syncing) .networkCanvas")
     try:
         expect(page.locator(".topbar .trialMark")).to_have_text("试玩版")
+        btn("单令模式")
         btn("省网区位")
         expect(page.locator(".territory .landmark")).to_have_count(8)
         expect(page.locator(".territory .routeRows button")).to_have_count(0)
@@ -86,12 +87,29 @@ with sync_playwright() as p:
         expect(page.locator(".desk")).to_have_count(8)
         specialties = set()
         common = set()
-        for desk in page.locator(".desk").all():
+        for i, desk in enumerate(page.locator(".desk").all()):
             desk.click()
             tasks = page.locator(".course")
-            specialties.add(tasks.filter(has_text="专属").first.get_attribute("data-course"))
-            common.add(tasks.filter(has_text="共训").first.get_attribute("data-course"))
-        assert len(specialties) == len(common) == 8
+            if i:
+                expect(page.locator(".course.pick")).to_have_attribute("data-topic", "检修转供")
+            click('[data-kind="专属"]')
+            expect(tasks).to_have_count(3)
+            specialties.update(t.get_attribute("data-course") for t in tasks.all())
+            click('[data-kind="共训"]')
+            expect(tasks).to_have_count(5)
+            assert {t.get_attribute("data-topic") for t in tasks.all()} == {
+                "晚峰平衡",
+                "备用接力",
+                "双端复电",
+                "检修转供",
+                "AGC 联调",
+            }
+            common.update(t.get_attribute("data-course") for t in tasks.all())
+            click('[data-topic="检修转供"]')
+            expect(page.locator(".dutyPath")).to_contain_text("检修转供")
+            if i == 5:
+                snap("common")
+        assert len(specialties) == 24 and len(common) == 40
         click(".nationalRoute")
         expect(page.locator(".course")).to_have_count(3)
         snap("national-tasks")

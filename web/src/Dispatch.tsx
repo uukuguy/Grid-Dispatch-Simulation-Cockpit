@@ -281,7 +281,7 @@ export function Dispatch(p: DialogProps) {
                       onClick={() => order({ kind: dc ? 'dc' : 'generator', target: unit.id, mw: value })}
                     >
                       <Zap />
-                      下达指令 · {num(value)} MW
+                      {p.drafting ? '编入方案' : '下达指令'} · {num(value)} MW
                     </button>
                   </>
                 )}
@@ -345,7 +345,9 @@ export function Dispatch(p: DialogProps) {
         </div>
       )}
       <div className="modalFoot">
-        <small>合成教学指令 · 仅作用于本次仿真</small>
+        <small>
+          {p.drafting ? '拟令模式 · 加入当前方案，复核后逐条签发' : '合成教学指令 · 仅作用于本次仿真'}
+        </small>
         <button className="secondary" onClick={() => open('search')}>
           <Search />
           查找下级设备

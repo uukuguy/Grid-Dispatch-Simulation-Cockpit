@@ -1,0 +1,643 @@
+.planning {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 28px minmax(0, 1fr) 32px;
+  gap: 8px;
+  padding: 10px clamp(14px, 1.7vw, 32px);
+  background: radial-gradient(ellipse at 50% 0%, #2839664d, transparent 80%);
+}
+.planning button,
+.planHeading,
+.planHeading strong,
+.draftTabs,
+.planFoot,
+.targetTitle .backToPlan,
+.studySummary,
+.reviewStep,
+.laneTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.planning svg,
+.targetTitle .backToPlan svg,
+.planReview :is(.reviewStep, .studySummary) svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.planning button {
+  font-size: 13px;
+  min-width: 0;
+}
+.planHeading,
+.planFoot {
+  min-width: 0;
+  gap: 12px;
+}
+.planHeading strong {
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  color: #e2f3ff;
+}
+.planHeading strong svg {
+  color: #86caff;
+}
+.draftTabs {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid #324856;
+  background: #081321;
+}
+.draftTabs button {
+  background: transparent;
+  gap: 6px;
+  padding: 2px 12px;
+  font: 600 14px var(--num);
+  color: #abb9ca;
+  border-radius: 4px;
+}
+.draftTabs small {
+  font-size: 11px;
+  color: #92aabd;
+  line-height: 1.25;
+}
+.draftTabs i {
+  background: #e3baff;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+}
+.draftTabs button[aria-pressed='true'] {
+  background: #294560;
+  color: white;
+  box-shadow: inset 0 0 0 1px #466684;
+}
+.draftTabs button[aria-pressed='true'] small {
+  color: #c4f2ff;
+}
+.planHeading .comparePlans {
+  margin-left: auto;
+  color: #cae4f9;
+}
+.planHeading .singleMode {
+  color: #9bb5ca;
+  border-left: 1px solid #354759;
+  padding-left: 12px;
+}
+.planHeading .singleMode svg {
+  color: #ffd180;
+}
+.planHeading .singleMode:hover,
+.comparePlans:hover {
+  color: white;
+}
+.planHeading .planHelp,
+.planFoot > span {
+  color: #a5bdce;
+  white-space: nowrap;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.planHeading > button,
+.planFoot > .study,
+.planFoot > .sign {
+  flex-shrink: 0;
+}
+.planSlots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  min-height: 0;
+}
+.vacancy,
+.planCard {
+  border: 1px dashed #38506b;
+  background: #08142066;
+  border-radius: 6px;
+  color: #9bbbd0;
+  position: relative;
+  min-height: 0;
+}
+.planCard {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 5px 4px 9px;
+  border: 1px solid #42688a;
+  background: linear-gradient(110deg, #22415a, #172b3e);
+}
+.planCard:after,
+.vacancy:after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  height: 2px;
+  top: 50%;
+  width: 10px;
+  background: #38516c;
+  pointer-events: none;
+}
+.planSlots > *:last-child:after {
+  display: none;
+}
+.planCard button:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+  cursor: grab;
+}
+.planCard button:first-child:active {
+  cursor: grabbing;
+}
+.planCard div {
+  min-width: 0;
+}
+.planCard div > * {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.planCard b {
+  color: #8adcfb;
+  font: 600 19px var(--num);
+}
+.planCard strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: #ecf7ff;
+}
+.planCard small {
+  font-size: 12px;
+  color: #91f5d8;
+}
+.planCard .discard {
+  height: 100%;
+  padding-inline: 2px;
+  flex: none;
+}
+.planCard .discard:hover {
+  color: #fff;
+}
+.planCard .discard svg {
+  width: 14px;
+}
+.vacancy.later {
+  color: #688199;
+}
+.vacancy small {
+  font: 500 14px var(--num);
+}
+.vacancy.next {
+  background: #16373f8c;
+  border-color: #53bcad;
+  color: #8cebd3;
+}
+.vacancy:hover {
+  border-color: var(--mint);
+  background: #22404a;
+  color: #fff;
+}
+.planFoot .showImpact {
+  color: #dcbcff;
+  font-size: 12px;
+  gap: 8px;
+}
+.showImpact b {
+  font-weight: 500;
+}
+.planFoot .study,
+.planFoot .sign {
+  border-radius: 6px;
+  padding: 5px 17px;
+  min-height: 0;
+  height: 100%;
+  font-weight: 500;
+  gap: 6px;
+}
+.planFoot .study {
+  margin-left: auto;
+  background: #233050;
+  border: 1px solid #52629b;
+  color: #dbe1ff;
+}
+.planFoot .study:hover {
+  background: #343f6b;
+}
+.planFoot .study small {
+  font: 500 13px var(--num);
+  color: #abbcff;
+}
+.planFoot .study:disabled,
+.planFoot .sign:disabled {
+  opacity: 0.53;
+}
+.targetTitle .backToPlan {
+  color: #96d2ff;
+  flex: none;
+  border-radius: 5px;
+  background: #1b3550;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.mentor {
+  color: #b8cad8;
+  padding: 10px 14px;
+  border: 1px solid #334659;
+  border-radius: 7px;
+  margin: 13px 0;
+}
+.mentor summary {
+  cursor: pointer;
+  color: #9ce4ff;
+}
+.planReview .studySummary {
+  color: #bfd8ec;
+  gap: 17px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.planReview .studySummary svg {
+  color: var(--mint);
+}
+.twinPlans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 17px 0 10px;
+}
+.twinPlans > section {
+  padding: 15px;
+  background: #0b1725;
+  border: 1px solid #2d4359;
+  border-radius: 10px;
+  min-width: 0;
+}
+.twinPlans > section.current {
+  border-color: #419983;
+  background: linear-gradient(#133139, #0d1925);
+}
+.twinPlans .laneTitle {
+  width: 100%;
+  justify-content: space-between;
+  border-bottom: 1px solid #2e4555;
+  padding: 0 0 12px;
+  margin-bottom: 7px;
+}
+.twinPlans .laneTitle strong {
+  font-size: 17px;
+}
+.twinPlans .laneTitle small {
+  font: 500 13px var(--num);
+  margin-left: 5px;
+}
+.twinPlans .laneTitle span {
+  color: var(--cyan);
+  font-size: 13px;
+}
+.current .laneTitle span {
+  color: var(--mint);
+}
+.reviewStep {
+  min-height: 37px;
+  gap: 4px;
+}
+.reviewStep > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 5px;
+  background: #22374b;
+  color: #99d0ff;
+  font: 600 13px var(--num);
+  width: 21px;
+  height: 21px;
+}
+.reviewStep .orderTarget {
+  margin-right: auto;
+  text-align: left;
+  justify-content: start;
+  white-space: normal;
+  font-size: 13px;
+  padding: 4px 6px;
+}
+.reviewStep .orderTarget svg {
+  color: #8aafcd;
+}
+.reviewStep > button:not(.orderTarget) {
+  width: 27px;
+  height: 28px;
+  flex: none;
+  color: #a3c1db;
+}
+.reviewStep > button:hover {
+  background: #1a4052;
+  color: #fff;
+  border-radius: 5px;
+}
+.studyTime {
+  color: #c8adff;
+  font-size: 13px;
+  margin: 14px 0 8px;
+}
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 11px;
+  padding-top: 10px;
+  border-top: 1px solid #293f50;
+}
+.forecast small {
+  font-size: 12px;
+}
+.forecast b {
+  display: block;
+  font: 600 16px var(--num);
+  margin: 5px 0;
+}
+.modal.planReview .twinPlans p,
+.modal .studyNote {
+  margin: 12px 0 0;
+  color: #a5b8ce;
+  font-size: 12px;
+}
+.faultBeacon circle {
+  fill: #67252e;
+  stroke: #ff8974;
+  stroke-width: 2;
+}
+.faultBeacon .echo {
+  stroke: #ff563d;
+  fill: #e4361e44;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: faultEcho 2.1s ease-out infinite;
+}
+@keyframes faultEcho {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.8);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.wireTag .ghostLabel,
+.mapNode .ghostLabel {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  background: #503674;
+  color: #f9efff;
+  box-shadow: 0 2px 8px #02030ba1;
+  border: 1px solid #e5c5ff;
+  font-size: 11px;
+  line-height: 1.3;
+  padding: 1px 4px;
+  display: block;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.ghostPath {
+  animation: studyTrace 1.7s linear infinite;
+}
+@keyframes studyTrace {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+.app.quiet .ghostPath,
+.app.quiet .faultBeacon .echo {
+  animation: none;
+}
+.app .incident.simulated {
+  border-color: #b693df;
+  background: #332549;
+  color: #f3dfef;
+  box-shadow: 0 0 15px #a676cf3b;
+}
+.app .wireTag.open.danger {
+  color: #ffdac6;
+  background: #63252a;
+  border-color: #ed7263;
+}
+@media (max-height: 800px), (max-width: 1050px) {
+  .planning {
+    gap: 5px;
+    grid-template-rows: 24px minmax(0, 1fr) 28px;
+    padding: 7px 13px;
+  }
+  .planHeading strong {
+    font-size: 14px;
+  }
+  .planHeading,
+  .planFoot {
+    gap: 8px;
+  }
+  .draftTabs {
+    padding: 1px;
+  }
+  .planSlots {
+    gap: 6px;
+  }
+  .planCard:after,
+  .vacancy:after {
+    width: 7px;
+  }
+  .planCard strong {
+    font-size: 12px;
+  }
+  .planFoot .study,
+  .planFoot .sign {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 982px) {
+  .planHeading .planHelp,
+  .targetTitle .controlKind {
+    display: none;
+  }
+  .planning button {
+    font-size: 12px;
+  }
+  .planFoot .showImpact {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .planFoot .showImpact span,
+  .planFoot .showImpact svg,
+  .planCard b {
+    display: none;
+  }
+  .planCard {
+    padding: 3px;
+  }
+  .planCard strong,
+  .planCard small {
+    font-size: 11px;
+  }
+  .planCard .discard {
+    padding: 0;
+  }
+  .planCard .discard svg {
+    width: 12px;
+  }
+}
+@media (max-width: 790px) {
+  .twinPlans {
+    grid-template-columns: 1fr;
+  }
+  .planReview .studySummary {
+    gap: 6px 12px;
+  }
+  .planReview .modalFoot button {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 620px), (max-height: 539px) {
+  .planning {
+    padding: 4px 9px;
+    grid-template-rows: 23px minmax(0, 1fr) 25px;
+    gap: 4px;
+  }
+  .planHeading strong {
+    font-size: 12px;
+  }
+  .planHeading strong svg,
+  .draftTabs small,
+  .planFoot .study small,
+  .planFoot .sign svg,
+  .vacancy svg,
+  .planHeading .singleMode svg,
+  .planHeading .comparePlans svg {
+    display: none;
+  }
+  .draftTabs button {
+    padding: 2px 10px;
+    font: 600 12px var(--num);
+  }
+  .planHeading,
+  .planFoot {
+    gap: 5px;
+  }
+  .planHeading .singleMode {
+    padding-left: 8px;
+  }
+  .planHeading button {
+    min-height: 23px;
+  }
+  .planFoot .study,
+  .planFoot .sign {
+    padding: 3px 8px;
+  }
+  .planFoot > span {
+    font-size: 10px;
+  }
+  .planSlots {
+    gap: 5px;
+  }
+  .planSlots .vacancy {
+    font-size: 11px;
+  }
+  .planCard b,
+  .planCard:after,
+  .vacancy:after {
+    display: none;
+  }
+  .planCard strong,
+  .planCard small {
+    font-size: 10px;
+  }
+  .planCard .discard {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 17px;
+  }
+  .planCard {
+    padding-right: 15px;
+  }
+  .targetTitle .backToPlan {
+    font-size: 11px;
+    padding: 2px 4px;
+  }
+  .targetTitle .backToPlan svg {
+    width: 13px;
+  }
+  .targetTitle .attention + .showDevice {
+    margin-left: 0;
+  }
+  .composing .targetTitle .controlResult {
+    max-width: 26%;
+  }
+  .app .incident.simulated {
+    font-size: 10px;
+    gap: 2px;
+    padding: 4px 6px;
+  }
+}
+@media (max-height: 539px) {
+  .planning {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 27px minmax(0, 1fr);
+    gap: 4px 8px;
+  }
+  .planHeading {
+    grid-area: 1/1;
+  }
+  .planSlots {
+    grid-area: 2/1/3/3;
+  }
+  .planFoot {
+    grid-area: 1/2;
+  }
+  .planHeading strong,
+  .planFoot > span,
+  .planFoot .showImpact {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .planHeading strong {
+    display: none;
+  }
+  .planFoot > span {
+    max-width: 49%;
+  }
+  .app .composing .targetTitle > small {
+    display: none;
+  }
+}
+.board .feedback .toast {
+  position: absolute;
+  bottom: 68px;
+  z-index: 8;
+  padding: 8px 14px;
+  line-height: 1.4;
+  font-size: 13px;
+  min-width: 0;
+  max-width: 90%;
+  width: max-content;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 6px 20px #0106129e;
+}
+@media (max-width: 768px), (max-height: 540px) {
+  .board .feedback .toast {
+    bottom: 51px;
+    font-size: 11px;
+    padding: 6px 9px;
+    max-width: 94%;
+  }
+}

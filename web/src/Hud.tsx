@@ -95,10 +95,6 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
           <Gamepad2 />
           演练中心
         </button>
-        <button className="dispatchNav" onClick={() => open('dispatch')} title="调度指令 (C)">
-          <ListChecks />
-          调度指令
-        </button>
         <button
           className="waveNav"
           aria-label="振荡传播"

@@ -31,6 +31,18 @@ test('wait drives time, load, weather and overload. Renewed AC results match eac
   assert.equal(e.getFrame(end.version).m.network.edges.find((l) => l.id === 'L58')?.positions[1], true)
   assert.ok(e.current.m.summary.peak! < o.summary.peak!)
 })
+test('acknowledgements return an immediate executed receipt even on first delivery', () => {
+  const e = start()
+  e.advance(45)
+  const c = cmd(e, { kind: 'ack', target: 'trip:L24' })
+  const result = e.command(c)
+  assert.equal(result.status, 'executed')
+  assert.equal(result.effective, 45)
+  assert.equal(result.due, 45)
+  assert.match(result.message, /已确认/)
+  assert.deepEqual(e.command(c), result)
+  assert.equal(e.s.pending.length, 0)
+})
 test('optimistic lock, idempotency and target exclusion', () => {
   const e = start(),
     c = cmd(e, set(300))

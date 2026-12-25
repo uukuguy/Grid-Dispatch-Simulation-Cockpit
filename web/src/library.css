@@ -569,3 +569,88 @@
     gap: 5px;
   }
 }
+.subjectSwitch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 12px 0 0;
+  border: 1px solid #304559;
+  border-radius: 7px;
+  padding: 3px;
+  background: #08131f;
+}
+.subjectSwitch button {
+  flex: 1;
+  padding: 6px 10px;
+  color: #a8c2d2;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 9px;
+  border-radius: 5px;
+}
+.subjectSwitch button[aria-pressed='true'] {
+  background: #1b413f;
+  color: var(--mint);
+  box-shadow: inset 0 0 0 1px #39756d;
+}
+.subjectSwitch b {
+  font: 600 14px var(--num);
+  opacity: 0.85;
+}
+.library .dutyPath small {
+  margin-left: auto;
+  color: #9dc4d5;
+  font-size: 12px;
+}
+@media (min-width: 901px) and (max-height: 790px) {
+  .library .orientation {
+    max-height: 58px;
+    margin: 6px 0 0;
+  }
+  .library .orientation p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .library .orientation .locator {
+    max-height: 56px;
+  }
+  .library .subjectSwitch,
+  .library .brief,
+  .library .courseGrid {
+    margin-top: 8px;
+  }
+  .library .course {
+    min-height: 49px;
+    padding-block: 5px;
+  }
+  .library .courseGrid {
+    gap: 6px;
+  }
+  .library .dutyPath {
+    margin-top: 5px;
+  }
+  .library .brief p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .library .academyOptions {
+    padding-top: 9px;
+    margin-top: auto;
+  }
+  .library .modalFoot {
+    bottom: 0;
+    position: sticky;
+    background: #101d2af8;
+    z-index: 2;
+  }
+}
+@media (max-width: 560px) {
+  .subjectSwitch button {
+    padding: 5px 3px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .library .dutyPath small {
+    font-size: 10px;
+  }
+}

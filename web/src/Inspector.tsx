@@ -1,12 +1,19 @@
+import { EventStrip } from './Hud'
 import { deskContext, provinceMeasurements } from './province'
 import { Stars, TaskPrompt } from './Milestones'
+import { PlanBoard, type Plans } from './Plans'
 import { blocked } from '../../engine/authority'
 import { call } from './client'
 import type { NetworkPage } from '../../engine/instruments'
-import { useState, useEffect, type CSSProperties } from 'react'
+import { useState, useEffect, useLayoutEffect, type CSSProperties } from 'react'
 import {
   Activity,
+  PanelRight,
+  Bell,
+  ListChecks,
+  ScanLine,
   ArrowRight,
+  ArrowLeft,
   ArrowUpRight,
   ArrowDownRight,
   ChevronRight,
@@ -55,6 +62,11 @@ import {
 } from './ui'
 
 type Props = {
+  plans: Plans
+  study: () => void
+  issue: (i: Intent) => void
+  busy: boolean
+  showDevice: () => void
   o: Live
   area: string
   view: View
@@ -300,6 +312,11 @@ function TransferLinks({ o, select, selected }: Pick<Props, 'o' | 'selected' | '
   )
 }
 export function Inspector({
+  plans,
+  study,
+  issue,
+  busy,
+  showDevice,
   o,
   selected,
   select,
@@ -356,9 +373,9 @@ export function Inspector({
   const isAgc = unit && o.agc.enabled && o.agc.weights[unit.id] > 0
   const [value, set] = useState(asset?.target ?? 0)
   const [details, toggle] = useState(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
     set(asset?.target ?? 0)
-  }, [selected, asset?.target])
+  }, [o.id, selected, asset?.target, plans.editing, plans.single])
   const zone =
     detail && b
       ? {
@@ -369,11 +386,13 @@ export function Inspector({
           groups: 0,
         }
       : o.zones[bus]
-  const pending = o.pending.find(
-    (a) => a.command.intent.target.split(':')[0] === selected || a.command.intent.target === unit?.id
-  )
+  const linked = page.edges.filter((l) => l.from === bus || l.to === bus)
+  const coupler = linked.find((l) => l.kind === 'coupler')
+  const targetEdge = e && e.kind !== 'transformer' ? e : !asset ? coupler : undefined
+  const targetId = asset?.id ?? targetEdge?.id ?? selected
+  const pending = o.pending.find((a) => a.command.intent.target.split(':')[0] === targetId)
   const lock =
-    blocked(o.authority, selected) ||
+    blocked(o.authority, targetId) ||
     asset?.lock ||
     (!asset?.online
       ? '设备离线'
@@ -411,10 +430,10 @@ export function Inspector({
   const title =
     (gid ? known?.name : (known?.name ?? section?.name)?.split(' · ').at(-1)) ??
     (gid ? '同步量测中' : '监视断面')
-  const linked = page.edges.filter((l) => l.from === bus || l.to === bus)
-  const coupler = linked.find((l) => l.kind === 'coupler')
   const go = () => open('chart')
-  const assoc = o.alarms.find((a) => a.acked === null && (a.target === selected || a.target === bus))
+  const assoc = o.alarms.find(
+    (a) => a.acked === null && (a.target === selected || a.target === bus || a.target === targetId)
+  )
   const idPic = unit
     ? generatorPicture(unit.type)
     : /^U/.test(bus) || splitId(bus) === 'B9'
@@ -426,397 +445,522 @@ export function Inspector({
           : coupler
             ? 'B4'
             : 'B3'
-  const activeKey = asset?.id ?? selected
-  const latest = o.receipts.find((a) => a.command.intent.target.split(':')[0] === activeKey)
+  const latest = o.receipts.find((a) => a.command.intent.target.split(':')[0] === targetId)
+  const unread = o.alarms.filter((a) => a.acked === null).length
+  const commandName = asset?.name ?? targetEdge?.name ?? title
+  const authorized = blocked(o.authority, targetId)
+  const related =
+    e?.kind === 'transformer'
+      ? page.edges.filter(
+          (l) => l.kind !== 'transformer' && [e.from, e.to].some((id) => l.from === id || l.to === id)
+        )
+      : linked
+  const actionLabel = dc
+    ? '直流计划'
+    : unit
+      ? '有功调节'
+      : targetEdge?.kind === 'line'
+        ? '线路操作'
+        : targetEdge
+          ? '母联操作'
+          : '调度对象'
+  const rampTime = asset && asset.p != null ? Math.ceil(Math.abs(value - asset.p) / asset.ramp) : 0
   const min = unit?.min ?? 0
   const disabled = readOnly || !!lock
   return (
-    <aside className="side">
-      <section className="mission">
-        <div className="missionTitle">
-          <span>
-            <Crosshair size={16} />
-            {drillDown
-              ? parent + '任务 · ' + local.region.name + local.role
-              : o.authority?.lead === 'N'
-                ? '国调任务 · ' + (assist ? assist.name + '协同' : '跨省通道')
-                : parent + '任务'}
-          </span>
-          {allowTask ? (
-            <button
-              className="changeDesk"
-              title={'另开' + local.region.name + '省调演练'}
-              onClick={() => provinceTask(localIndex)}
-            >
-              {local.region.name}省调任务 <ChevronRight />
-            </button>
-          ) : (
-            <button onClick={() => open('library')} title="切换演练">
-              切换演练 <ChevronRight />
-            </button>
-          )}
-        </div>
-        <div className="missionMain">
-          <h2>{o.course.title}</h2>
-          {o.mission ? (
-            <button className="starsButton" onClick={() => open('guide')} title="查看练习进度">
-              <Stars value={o.mission.stars} />
-            </button>
-          ) : (
-            <div className={'difficulty l' + o.course.level} title={'难度 ' + o.course.level + ' / 5'}>
-              {[1, 2, 3, 4, 5].map((i) => (
-                <i className={i <= o.course.level ? 'lit' : ''} key={i} />
-              ))}
-            </div>
-          )}
-        </div>
-        {drillDown && o.mode !== 'exam' ? (
-          <p className="localPurpose">{local.purpose}</p>
-        ) : o.mission ? (
-          <TaskPrompt goal={o.mission} select={select} />
-        ) : (
-          <p>{o.course.goal}</p>
-        )}
-        <div
-          className="missionTrack"
-          role="progressbar"
-          aria-label="值守时间"
-          aria-valuemin={0}
-          aria-valuemax={o.duration}
-          aria-valuenow={o.t}
-        >
-          <div style={{ width: (100 * o.t) / o.duration + '%' }} />
-        </div>
-        <div className="missionFoot">
-          <span>
-            <Clock3 />
-            {time(o.t)} <i>/</i> {time(o.duration)}
-          </span>
-          <button onClick={() => open('guide')}>
-            <Info /> {o.hint ? '任务简报' : '考核说明'}
-          </button>
-        </div>
-      </section>
-      <section className="device">
-        <div className="deviceCap">
-          <button className="commandOpen" title="调度指令 (C)" onClick={() => open('dispatch')}>
-            <Settings2 /> 调度指令 <ChevronRight />
-          </button>
-          <button onClick={() => open('actions')} title="操作记录">
-            <Hourglass />
-            {o.pending.length ? '待执行 ' + o.pending.length : '操作记录'} <ChevronRight />
-          </button>
-        </div>
-        <div className="deviceScroll" key={selected}>
-          <div className={'deviceHero ' + (!b ? 'compactHero' : '')}>
-            <div className="heroText">
-              <div className="deviceId">
-                {unit?.id ?? selected} <i>/</i>{' '}
-                {b
-                  ? prov !== undefined
-                    ? '换流枢纽'
-                    : unit
-                      ? unit.type + '机组'
-                      : detail
-                        ? b.kv + ' kV 母线'
-                        : idPic === 'B9'
-                          ? o.areas.length
-                            ? '省间联络'
-                            : '外部联络'
-                          : b.kv + ' kV · ' + (nodeTitle[idPic] ?? '变电站')
-                  : section
-                    ? '监视断面'
-                    : dc
-                      ? '直流输电'
-                      : e?.kind === 'transformer'
-                        ? '变压器'
-                        : e?.kind === 'coupler'
-                          ? '母联开关'
-                          : '交流线路'}
-              </div>
-              <h2>{title}</h2>
-              <b
-                className={
-                  'state ' +
-                  (['运行中', '已合闸', '限额内'].includes(quality)
-                    ? 'mint'
-                    : /失电|故障|过载|退出|超限/.test(quality)
-                      ? 'red'
-                      : 'amber')
-                }
+    <>
+      <section className="controlDeck" aria-label="调度主控区">
+        <section className="mission">
+          <div className="missionTitle">
+            <span>
+              <Crosshair size={16} />
+              {drillDown
+                ? parent + '任务 · ' + local.region.name + local.role
+                : o.authority?.lead === 'N'
+                  ? '国调任务 · ' + (assist ? assist.name + '协同' : '跨省通道')
+                  : parent + '任务'}
+            </span>
+            {allowTask ? (
+              <button
+                className="changeDesk"
+                title={'另开' + local.region.name + '省调演练'}
+                onClick={() => provinceTask(localIndex)}
               >
-                <i />
-                {quality}
-              </b>
-            </div>
-            {b && (
-              <>
-                <div className="heroRing" />
-                <img src={pictures[idPic]} alt="" draggable="false" />
-              </>
+                {local.region.name}省调任务 <ChevronRight />
+              </button>
+            ) : (
+              <button onClick={() => open('library')} title="切换演练">
+                切换演练 <ChevronRight />
+              </button>
             )}
-            {!b && <RadioTower className="heroIcon" strokeWidth={1} />}
           </div>
-          {gid && !detail && <div className="note">{problem || '正在同步区域设备量测'}</div>}
-          {detail && (
-            <button className="agcLink more" onClick={() => net(detail.zone, detail.id, selected)}>
-              <Waypoints />
-              查看区域接线<span>{detail.id}</span>
-              <ChevronRight />
-            </button>
-          )}
-          {assoc && (
-            <button
-              className="attention"
-              disabled={readOnly}
-              onClick={() => order({ kind: 'ack', target: assoc.id })}
-            >
-              <TriangleAlert />
-              {assoc.text}
-              <strong>确认</strong>
-            </button>
-          )}
-          {prov !== undefined && (
-            <Province o={o} index={Number(prov)} select={select} showProvince={showProvince} />
-          )}
-          {asset && (
-            <>
-              <div className="readingRow">
-                <Metric label={dc ? '输送功率' : '实际出力'} value={num(asset.p)} unit="MW" accent="mint" />
-                <Metric label={dc ? '直流计划' : '目标出力'} value={num(asset.target)} unit="MW" />
+          <div className="missionMain">
+            <h2>{o.course.title}</h2>
+            {o.mission ? (
+              <button className="starsButton" onClick={() => open('guide')} title="查看练习进度">
+                <Stars value={o.mission.stars} />
+              </button>
+            ) : (
+              <div className={'difficulty l' + o.course.level} title={'难度 ' + o.course.level + ' / 5'}>
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <i className={i <= o.course.level ? 'lit' : ''} key={i} />
+                ))}
               </div>
-              <div className="miniGrid">
-                {unit ? (
-                  <>
-                    <span>
-                      无功{' '}
-                      <b>
-                        {num(unit.q)} <small>Mvar</small>
-                      </b>
-                    </span>
-                    <span>
-                      电压{' '}
-                      <b>
-                        {num(b?.vm, 3)} <small>pu</small>
-                      </b>
-                    </span>
-                  </>
+            )}
+          </div>
+          {drillDown && o.mode !== 'exam' ? (
+            <p className="localPurpose">{local.purpose}</p>
+          ) : o.mission ? (
+            <TaskPrompt o={o} open={open} />
+          ) : (
+            <p>{o.course.goal}</p>
+          )}
+          <div
+            className="missionTrack"
+            role="progressbar"
+            aria-label="值守时间"
+            aria-valuemin={0}
+            aria-valuemax={o.duration}
+            aria-valuenow={o.t}
+          >
+            <div style={{ width: (100 * o.t) / o.duration + '%' }} />
+          </div>
+          <div className="missionFoot">
+            <span>
+              <Clock3 />
+              剩余 {time(Math.max(0, o.duration - o.t))} <i>/</i> {time(o.duration)}
+            </span>
+            <button onClick={() => open('guide')}>
+              <Info /> {o.hint ? '任务简报' : '考核说明'}
+            </button>
+          </div>
+        </section>
+
+        {plans.active && !plans.editing ? (
+          <PlanBoard {...{ o, plans, busy, select, open, study, issue, showDevice }} />
+        ) : (
+          <section
+            className={'directControl ' + (plans.active ? 'composing' : '')}
+            aria-label="当前调度对象"
+            data-target={targetId}
+          >
+            <div className="targetTitle">
+              {plans.enabled && (
+                <button
+                  aria-label="返回调度方案"
+                  className="backToPlan"
+                  onClick={() => {
+                    plans.edit(false)
+                    plans.direct(false)
+                  }}
+                >
+                  <ArrowLeft />
+                  方案{plans.active ? (plans.lane === 0 ? ' A' : ' B') : ''}
+                </button>
+              )}
+              <span className="controlKind">
+                <Settings2 />
+                {actionLabel}
+              </span>
+              <strong title={commandName}>{commandName}</strong>
+              <small>{targetId}</small>
+              {assoc ? (
+                <button
+                  className="attention"
+                  title={assoc.text}
+                  disabled={readOnly}
+                  onClick={() => order({ kind: 'ack', target: assoc.id })}
+                >
+                  <TriangleAlert />
+                  确认告警
+                </button>
+              ) : pending ? (
+                <span className="controlResult amber">
+                  <Clock3 />
+                  已受理 · {time(pending.due!)} 生效
+                </span>
+              ) : latest ? (
+                <button
+                  className={'controlResult ' + (latest.status === 'executed' ? 'mint' : 'amber')}
+                  title={latest.message}
+                  onClick={() => open('actions')}
+                >
+                  <CircleCheck />
+                  {latest.message}
+                </button>
+              ) : asset ? (
+                <span className="controlResult">当前 {num(asset.p)} MW</span>
+              ) : null}
+              <button className="showDevice" aria-label="查看设备属性" onClick={showDevice}>
+                <PanelRight />
+                属性
+              </button>
+            </div>
+            {asset ? (
+              <>
+                <div className="powerControl">
+                  <Range value={value} min={min} max={asset.cap} set={set} disabled={disabled} />
+                  <button
+                    className="primary send"
+                    disabled={disabled || value === asset.target || value < min || value > asset.cap}
+                    title={lock || (plans.active ? '拟定 ' : '核对并下达 ') + commandName + ' 有功目标'}
+                    onClick={() => order({ kind: unit ? 'generator' : 'dc', target: targetId, mw: value })}
+                  >
+                    {lock ? (
+                      <>
+                        <LockKeyhole />
+                        <span>{lock}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Zap fill="currentColor" />
+                        {plans.active ? '编入方案' : '下达指令'}
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="controlInfo">
+                  <span>
+                    原目标 <b>{num(asset.target)} MW</b>
+                  </span>
+                  {value !== asset.target && (
+                    <strong className="mint">
+                      {value > asset.target ? '+' : ''}
+                      {num(value - asset.target)} MW
+                    </strong>
+                  )}
+                  <span>爬坡 {num(asset.ramp)} MW/s</span>
+                  <span>延时 {asset.delay} s</span>
+                  {value !== asset.target && asset.p != null && (
+                    <span>预计约 {rampTime + asset.delay} s 到位</span>
+                  )}
+                </div>
+              </>
+            ) : targetEdge ? (
+              <SwitchButtons edge={targetEdge} order={order} readOnly={readOnly} o={o} />
+            ) : (
+              <div className="watchActions">
+                <span>
+                  {problem ||
+                    authorized ||
+                    (section
+                      ? '监视断面 · 选择成员通道'
+                      : gid && !detail
+                        ? '同步量测中'
+                        : '仅监视 · 选择关联设备')}
+                </span>
+                {prov !== undefined ? (
+                  <button onClick={() => showProvince(Number(prov))}>
+                    查看{o.areas[Number(prov)]?.name}省网 <ChevronRight />
+                  </button>
                 ) : (
-                  <>
-                    <span>
-                      额定 <b>±{dc!.kv} kV</b>
-                    </span>
-                    <span>
-                      损耗率 <b>{num(dc!.loss * 100)}%</b>
-                    </span>
-                  </>
+                  (section ? section.terms.map((t) => t.edge) : related.map((q) => q.id))
+                    .slice(0, 3)
+                    .map((id) => (
+                      <button key={id} onClick={() => select(id)}>
+                        {nameOf(o, id).split(' · ').at(-1)}
+                        <ChevronRight />
+                      </button>
+                    ))
                 )}
               </div>
-              {dc && (
-                <div className="terminalNames hvdc">
-                  {[dc.from, dc.to].map((k) => (
-                    <button key={k} onClick={() => select('T' + k)}>
-                      {o.areas[Number(k[1])].name}省<small>{k}</small>
+            )}
+          </section>
+        )}
+        <section className="deckButtons" aria-label="主控操作">
+          <button
+            className="commandOpen"
+            title="调度指令 (C)"
+            aria-label="调度指令"
+            onClick={() => open('dispatch')}
+          >
+            <ListChecks />
+            <span>调度指令</span>
+            <kbd>C</kbd>
+          </button>
+          <button className="agcLink" aria-label="简化 AGC" onClick={() => open('agc')}>
+            <SlidersHorizontal />
+            AGC <span className={o.agc.enabled ? 'mint' : ''}>{o.agc.enabled ? '已投入' : '未投入'}</span>
+          </button>
+          <button onClick={() => open('actions')} title="操作记录" aria-label="操作记录">
+            <Hourglass />
+            {o.pending.length ? '待执行 ' + o.pending.length : '操作记录'}
+          </button>
+          <button
+            className={unread ? 'alertAction' : ''}
+            onClick={() => open('ledger')}
+            aria-label="告警和事件"
+          >
+            <Bell />
+            告警 <b>{unread}</b>
+          </button>
+        </section>
+      </section>
+      <aside className="side" aria-label="设备属性与事件">
+        <section className="device">
+          <div className="deviceCap">
+            <span>
+              <ScanLine />
+              设备属性
+            </span>
+            <button onClick={go}>
+              <Activity />
+              运行趋势
+              <ChevronRight />
+            </button>
+          </div>
+          <div className="deviceScroll" key={selected}>
+            <div className={'deviceHero ' + (!b ? 'compactHero' : '')}>
+              <div className="heroText">
+                <div className="deviceId">
+                  {unit?.id ?? selected} <i>/</i>{' '}
+                  {b
+                    ? prov !== undefined
+                      ? '换流枢纽'
+                      : unit
+                        ? unit.type + '机组'
+                        : detail
+                          ? b.kv + ' kV 母线'
+                          : idPic === 'B9'
+                            ? o.areas.length
+                              ? '省间联络'
+                              : '外部联络'
+                            : b.kv + ' kV · ' + (nodeTitle[idPic] ?? '变电站')
+                    : section
+                      ? '监视断面'
+                      : dc
+                        ? '直流输电'
+                        : e?.kind === 'transformer'
+                          ? '变压器'
+                          : e?.kind === 'coupler'
+                            ? '母联开关'
+                            : '交流线路'}
+                </div>
+                <h2>{title}</h2>
+                <b
+                  className={
+                    'state ' +
+                    (['运行中', '已合闸', '限额内'].includes(quality)
+                      ? 'mint'
+                      : /失电|故障|过载|退出|超限/.test(quality)
+                        ? 'red'
+                        : 'amber')
+                  }
+                >
+                  <i />
+                  {quality}
+                </b>
+              </div>
+              {b && (
+                <>
+                  <div className="heroRing" />
+                  <img src={pictures[idPic]} alt="" draggable="false" />
+                </>
+              )}
+              {!b && <RadioTower className="heroIcon" strokeWidth={1} />}
+            </div>
+            {gid && !detail && <div className="note">{problem || '正在同步区域设备量测'}</div>}
+            {detail && (
+              <button className="agcLink more" onClick={() => net(detail.zone, detail.id, selected)}>
+                <Waypoints />
+                查看区域接线<span>{detail.id}</span>
+                <ChevronRight />
+              </button>
+            )}
+            {prov !== undefined && (
+              <Province o={o} index={Number(prov)} select={select} showProvince={showProvince} />
+            )}
+            {asset && (
+              <>
+                <div className="readingRow">
+                  <Metric label={dc ? '输送功率' : '实际出力'} value={num(asset.p)} unit="MW" accent="mint" />
+                  <Metric label={dc ? '直流计划' : '目标出力'} value={num(asset.target)} unit="MW" />
+                </div>
+                <div className="miniGrid">
+                  {unit ? (
+                    <>
+                      <span>
+                        无功{' '}
+                        <b>
+                          {num(unit.q)} <small>Mvar</small>
+                        </b>
+                      </span>
+                      <span>
+                        电压{' '}
+                        <b>
+                          {num(b?.vm, 3)} <small>pu</small>
+                        </b>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        额定 <b>±{dc!.kv} kV</b>
+                      </span>
+                      <span>
+                        损耗率 <b>{num(dc!.loss * 100)}%</b>
+                      </span>
+                    </>
+                  )}
+                </div>
+                {dc && (
+                  <div className="terminalNames hvdc">
+                    {[dc.from, dc.to].map((k) => (
+                      <button key={k} onClick={() => select('T' + k)}>
+                        {o.areas[Number(k[1])].name}省<small>{k}</small>
+                      </button>
+                    ))}
+                    <ArrowRight />
+                  </div>
+                )}
+                {(unit || dc) && (
+                  <button className="trendLink" onClick={go}>
+                    <Activity />
+                    {unit ? '出力趋势' : '直流输送与计划趋势'}
+                    <ArrowUpRight />
+                  </button>
+                )}
+                {unit && o.trends.length > 1 && (
+                  <button className="tinyPlot" onClick={go}>
+                    <Plot
+                      height={42}
+                      times={o.trends.map((t) => t.t)}
+                      data={o.trends.map((t) => t.units[o.units.indexOf(unit)]?.[0] ?? null)}
+                      ghost={o.trends.map((t) => t.units[o.units.indexOf(unit)]?.[1] ?? null)}
+                      ticks
+                    />
+                  </button>
+                )}
+              </>
+            )}
+            {b && (
+              <>
+                {!unit && (
+                  <>
+                    <div className="readingRow">
+                      <Metric label="母线电压" value={num(b.vm == null ? null : b.kv * b.vm)} unit="kV" />
+                      <Metric label={detail ? '本母线负荷' : '区域负荷'} value={num(zone.demand)} unit="MW" />
+                    </div>
+                    <div className="miniGrid">
+                      <span>
+                        电压 <b>{num(b.vm, 3)} pu</b>
+                      </span>
+                      <span>
+                        失供 <b>{num(zone.unknown || !o.summary.valid ? null : zone.unserved)} MW</b>
+                      </span>
+                    </div>
+                    {!detail && (
+                      <button className="trendLink" onClick={go}>
+                        <Activity />
+                        电压与负荷趋势
+                        <ArrowUpRight />
+                      </button>
+                    )}
+                  </>
+                )}
+                {zone.groups > 0 && (
+                  <button className="agcLink more" onClick={() => net(bus)}>
+                    <Waypoints />
+                    区域接线<span>{zone.count.toLocaleString()} 母线</span>
+                    <ChevronRight />
+                  </button>
+                )}
+                <button
+                  className="linksTitle"
+                  aria-expanded={details || !unit}
+                  onClick={() => toggle(!details)}
+                >
+                  关联设备 · {linked.length} <Ellipsis />
+                </button>
+                {(details || !unit) && <Links o={o} select={select} items={linked} />}
+              </>
+            )}
+            {e && (
+              <>
+                <div className="terminalNames">
+                  {[e.from, e.to].map((k) => (
+                    <button key={k} onClick={() => select(k)}>
+                      {nameOf(o, k).split(' · ').at(-1)} <small>{k}</small>
                     </button>
                   ))}
                   <ArrowRight />
                 </div>
-              )}
-              {(unit || dc) && (
+                {e.kind !== 'coupler' ? (
+                  <>
+                    <div className="readingRow">
+                      <Metric label="首端有功" value={num(e.p)} unit="MW" />
+                      <Metric label="负载率" value={num(e.loading)} unit="%" accent={toneFor(e.loading)} />
+                    </div>
+                    <div className="miniGrid">
+                      <span>
+                        无功 <b>{num(e.q)} Mvar</b>
+                      </span>
+                      <span>
+                        容量 <b>{num(e.rate, 0)} MVA</b>
+                      </span>
+                    </div>
+                    {!detail && (
+                      <button className="trendLink" onClick={go}>
+                        <ChartNoAxesCombined />
+                        支路潮流趋势
+                        <ArrowUpRight />
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <p className="note">断开后分段运行。未验证的有源孤岛禁止直接并列。</p>
+                )}
+                {e.kind === 'transformer' && (
+                  <div className="note">
+                    <Info />
+                    当前主变未建模分接头及调压控制，可查看相邻线路。
+                  </div>
+                )}
+                {e.kind === 'line' && (
+                  <div className="note">
+                    <Info />
+                    线路长 {num(e.km)} km · 两端分别操作。单端断开仍可能有充电无功。
+                  </div>
+                )}
+              </>
+            )}
+            {known && o.areas.length > 0 && <TransferLinks o={o} select={select} selected={selected} />}
+            {!known && !gid && (
+              <>
                 <button className="trendLink" onClick={go}>
                   <Activity />
-                  {unit ? '出力趋势' : '直流输送与计划趋势'}
+                  断面潮流趋势
                   <ArrowUpRight />
                 </button>
-              )}
-              {unit && o.trends.length > 1 && (
-                <button className="tinyPlot" onClick={go}>
-                  <Plot
-                    height={42}
-                    times={o.trends.map((t) => t.t)}
-                    data={o.trends.map((t) => t.units[o.units.indexOf(unit)]?.[0] ?? null)}
-                    ghost={o.trends.map((t) => t.units[o.units.indexOf(unit)]?.[1] ?? null)}
-                    ticks
-                  />
-                </button>
-              )}
-              <div className="edit">
-                <div className="editLabel">
-                  <strong>{dc ? '调整直流计划' : '有功调节'}</strong>
-                  <span>
-                    {num(asset.ramp, 1)} MW/s · 延时 {asset.delay}s
-                  </span>
-                </div>
-                <Range value={value} min={min} max={asset.cap} set={set} disabled={disabled} />
-                <button
-                  className="primary send"
-                  disabled={disabled || value === asset.target || value < min || value > asset.cap}
-                  onClick={() => order({ kind: unit ? 'generator' : 'dc', target: activeKey, mw: value })}
-                >
-                  {lock ? (
-                    <>
-                      <LockKeyhole />
-                      {lock}
-                    </>
-                  ) : (
-                    <>
-                      <Zap fill="currentColor" />
-                      下达指令{value !== asset.target ? ' · ' + num(value, 0) + ' MW' : ''}
-                    </>
-                  )}
-                </button>
-              </div>
-              {unit && (
-                <button className="agcLink" onClick={() => open('agc')}>
-                  <SlidersHorizontal />
-                  简化 AGC
-                  <span className={o.agc.enabled ? 'mint' : ''}>{o.agc.enabled ? '已投入' : '未投入'}</span>
-                  <ChevronRight />
-                </button>
-              )}
-            </>
-          )}
-          {pending ? (
-            <div className="note amber">
-              <Clock3 />
-              已受理 · {time(pending.due!)} 生效
-            </div>
-          ) : (
-            latest && (
-              <div className={'note ' + (latest.status === 'executed' ? 'mint' : 'amber')}>
-                <CircleCheck />
-                {latest.message}
-              </div>
-            )
-          )}
-          {b && (
-            <>
-              {!unit && (
-                <>
-                  <div className="readingRow">
-                    <Metric label="母线电压" value={num(b.vm == null ? null : b.kv * b.vm)} unit="kV" />
-                    <Metric label={detail ? '本母线负荷' : '区域负荷'} value={num(zone.demand)} unit="MW" />
-                  </div>
-                  <div className="miniGrid">
-                    <span>
-                      电压 <b>{num(b.vm, 3)} pu</b>
-                    </span>
-                    <span>
-                      失供 <b>{num(zone.unknown || !o.summary.valid ? null : zone.unserved)} MW</b>
-                    </span>
-                  </div>
-                  {!detail && (
-                    <button className="trendLink" onClick={go}>
-                      <Activity />
-                      电压与负荷趋势
-                      <ArrowUpRight />
-                    </button>
-                  )}
-                </>
-              )}
-              {coupler && (
-                <div className="edit">
-                  <SwitchButtons edge={coupler} order={order} readOnly={readOnly} o={o} />
-                </div>
-              )}
-              {zone.groups > 0 && (
-                <button className="agcLink more" onClick={() => net(bus)}>
-                  <Waypoints />
-                  区域接线<span>{zone.count.toLocaleString()} 母线</span>
-                  <ChevronRight />
-                </button>
-              )}
-              <button
-                className="linksTitle"
-                aria-expanded={details || !unit}
-                onClick={() => toggle(!details)}
-              >
-                关联设备 · {linked.length} <Ellipsis />
-              </button>
-              {(details || !unit) && <Links o={o} select={select} items={linked} />}
-            </>
-          )}
-          {e && (
-            <>
-              <div className="terminalNames">
-                {[e.from, e.to].map((k) => (
-                  <button key={k} onClick={() => select(k)}>
-                    {nameOf(o, k).split(' · ').at(-1)} <small>{k}</small>
-                  </button>
-                ))}
-                <ArrowRight />
-              </div>
-              {e.kind !== 'coupler' ? (
-                <>
-                  <div className="readingRow">
-                    <Metric label="首端有功" value={num(e.p)} unit="MW" />
-                    <Metric label="负载率" value={num(e.loading)} unit="%" accent={toneFor(e.loading)} />
-                  </div>
-                  <div className="miniGrid">
-                    <span>
-                      无功 <b>{num(e.q)} Mvar</b>
-                    </span>
-                    <span>
-                      容量 <b>{num(e.rate, 0)} MVA</b>
-                    </span>
-                  </div>
-                  {!detail && (
-                    <button className="trendLink" onClick={go}>
-                      <ChartNoAxesCombined />
-                      支路潮流趋势
-                      <ArrowUpRight />
-                    </button>
-                  )}
-                </>
-              ) : (
-                <p className="note">断开后分段运行。未验证的有源孤岛禁止直接并列。</p>
-              )}
-              <div className="edit">
-                <SwitchButtons edge={e} o={o} readOnly={readOnly} order={order} />
-              </div>
-              {e.kind === 'line' && (
-                <div className="note">
-                  <Info />
-                  线路长 {num(e.km)} km · 两端分别操作。单端断开仍可能有充电无功。
-                </div>
-              )}
-            </>
-          )}
-          {known && o.areas.length > 0 && <TransferLinks o={o} select={select} selected={selected} />}
-          {!known && !gid && (
-            <>
-              <button className="trendLink" onClick={go}>
-                <Activity />
-                断面潮流趋势
-                <ArrowUpRight />
-              </button>
-              {o.sections
-                .filter((sec) => sec.id === selected)
-                .map((sec) => (
-                  <div key={sec.id} className="edit">
-                    <div className="editLabel">
-                      <strong>{sec.name}</strong>
-                      {num(sec.flow)} / {sec.limit} MW
+                {o.sections
+                  .filter((sec) => sec.id === selected)
+                  .map((sec) => (
+                    <div key={sec.id} className="edit">
+                      <div className="editLabel">
+                        <strong>{sec.name}</strong>
+                        {num(sec.flow)} / {sec.limit} MW
+                      </div>
+                      {sec.terms.map((a) => (
+                        <button className="agcLink" key={a.edge} onClick={() => select(a.edge)}>
+                          {a.sign > 0 ? <ArrowUpRight /> : <ArrowDownRight />}
+                          {nameOf(o, a.edge)}
+                          <span>{num(sectionPower(o, a.edge, a.sign), 0)} MW</span>
+                          <ChevronRight />
+                        </button>
+                      ))}
                     </div>
-                    {sec.terms.map((a) => (
-                      <button className="agcLink" key={a.edge} onClick={() => select(a.edge)}>
-                        {a.sign > 0 ? <ArrowUpRight /> : <ArrowDownRight />}
-                        {nameOf(o, a.edge)}
-                        <span>{num(sectionPower(o, a.edge, a.sign), 0)} MW</span>
-                        <ChevronRight />
-                      </button>
-                    ))}
-                  </div>
-                ))}
-              {o.areas.length > 0 && (
-                <>
-                  <TransferLinks o={o} select={select} selected={selected} />
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </section>
-    </aside>
+                  ))}
+                {o.areas.length > 0 && (
+                  <>
+                    <TransferLinks o={o} select={select} selected={selected} />
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+        <EventStrip {...{ o, open, select, order, readOnly }} />
+      </aside>
+    </>
   )
 }

@@ -20,6 +20,8 @@ import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import './style.css'
 import type { Live, Catalog, Listing } from '../../engine/runtime'
+import { usePlans, ReviewPlans } from './Plans'
+import type { Study } from '../../engine/planning'
 import type { Command, Intent, Receipt } from '../../engine/commands'
 import type { Report } from '../../engine/evaluation'
 import type { Create, Director } from '../../engine/scenario'
@@ -29,8 +31,9 @@ import GridMap from './Map'
 import { deskContext, provinceIndex } from './province'
 import { places } from './Territory'
 import { Inspector } from './Inspector'
-import { Header, Footer, Stats, EventStrip, type Notice } from './Hud'
-import { time, num, pictures, generatorPicture, busMap, lineStatus } from './ui'
+import { Header, Footer, Stats, type Notice } from './Hud'
+import { time, num } from './ui'
+import './deck.css'
 import { Brand, Modal, IconButton, type Panel, type View, splitId, prefix, nameOf, intentText } from './ui'
 import { Dialogs } from './Dialogs'
 import { sound } from './audio'
@@ -56,82 +59,6 @@ function save(key: string, x: string) {
   } catch {
     /* session only */
   }
-}
-function Pocket({
-  o,
-  view,
-  area,
-  selected,
-  control,
-  guide,
-}: {
-  o: Live
-  view: View
-  area: string
-  selected: string
-  control: () => void
-  guide: () => void
-}) {
-  const local =
-    o.areas.length && (view === 'scene' || view === 'wiring') ? deskContext(o, Number(area[1] ?? 0)) : null
-  const gen = o.units.find((x) => x.id === selected || x.bus === selected)
-  const line = o.network.edges.find((x) => x.id === selected)
-  const dc = o.dc.find((x) => x.id === selected)
-  const key = splitId(selected)
-  const picture = pictures[gen ? generatorPicture(gen.type) : (busMap[key] ?? key)] ?? pictures.B9
-  const bus = o.network.buses.find((x) => x.id === selected)
-  const m = gen || dc
-  const info = m
-    ? m.online
-      ? num(m.p) + ' MW  /  目标 ' + num(m.target) + ' MW'
-      : '设备退出'
-    : line
-      ? lineStatus(line) + ' · ' + num(line.loading) + '%'
-      : bus
-        ? num(bus.vm, 3) + ' pu · ' + bus.kv + ' kV'
-        : o.profile.name
-  return (
-    <>
-      <button className="pocketMission" onClick={guide}>
-        <div>
-          <strong>
-            {o.authority?.lead === 'N' ? '国调 · ' : ''}
-            {o.course.title}
-          </strong>
-          <span>
-            {local && !local.own
-              ? local.region.name + '省网 · ' + local.role
-              : (o.mission?.hint ?? o.course.goal)}
-          </span>
-        </div>
-        <div>
-          <b>
-            {time(o.t)} <small>/ {time(o.duration)}</small>
-          </b>
-          <span>
-            {o.phase === 'running'
-              ? '运行中'
-              : o.phase === 'paused'
-                ? '已暂停'
-                : o.phase === 'exception'
-                  ? '求解异常'
-                  : '已结束'}{' '}
-            · {o.mode === 'exam' ? '考核' : '练习'}
-          </span>
-        </div>
-      </button>
-      <button className="pocketSelection" onClick={control}>
-        <img src={picture} alt="" />
-        <div>
-          <strong>{nameOf(o, selected)}</strong>
-          <span>{info}</span>
-        </div>
-        <b>
-          {local && !local.control ? '设备详情' : '设备控制'} <ChevronRight size={14} />
-        </b>
-      </button>
-    </>
-  )
 }
 function App() {
   const [catalog, setCatalog] = useState<Catalog>()
@@ -206,6 +133,7 @@ function App() {
     setLive(next)
   }
   function enter(next: Live, initial?: View) {
+    plans.reset()
     accept(next)
     save(storageKey, next.id)
     setPast(undefined)
@@ -271,6 +199,7 @@ function App() {
   const o = past ?? live
   const ended = !!o && ['finished', 'truncated'].includes(o.phase),
     readOnly = ended || !!past || busy || !up
+  const plans = usePlans(o, !!past || ended || !up || o?.phase === 'exception')
   function open(p: Panel) {
     if (p === 'waves' && !past && live?.phase === 'running' && live.canPause) run('pause')
     if (p) setReplaying(false)
@@ -349,7 +278,8 @@ function App() {
       }
     }
     setSelected(id)
-    setMobile(focus || view !== 'all')
+    if (plans.active) plans.edit(true)
+    setMobile(false)
     if (audio) sound('tap')
   }
   function changeView(next: View) {
@@ -422,6 +352,7 @@ function App() {
     const key = (e: KeyboardEvent) => {
       if (
         panel ||
+        plans.reviewing ||
         e.altKey ||
         e.metaKey ||
         e.ctrlKey ||
@@ -440,7 +371,10 @@ function App() {
         e.preventDefault()
         open('search')
       }
-      if (e.key === 'Escape') setMobile(false)
+      if (e.key === 'Escape') {
+        if (mobile) setMobile(false)
+        else plans.edit(false)
+      }
       if (e.key === '.' && o?.phase === 'paused' && o.canStep && !past) run('advance', { seconds: o.step })
     }
     window.addEventListener('keydown', key)
@@ -486,15 +420,48 @@ function App() {
       if (finished) await getReport(res)
     })
   }
+  function study() {
+    if (!o || !plans.active || readOnly || !o.canStudy || !plans.draft.steps.length) return
+    void work(async () => {
+      const base = o.phase === 'running' ? await call<Live>('pause', o.id, {}) : o
+      if (base !== o) accept(base)
+      try {
+        const result = await call<Study>('study', base.id, {
+          version: base.version,
+          steps: plans.draft.steps,
+        })
+        if (latest.current?.id !== base.id || latest.current?.version !== base.version)
+          throw Error('工况已更新，请重新推演')
+        plans.result(result)
+        if (audio) sound('start')
+      } catch (e) {
+        plans.result((e as Error).message)
+        notify((e as Error).message, 'error')
+      }
+    })
+  }
+  function issue(i: Intent) {
+    if (readOnly) return
+    setIntent(i)
+    if (live?.phase === 'running' && live.canPause) run('pause')
+    open('confirm')
+  }
   function order(i: Intent) {
     if (readOnly) return
     if (i.kind === 'ack') {
       void send(i, '', '', false)
       return
     }
-    setIntent(i)
-    if (live?.phase === 'running' && live.canPause) run('pause')
-    open('confirm')
+    if (plans.active) {
+      if (!plans.stage(i)) {
+        notify('每套方案可拟 4 条指令，请先调整顺序或移除一条', 'error')
+        return
+      }
+      setPanel(null)
+      setMobile(false)
+      if (live?.phase === 'running' && live.canPause) run('pause')
+      if (audio) sound('tap')
+    } else issue(i)
   }
   async function send(i: Intent, ticket: string, reason: string, advance: boolean) {
     if (!live) return
@@ -515,7 +482,8 @@ function App() {
       }
       const { observation: next, receipt: r } = result
       accept(next)
-      if (r.status === 'rejected') throw Error(r.message)
+      if (r.status === 'rejected' || r.status === 'failed') throw Error(r.message)
+      plans.consumed(i)
       setPanel(null)
       if (audio) sound('send')
       if (r.status === 'pending') {
@@ -589,7 +557,9 @@ function App() {
                 selected,
                 select,
                 open,
-                motionOn: motion && !panel,
+                motionOn: motion && !panel && !plans.reviewing,
+                projection: plans.projection,
+                hideProjection: () => plans.show(false),
                 filter,
                 setFilter,
                 reset,
@@ -604,16 +574,9 @@ function App() {
                   : undefined
               }
             />
-            <Pocket
-              o={o}
-              area={area}
-              view={view}
-              selected={selected}
-              control={() => setMobile(true)}
-              guide={() => open('guide')}
-            />
             {!up && <div className="networkIssue">连接中断 · 保留 v{o.version}，正在获取完整快照</div>}
             {busy && <div className="loadingBar" />}
+            {notice && !modal && <div className="feedback">{notice}</div>}
             {o.phase === 'paused' && o.canStep && !past && (
               <button
                 className="pocketStep"
@@ -623,22 +586,22 @@ function App() {
                 推进 30 秒
               </button>
             )}
-            <button className="mobileTab" onClick={() => setMobile(!mobile)}>
-              <PanelRight />
-              {mobile ? '返回沙盘' : nameOf(o, selected).split(' · ').at(-1)}
-            </button>
           </div>
-          <EventStrip {...{ o, open, select, order, readOnly }} />
         </div>
         {mobile && (
           <button aria-label="关闭设备栏" className="mobileCover" onClick={() => setMobile(false)} />
         )}
         {mobile && (
-          <button className="closeSide" aria-label="收起操作面板" onClick={() => setMobile(false)}>
+          <button className="closeSide" aria-label="收起设备属性" onClick={() => setMobile(false)}>
             <X />
           </button>
         )}
         <Inspector
+          plans={plans}
+          busy={busy}
+          study={study}
+          issue={issue}
+          showDevice={() => setMobile(true)}
           {...{
             o,
             selected,
@@ -672,8 +635,10 @@ function App() {
           toggle,
         }}
       />
+      {plans.reviewing && !panel && <ReviewPlans {...{ o, plans, busy, open, select, study, issue }} />}
       {panel && (
         <Dialogs
+          drafting={plans.active}
           {...shared}
           {...{
             panel,
@@ -713,7 +678,7 @@ function App() {
           }}
         />
       )}
-      {notice && (modal ? createPortal(notice, modal) : notice)}
+      {notice && modal && createPortal(notice, modal)}
     </div>
   )
 }

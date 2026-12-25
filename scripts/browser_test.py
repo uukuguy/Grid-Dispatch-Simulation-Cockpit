@@ -76,6 +76,7 @@ with sync_playwright() as pw:
         snap("02-courses")
         btn("载入演练")
         expect(page.locator("dialog")).to_have_count(0)
+        btn("单令模式")
         click(".skip")
         for _ in range(3):
             btn("单步 +5s")
@@ -139,6 +140,7 @@ with sync_playwright() as pw:
         btn("单线图")
         snap("08-wiring")
         if args.extended:
+            btn("单令模式")
             click(".agcLink")
             expect(page.locator(".modal")).to_contain_text("简化 AGC")
             btn("投入 AGC")

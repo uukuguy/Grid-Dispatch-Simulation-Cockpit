@@ -88,6 +88,7 @@ export type DialogProps = BaseProps & {
   view: View
   selected: string
   intent?: Intent
+  drafting: boolean
   busy: boolean
   readOnly: boolean
   zone: string
@@ -223,7 +224,7 @@ function Confirm({ o, open, intent: i, busy, send }: DialogProps & { intent: Int
           />
         </Field>
       </div>
-      {o.hint && (
+      {o.canStudy && (
         <div className="preview">
           <button disabled={pending || busy} onClick={preview}>
             <Eye />
@@ -259,7 +260,7 @@ function Confirm({ o, open, intent: i, busy, send }: DialogProps & { intent: Int
     </Modal>
   )
 }
-function AGCPanel({ o, order, readOnly, open }: DialogProps) {
+function AGCPanel({ o, order, readOnly, open, drafting }: DialogProps) {
   const [weights, set] = useState({ ...o.agc.weights }),
     [mw, change] = useState(o.agc.mw)
   const local = o.units.filter((g) => canDispatch(o.authority, g.id))
@@ -317,7 +318,7 @@ function AGCPanel({ o, order, readOnly, open }: DialogProps) {
           退出 AGC
         </button>
         <button className="primary" disabled={readOnly || !chosen.length} onClick={() => put(true)}>
-          {o.agc.enabled ? '更新分配' : '投入 AGC'}
+          {drafting ? '编入方案' : o.agc.enabled ? '更新分配' : '投入 AGC'}
           <ArrowRight />
         </button>
       </div>
@@ -341,8 +342,9 @@ function Guide({ o, area, open, run, busy, replay }: DialogProps) {
       </div>
       {o.mission && <Milestones goal={o.mission} />}
       {o.hint && (
-        <>
-          <h3>值班提示</h3>
+        <details className="mentor">
+          <summary>调度提示 · 主动求助</summary>
+          {o.mission?.hint && <p>{o.mission.hint}</p>}
           <p>{o.hint}</p>
           <ol className="steps">
             <li>空格切换运行和暂停，使用单步或 +30s 观察事件边界。</li>
@@ -350,7 +352,7 @@ function Guide({ o, area, open, run, busy, replay }: DialogProps) {
             <li>核对指令，记录理由，观察回执。确认告警不会消除故障。</li>
             <li>结束后查看越限时长、失供电量和教学条款，再从时间轴分支练习。</li>
           </ol>
-        </>
+        </details>
       )}
       <div className="note">
         <Info />

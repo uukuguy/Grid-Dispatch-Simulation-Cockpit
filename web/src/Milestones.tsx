@@ -1,6 +1,7 @@
 import { Star, Flag, ArrowUpRight, Timer, BadgeCheck, Play, Trophy } from 'lucide-react'
 import type { Mission } from '../../engine/mission'
-import { time } from './ui'
+import { time, num, type Panel } from './ui'
+import type { Live } from '../../engine/runtime'
 export function Stars({ value }: { value: number }) {
   return (
     <span
@@ -62,11 +63,32 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
     </section>
   )
 }
-export function TaskPrompt({ goal, select }: { goal: Mission; select: (id: string) => void }) {
-  if (!goal.focus) return <p className={goal.items[1].done ? 'mint' : ''}>{goal.hint}</p>
+// The cockpit reports consequences. Optional coaching stays in the briefing.
+export function TaskPrompt({ o, open }: { o: Live; open: (panel: Panel) => void }) {
+  const goal = o.mission!
+  const s = o.summary
+  const risks = [
+    (!s.valid || s.unknown > 0 || s.unverified > 0) && '供电待核',
+    s.unserved > 0 && '失供 ' + num(s.unserved) + ' MW',
+    s.hot > 0 && s.hot + ' 条过载',
+    s.voltageCount > 0 && '电压越限 ' + s.voltageCount + ' 处',
+    s.reserveLow && '备用不足',
+    s.exchangeExceeded && '交换越限',
+  ].filter(Boolean)
+  const line = goal.complete
+    ? '已交班 · 查看复盘'
+    : risks.length
+      ? risks.join(' · ')
+      : goal.hold > 0
+        ? '连续复稳 ' + Math.min(goal.hold, goal.required) + ' / ' + goal.required + ' 秒'
+        : o.course.goal
   return (
-    <button className="taskPrompt" onClick={() => select(goal.focus!)} title={goal.hint}>
-      <span>{goal.hint}</span>
+    <button
+      className={'taskPrompt ' + (risks.length ? 'amber' : goal.hold > 0 ? 'mint' : '')}
+      title={line}
+      onClick={() => open(goal.complete ? 'report' : 'guide')}
+    >
+      <span>{line}</span>
       <ArrowUpRight />
     </button>
   )

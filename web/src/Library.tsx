@@ -1,6 +1,19 @@
 import { useState, useEffect, type CSSProperties } from 'react'
 import {
   Activity,
+  BatteryCharging,
+  Cable,
+  CircuitBoard,
+  CloudFog,
+  Cpu,
+  Droplets,
+  Factory as Mill,
+  Flame,
+  Hospital,
+  Snowflake,
+  ThermometerSnowflake,
+  WavesLadder,
+  Wrench,
   ArrowUpRight,
   Building2,
   Check,
@@ -54,6 +67,27 @@ const symbols: Record<string, typeof Earth> = {
   island: Ship,
   pass: Mountain,
   storage: Zap,
+  quay: Ship,
+  fog: CloudFog,
+  floodgate: WavesLadder,
+  spill: Droplets,
+  dust: Sun,
+  collector: Wind,
+  clinic: Hospital,
+  compute: Cpu,
+  steel: Mill,
+  oxygen: Flame,
+  landing: Cable,
+  squall: CloudLightning,
+  mirror: ThermometerSnowflake,
+  ice: Snowflake,
+  eastlake: Waves,
+  twin: BatteryCharging,
+  晚峰平衡: Activity,
+  备用接力: BatteryCharging,
+  双端复电: Cable,
+  检修转供: Wrench,
+  'AGC 联调': CircuitBoard,
 }
 export function Library(p: DialogProps) {
   const { catalog, start, open, busy, o } = p
@@ -92,7 +126,8 @@ export function Library(p: DialogProps) {
     regional = lab || county,
     head = desk === 'union'
   const m = catalog.models.find((m) => m.id === desk)!
-  const choices = catalog.courses.filter((c) =>
+  const directory = catalog.courses.filter((c) => c.kind !== '挑战')
+  const choices = directory.filter((c) =>
     lab
       ? c.models.includes('lab') && ['sequence', 'section', 'load', 'outage'].includes(c.id)
       : c.model === desk
@@ -102,12 +137,16 @@ export function Library(p: DialogProps) {
   const joint = canJoin && coupled
   const model = joint ? national : m
   const provinceIndex = profiles.indexOf(m)
+  const groups = provinceIndex >= 0 ? [...new Set(choices.map((c) => c.kind))] : []
+  const visible = groups.length ? choices.filter((a) => a.kind === c.kind) : choices
+  const mastered = c.topic ? directory.filter((a) => a.topic === c.topic && best[a.id] === 3).length : 0
   const scope = head ? '国调' : lab ? '校核' : county ? '临海地调' : m.short + '省调'
   const nav = (k: string) => {
     if (k === desk) return
     pick(k)
-    choose('')
-    setJoint(false)
+    const match = provinceIndex >= 0 && c.topic && directory.find((v) => v.model === k && v.topic === c.topic)
+    choose(match ? match.id : '')
+    setJoint(!!match && joint)
     const v = catalog.models.find((m) => m.id === k)!
     setView(v.id === 'union' ? 'national' : v.id === 'lab' ? 'wiring' : 'scene')
   }
@@ -138,7 +177,7 @@ export function Library(p: DialogProps) {
           </button>
           <div className="deskCaption">
             <span>辖区省调</span>
-            <small>选择省份查看专属任务</small>
+            <small>{c.topic ? '跨省切换 · 保留共训科目' : '各省 3 项专属 · 5 项共训'}</small>
           </div>
           <div className="deskGrid">
             {profiles.map((m, i) => {
@@ -188,12 +227,25 @@ export function Library(p: DialogProps) {
           ) : (
             <p className="academyDescription">{m.description}</p>
           )}
+          {groups.length > 0 && (
+            <div className="subjectSwitch" role="group" aria-label="科目类别">
+              {groups.map((g) => {
+                const set = choices.filter((a) => a.kind === g)
+                return (
+                  <button key={g} data-kind={g} aria-pressed={c.kind === g} onClick={() => choose(set[0].id)}>
+                    {g === '专属' ? '本省专属' : g === '共训' ? '八省共训' : '进阶'} <b>{set.length}</b>
+                  </button>
+                )
+              })}
+            </div>
+          )}
           <div className="courseGrid">
-            {choices.map((a) => {
-              const Icon = symbols[a.id] ?? Activity
+            {visible.map((a) => {
+              const Icon = symbols[a.id] ?? symbols[a.topic ?? ''] ?? Activity
               return (
                 <button
                   data-course={a.id}
+                  data-topic={a.topic}
                   className={'course ' + (a === c ? 'pick' : '')}
                   aria-pressed={a === c}
                   key={a.id}
@@ -233,7 +285,8 @@ export function Library(p: DialogProps) {
                 {c.kind === '共训' ? (
                   <>
                     <Activity />
-                    八省共训 · 晚峰平衡
+                    八省共训 · {c.topic}
+                    <small>三星 {mastered}/8 省</small>
                   </>
                 ) : (
                   <>

@@ -226,7 +226,12 @@ export class Episode {
         receipt.message = '指令已受理，等待设备响应'
         s.pending.push(receipt)
         this.mark('command', '受理 · ' + desc, i.target, false, receipt)
-      } else this.execute(receipt)
+      } else {
+        this.execute(receipt)
+        // Immediate actions have no pending phase. Return the same receipt
+        // that idempotent retries and the evidence log will see.
+        return this.receipts.get(c.id)!
+      }
     }
     return receipt
   }
@@ -261,7 +266,8 @@ export class Episode {
     if (i.kind === 'ack') {
       const alarm = s.alarms.find((a) => a.id === k)!
       alarm.acked = s.t
-      this.mark('command', '已确认 · ' + alarm.text, alarm.target, false, a, ref)
+      a.message = '已确认 · ' + alarm.text
+      this.mark('command', a.message, alarm.target, false, a, ref)
     } else this.recalc('device', '生效 · ' + desc, k, a, ref)
   }
   private trackLoad(at: number) {

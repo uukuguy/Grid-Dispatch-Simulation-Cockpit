@@ -59,6 +59,7 @@ with sync_playwright() as pw:
 
     try:
         expect(page.locator(".mapNode").first).to_be_visible()
+        button("单令模式")
         select_course("intertie")
         scope("跨区驰援", "云港协同")
         expect(page.locator(".mapModes").first).not_to_contain_text("云港")

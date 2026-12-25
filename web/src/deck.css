@@ -1,0 +1,905 @@
+/* One continuous control surface for the map, diagram and full network. */
+.app main {
+  --deck: 144px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--deck);
+}
+.app .field {
+  grid-template-rows: minmax(0, 1fr);
+  grid-area: 1/1;
+  min-height: 0;
+}
+.app .side {
+  grid-area: 1/2;
+  grid-template-rows: minmax(0, 1fr) 117px;
+  min-width: 0;
+}
+.app .side .eventStrip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25px;
+  grid-template-rows: 32px minmax(0, 1fr);
+  padding: 9px 13px 11px;
+  column-gap: 5px;
+  row-gap: 6px;
+}
+.app .side .eventTabs {
+  flex-direction: row;
+  gap: 2px;
+  grid-area: 1/1;
+}
+.app .side .eventTabs button {
+  font-size: 12px;
+  gap: 4px;
+  padding-inline: 6px;
+}
+.app .side .eventStrip > .iconBtn {
+  grid-area: 1/2;
+  display: flex;
+  width: 24px;
+  height: 24px;
+}
+.app .side .eventRows {
+  grid-area: 2/1/3/3;
+  min-width: 0;
+  max-width: 100%;
+  gap: 6px;
+}
+.app .side .eventRows > div {
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  display: flex;
+}
+.app .side .eventRows time {
+  font-size: 12px;
+  flex: none;
+}
+.app .side .eventRows button {
+  min-width: 0;
+}
+.app .side .eventRows .ack {
+  flex-shrink: 0;
+  min-width: 25px;
+}
+.app .side .eventBadge {
+  font-size: 10px;
+  padding: 2px 4px;
+  flex-shrink: 0;
+}
+.app .side .deviceCap {
+  min-height: 40px;
+}
+.app .side .deviceCap > span {
+  color: #c1d6e6;
+}
+.app .side .deviceCap > span svg {
+  color: var(--mint);
+}
+.controlDeck {
+  grid-column: 1/-1;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: clamp(284px, 26%, 435px) minmax(0, 1fr) clamp(239px, 21%, 350px);
+  box-shadow: 0 -8px 30px #02132260;
+  border-top: 1px solid #425d6b;
+  background: linear-gradient(104deg, #102432, #0c1a29 54%, #0d1b2a);
+}
+.controlDeck > .mission {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px var(--pad);
+  border-right: 1px solid #304655;
+  border-bottom: 0;
+  background: linear-gradient(124deg, #10323a, #102331);
+}
+.controlDeck .missionTitle,
+.controlDeck .missionFoot,
+.controlDeck .missionMain {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  justify-content: space-between;
+}
+.controlDeck .missionFoot span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.controlDeck .missionMain h2 {
+  font-size: 20px;
+  max-width: 75%;
+  line-height: 1.35;
+}
+.controlDeck .missionTitle span,
+.controlDeck .mission p,
+.controlDeck .missionTitle button {
+  font-size: 12px;
+}
+.controlDeck .missionTitle span {
+  gap: 4px;
+  white-space: nowrap;
+}
+.controlDeck .mission p,
+.controlDeck .missionMain h2,
+.controlDeck .taskPrompt span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.controlDeck .taskPrompt {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.controlDeck .taskPrompt svg {
+  flex-shrink: 0;
+}
+.controlDeck .missionTrack {
+  margin: 5px 0 3px;
+  min-height: 3px;
+}
+.directControl {
+  min-width: 0;
+  align-self: stretch;
+  padding: 12px clamp(18px, 2.1vw, 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.targetTitle,
+.powerControl,
+.controlInfo,
+.watchActions,
+.controlKind,
+.controlResult,
+.showDevice,
+.deckButtons button,
+.directControl .range {
+  display: flex;
+  align-items: center;
+}
+.targetTitle {
+  gap: 11px;
+  min-width: 0;
+  min-height: 24px;
+}
+.targetTitle strong,
+.targetTitle small,
+.controlResult,
+.watchActions button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.targetTitle strong {
+  font-size: 16px;
+  letter-spacing: 0.15px;
+}
+.targetTitle small {
+  font: 500 13px var(--num);
+  color: #a7bdd1;
+}
+.controlKind {
+  color: #80e8d5;
+  font-size: 13px;
+  gap: 6px;
+  flex-shrink: 0;
+  padding-right: 12px;
+  border-right: 1px solid #365064;
+}
+.controlKind svg,
+.targetTitle button svg,
+.targetTitle span svg,
+.watchActions svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.targetTitle .controlResult,
+.targetTitle .attention {
+  gap: 6px;
+  margin: 0 0 0 auto;
+  font-size: 12px;
+  color: #acc4d6;
+  background: none;
+  max-width: 48%;
+  width: auto;
+  display: flex;
+  white-space: nowrap;
+  padding: 0;
+  line-height: 1.3;
+}
+.targetTitle .attention {
+  color: #ffb6a4;
+  background: #4c252a;
+  border: 1px solid #884c4b;
+  padding: 4px 9px;
+}
+.targetTitle .showDevice {
+  display: none;
+}
+.powerControl {
+  gap: clamp(12px, 2vw, 32px);
+}
+.powerControl .range {
+  display: grid;
+  grid-template-columns: minmax(150px, 204px) minmax(76px, 1fr);
+  grid-template-rows: 22px 17px;
+  column-gap: clamp(14px, 1.9vw, 36px);
+  min-width: 0;
+  flex: 1;
+}
+.powerControl .rangeSteps {
+  margin: 0;
+  grid-row: 1/-1;
+  grid-column: 1;
+}
+.powerControl .rangeSteps input {
+  font-size: 21px;
+  width: 4em;
+}
+.powerControl .range input[type='range'] {
+  grid-area: 1/2;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+}
+.powerControl .ends {
+  grid-area: 2/2;
+  font: 500 12px var(--num);
+}
+.powerControl .send {
+  margin: 0;
+  width: auto;
+  min-width: clamp(118px, 10.6vw, 190px);
+  max-width: 31%;
+  min-height: 42px;
+  font-size: 14px;
+  padding: 6px 14px;
+}
+.powerControl .send span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+.powerControl .send svg {
+  flex-shrink: 0;
+}
+.controlInfo {
+  font: 500 12px var(--num);
+  color: #94afc2;
+  gap: 16px;
+  white-space: nowrap;
+}
+.controlInfo b {
+  color: #dce9f4;
+  font-weight: 500;
+}
+.directControl .breakers {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+.directControl .breaker {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  border: 1px solid #314759;
+  background: #0a1724;
+  margin: 0;
+}
+.directControl .breaker strong {
+  font-size: 13px;
+}
+.directControl .breaker div {
+  min-width: 0;
+}
+.directControl .breaker small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.directControl .breaker button {
+  flex-shrink: 0;
+}
+.directControl .breaker:has(.warningButton) strong {
+  color: #d3e4ee;
+}
+.watchActions {
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+  color: #b4c7d6;
+  overflow: hidden;
+}
+.watchActions button {
+  gap: 3px;
+  background: #152d40;
+  color: #b6e6ff;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.watchActions span {
+  white-space: nowrap;
+}
+.deckButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  border-left: 1px solid #304654;
+  padding: 18px clamp(13px, 1.3vw, 26px);
+}
+.deckButtons button {
+  min-width: 0;
+  min-height: 0;
+  justify-content: center;
+  padding: 6px 4px;
+  font-size: 13px;
+  gap: 6px;
+  background: linear-gradient(120deg, #1a3246, #142638);
+  border: 1px solid #324b60;
+  border-radius: 7px;
+  color: #d8e8f7;
+  white-space: nowrap;
+}
+.deckButtons button.commandOpen {
+  color: #80ffe1;
+  border-color: #347d71;
+  background: linear-gradient(120deg, #174842, #153338);
+}
+.deckButtons button kbd {
+  color: var(--mint);
+  background: #0c272a;
+  border: 1px solid #317060;
+  border-radius: 4px;
+  font: 600 11px var(--num);
+  padding: 1px 4px;
+}
+.deckButtons button:hover {
+  border-color: #3ac3a5;
+  color: #fff;
+  background: #194049;
+}
+.deckButtons button svg {
+  width: 16px;
+  height: 16px;
+  color: #9bb8cf;
+  flex-shrink: 0;
+}
+.deckButtons button.commandOpen svg,
+.deckButtons button.agcLink svg {
+  color: var(--mint);
+}
+.deckButtons button.agcLink > span {
+  margin: 0;
+  font-size: 11px;
+}
+.deckButtons button b {
+  font: 600 14px var(--num);
+}
+.deckButtons .alertAction {
+  color: #ffbda8;
+  background: #3a222a;
+  border-color: #714048;
+}
+.deckButtons .alertAction svg {
+  color: #ff917f;
+}
+@media (max-width: 1250px) {
+  .deckButtons button kbd {
+    display: none;
+  }
+  .directControl {
+    padding-inline: 14px;
+  }
+  .controlInfo {
+    gap: 10px;
+  }
+  .controlDeck > .mission {
+    padding-inline: 14px;
+  }
+  .powerControl,
+  .powerControl .range {
+    gap: 12px;
+    row-gap: 0;
+  }
+  .powerControl .rangeSteps .iconBtn {
+    width: 33px;
+  }
+  .powerControl .rangeSteps input {
+    font-size: 19px;
+  }
+  .powerControl .rangeSteps label {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .powerControl .range {
+    grid-template-columns: minmax(146px, 180px) minmax(60px, 1fr);
+  }
+  .deckButtons {
+    padding-inline: 10px;
+    gap: 7px;
+  }
+  .directControl .breaker {
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 800px) {
+  .app main {
+    --deck: 119px;
+  }
+  .controlDeck > .mission {
+    padding-block: 7px;
+    gap: 2px;
+  }
+  .controlDeck .missionMain h2 {
+    font-size: 18px;
+  }
+  .controlDeck .missionTrack {
+    margin: 3px 0;
+  }
+  .directControl {
+    padding-block: 8px;
+    gap: 7px;
+  }
+  .directControl .breaker {
+    padding-block: 6px;
+  }
+  .deckButtons {
+    padding-block: 12px;
+  }
+  .app .side {
+    grid-template-rows: minmax(0, 1fr) 100px;
+  }
+  .app .side .eventStrip {
+    padding: 5px 9px;
+    gap: 2px;
+  }
+  .app .side .eventTabs svg {
+    display: block;
+  }
+}
+@media (max-width: 960px), (max-height: 640px) {
+  .app main {
+    grid-template-columns: minmax(0, 1fr);
+    --deck: 123px;
+  }
+  .app .side {
+    grid-area: 1/1;
+    bottom: 0;
+    max-height: 100%;
+  }
+  .app .mobileCover {
+    grid-area: 1/1;
+  }
+  .controlDeck {
+    grid-template-columns: 218px minmax(0, 1fr) 180px;
+  }
+  .deckButtons {
+    gap: 4px;
+    padding: 10px 6px;
+  }
+  .deckButtons button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .deckButtons button svg {
+    width: 14px;
+  }
+  .deckButtons .agcLink svg,
+  .targetTitle > small,
+  .controlKind svg,
+  .controlDeck .missionTitle svg,
+  .controlDeck .missionFoot svg {
+    display: none;
+  }
+  .controlDeck > .mission {
+    padding: 7px 10px;
+  }
+  .controlDeck .missionTitle button,
+  .controlDeck .missionTitle span,
+  .controlDeck .missionFoot button,
+  .controlDeck .missionFoot span {
+    font-size: 11px;
+  }
+  .targetTitle .showDevice {
+    display: flex;
+    flex: none;
+    margin-left: auto;
+    gap: 4px;
+    color: #8edaff;
+    font-size: 12px;
+  }
+  .targetTitle .controlResult {
+    display: none;
+  }
+  .targetTitle strong {
+    font-size: 14px;
+  }
+  .controlInfo {
+    font-size: 11px;
+  }
+  .controlInfo span:last-child:not(:first-child) {
+    display: none;
+  }
+  .directControl {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+  .directControl .rangeSteps .iconBtn {
+    width: 31px;
+    height: 35px;
+  }
+  .powerControl .send {
+    font-size: 13px;
+    min-width: 100px;
+    padding: 5px;
+    min-height: 37px;
+  }
+  .powerControl .send svg,
+  .directControl .breaker button svg,
+  .controlDeck .controlKind {
+    display: none;
+  }
+  .powerControl .range {
+    grid-template-columns: minmax(118px, 151px) minmax(50px, 1fr);
+  }
+  .directControl .breakers {
+    gap: 6px;
+  }
+  .directControl .breaker {
+    padding: 6px;
+    gap: 4px;
+  }
+  .directControl .breaker button {
+    padding: 5px 7px;
+  }
+  .directControl .breaker small {
+    font-size: 10px;
+  }
+  .directControl .breaker strong {
+    font-size: 12px;
+  }
+  .controlDeck .missionMain h2 {
+    font-size: 16px;
+  }
+  .watchActions span {
+    display: none;
+  }
+}
+@media (max-width: 790px) and (min-height: 540px) {
+  .app main {
+    --deck: 162px;
+  }
+  .controlDeck {
+    grid-template-columns: minmax(0, 1fr) 183px;
+    grid-template-rows: 48px minmax(0, 1fr);
+  }
+  .controlDeck > .mission {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 18px 17px;
+    gap: 1px 10px;
+    padding: 6px 12px;
+    border-bottom: 1px solid #2d4756;
+  }
+  .controlDeck .missionTitle {
+    display: contents;
+  }
+  .controlDeck .missionTitle span {
+    grid-area: 1/1;
+  }
+  .controlDeck .missionTitle button {
+    grid-area: 1/3;
+    justify-self: end;
+  }
+  .controlDeck .missionMain {
+    grid-area: 1/2;
+    justify-content: start;
+    gap: 8px;
+  }
+  .controlDeck .missionMain h2 {
+    font-size: 14px;
+    max-width: none;
+  }
+  .controlDeck .mission p,
+  .controlDeck .taskPrompt {
+    grid-area: 2/1/3/3;
+    font-size: 11px;
+    margin: 0;
+  }
+  .controlDeck .missionFoot {
+    grid-area: 2/3;
+  }
+  .controlDeck .missionTrack {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    margin: 0;
+    min-height: 0;
+  }
+  .controlDeck .missionFoot button {
+    display: none;
+  }
+  .controlDeck .missionMain .practiceStars svg {
+    width: 12px;
+    height: 12px;
+  }
+  .directControl {
+    gap: 8px;
+  }
+}
+@media (max-width: 620px) and (min-height: 540px) {
+  .app main {
+    --deck: 181px;
+  }
+  .controlDeck {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 48px minmax(0, 1fr) 41px;
+  }
+  .controlDeck > .mission {
+    padding: 5px 10px;
+    column-gap: 6px;
+  }
+  .controlDeck .missionTitle span {
+    font-size: 10px;
+  }
+  .controlDeck .missionTitle button {
+    font-size: 11px;
+  }
+  .controlDeck .missionMain .starsButton {
+    display: none;
+  }
+  .controlDeck .missionFoot button {
+    display: flex;
+    font-size: 11px;
+  }
+  .controlDeck .missionFoot span {
+    display: none;
+  }
+  .directControl {
+    padding: 5px 9px;
+    gap: 4px;
+  }
+  .targetTitle {
+    gap: 7px;
+  }
+  .targetTitle small {
+    display: inline;
+    font-size: 10px;
+  }
+  .targetTitle .attention {
+    padding: 2px 6px;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .targetTitle .controlResult {
+    display: flex;
+    max-width: 32%;
+    overflow: hidden;
+    font-size: 11px;
+  }
+  .targetTitle .controlResult svg {
+    display: none;
+  }
+  .controlInfo {
+    display: none;
+  }
+  .powerControl .range {
+    grid-template-columns: minmax(125px, 145px) minmax(35px, 1fr);
+    gap: 6px;
+    row-gap: 0;
+  }
+  .powerControl .rangeSteps input {
+    font-size: 17px;
+    width: 3.8em;
+  }
+  .powerControl .rangeSteps label {
+    font-size: 10px;
+  }
+  .powerControl .rangeSteps .iconBtn {
+    width: 26px;
+  }
+  .powerControl .ends {
+    font-size: 10px;
+  }
+  .powerControl {
+    gap: 8px;
+  }
+  .powerControl .send {
+    min-width: 80px;
+    font-size: 12px;
+  }
+  .deckButtons {
+    grid-template-columns: 1.12fr repeat(3, 1fr);
+    padding: 0 9px 7px;
+    gap: 5px;
+    border: 0;
+  }
+  .deckButtons button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .deckButtons button svg {
+    width: 14px;
+  }
+  .deckButtons .agcLink span {
+    font-size: 10px;
+  }
+  .directControl .breaker {
+    padding: 5px 6px;
+  }
+  .directControl .breaker small {
+    margin-top: 1px;
+  }
+  .app .mapTools {
+    top: 72px;
+  }
+  .app .nationalDensity {
+    position: static;
+  }
+  .app .national .mapBottom {
+    max-width: none;
+  }
+  .app .pocketStep {
+    font-size: 10px;
+    padding: 8px 6px;
+  }
+  .app .national .mapBottom .mapModes:first-child {
+    gap: 1px;
+  }
+}
+@media (max-width: 376px) {
+  .app .pocketStep {
+    display: none;
+  }
+  .powerControl .range {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+  .powerControl .range input[type='range'],
+  .powerControl .ends,
+  .deckButtons button svg {
+    display: none;
+  }
+  .controlDeck .missionMain h2 {
+    font-size: 12px;
+  }
+}
+@media (max-height: 539px) {
+  .app main {
+    --deck: 82px;
+  }
+  .controlDeck {
+    grid-template-columns: minmax(130px, 23%) minmax(0, 1fr) 155px;
+  }
+  .controlDeck .missionFoot,
+  .controlDeck .starsButton,
+  .controlDeck .missionTitle button,
+  .controlInfo,
+  .deckButtons button svg,
+  .deckButtons .agcLink span,
+  .controlDeck .breaker small,
+  .controlDeck .missionTitle svg,
+  .controlDeck .taskPrompt svg {
+    display: none;
+  }
+  .controlDeck .missionTitle span,
+  .controlDeck .taskPrompt,
+  .controlDeck .mission p {
+    font-size: 10px;
+  }
+  .controlDeck .missionTitle span {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .controlDeck .missionMain h2 {
+    font-size: 13px;
+  }
+  .controlDeck > .mission,
+  .directControl {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+  .directControl .targetTitle {
+    min-height: 17px;
+  }
+  .directControl .targetTitle strong {
+    font-size: 12px;
+  }
+  .controlDeck .missionTrack {
+    margin: 1px 0;
+  }
+  .directControl .breaker {
+    padding: 3px 4px;
+  }
+  .directControl .breaker button {
+    font-size: 11px;
+    padding: 3px 4px;
+    min-height: 27px;
+  }
+  .deckButtons {
+    padding: 6px;
+  }
+  .deckButtons button {
+    padding: 2px;
+    font-size: 11px;
+  }
+}
+.app {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 368px) {
+  .app footer {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .app .transport {
+    gap: 3px;
+  }
+  .app .speeds button {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+  .app .speeds button:nth-child(4):not(.selected) {
+    display: none;
+  }
+  .app .stat b {
+    font-size: 18px;
+  }
+  .app .stat span {
+    font-size: 11px;
+  }
+  .app .simClock {
+    padding-right: 3px;
+  }
+  .app .simClock strong {
+    font-size: 18px;
+  }
+  .app footer .end {
+    padding: 0 5px;
+    font-size: 11px;
+  }
+  .app .mapTools {
+    left: 8px;
+  }
+  .app .deckButtons button {
+    gap: 2px;
+    font-size: 11px;
+  }
+  .app .deckButtons button span {
+    font-size: 9px;
+  }
+}
+@media (max-width: 620px) {
+  .app .board:has(.incident) .mapTools {
+    top: 111px;
+  }
+  .app .board .incident {
+    left: 50%;
+    right: auto;
+    top: 70px;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 20px);
+    width: max-content;
+  }
+}

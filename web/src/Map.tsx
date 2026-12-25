@@ -135,6 +135,8 @@ const colors: Record<string, string> = {
   B8: '#c2b0ff',
 }
 export type MapProps = {
+  projection?: { result: import('../../engine/planning').Study; label: string }
+  hideProjection?: () => void
   o: Live
   view: View
   setView: (v: View) => void
@@ -568,6 +570,28 @@ function LocalMap(props: MapProps) {
     [expanded, view, allLines, lit, focusLines]
   )
   const activeLines = expanded ? allLines : focusLines
+  const plan = props.projection?.result
+  // Only the four strongest changes get numeric annotations. Changing a
+  // forecast never overwrites a live meter or hides an existing alarm.
+  const impact = useMemo(() => {
+    const changed = new Map<string, string>()
+    if (!plan) return changed
+    const ranked = allLines
+      .flatMap((l) => {
+        const after = plan.edges[l.id]
+        if (!after || (!l.open && l.flow == null) || (!after.open && after.p == null)) return []
+        const before = l.open ? 0 : Math.abs(l.flow!)
+        const projected = after.open ? 0 : Math.abs(after.p!)
+        const diff = projected - before
+        const switched = l.open !== after.open
+        if (!switched && Math.abs(diff) < 1) return []
+        const caption = switched ? (after.open ? '拟断开' : '拟接通') : (diff > 0 ? '+' : '') + num(diff, 0)
+        return [{ key: l.id, caption, weight: (switched ? 1e6 : 0) + Math.abs(diff) }]
+      })
+      .sort((a, b) => b.weight - a.weight)
+    for (const c of ranked.slice(0, 4)) changed.set(c.key, c.caption)
+    return changed
+  }, [plan, allLines])
   useEffect(() => {
     expand(false)
     setHover('')
@@ -746,6 +770,32 @@ function LocalMap(props: MapProps) {
                     strokeWidth={stroke}
                     strokeDasharray={main}
                   />
+                  {impact.has(l.id) && (
+                    <path
+                      className="ghostPath"
+                      d={l.d}
+                      stroke="#e6c0ff"
+                      strokeWidth={stroke + 2}
+                      strokeDasharray="6 12"
+                      pointerEvents="none"
+                    />
+                  )}
+                  {(l.e?.unavailable || (!l.e && l.open)) &&
+                    [0.23, 0.77].map((t) => {
+                      const [px, py] = at(l, t)
+                      return (
+                        <g
+                          className="faultBeacon"
+                          key={t}
+                          transform={'translate(' + px + ' ' + py + ')'}
+                          pointerEvents="none"
+                        >
+                          <circle r="11" className="echo" />
+                          <circle r="8.5" />
+                          <path d="M-3 -3 L3 3 M-3 3 L3 -3" stroke="#ffede2" strokeWidth="2.3" />
+                        </g>
+                      )
+                    })}
                   {cue && (
                     <path
                       d="M-5,-5 L5,0 -5,5"
@@ -799,8 +849,9 @@ function LocalMap(props: MapProps) {
             })}
           </svg>
           <Motion {...props} lines={activeLines} allCorridors={national && expanded} />
-          {activeLines.map((l) => {
-            if (!filter.flows && !l.selected && !l.open && !l.e?.unavailable) return null
+          {(plan ? allLines : activeLines).map((l) => {
+            if (plan && !impact.has(l.id) && !activeLines.includes(l)) return null
+            if (!filter.flows && !l.selected && !l.open && !l.e?.unavailable && !impact.has(l.id)) return null
             const [x, y] = at(l, tagAt(l.id))
             return (
               <button
@@ -819,10 +870,11 @@ function LocalMap(props: MapProps) {
                 onMouseEnter={() => setHover(l.id)}
                 onMouseLeave={() => setHover('')}
               >
+                {impact.has(l.id) && <span className="ghostLabel">{impact.get(l.id)}</span>}
                 {l.open ? (
                   <>
                     <Unplug size={12} />
-                    {l.e?.unavailable || !l.e ? '退出' : '断开'}
+                    {l.e?.unavailable || !l.e ? '跳闸' : '断开'}
                   </>
                 ) : l.e?.kind === 'coupler' ? (
                   '母联'
@@ -968,6 +1020,11 @@ function LocalMap(props: MapProps) {
                       <span className="typeBox">
                         <Icon size={16} strokeWidth={2.2} />
                       </span>
+                      {plan &&
+                        plan.zones[bid] != null &&
+                        Boolean(z.unserved) !== Boolean(plan.zones[bid]) && (
+                          <span className="ghostLabel">{plan.zones[bid] ? '拟失电' : '拟复电'}</span>
+                        )}
                       <b>{text}</b>
                       <span className="nodeValue">{invalid || value}</span>
                     </span>
@@ -1085,12 +1142,18 @@ function LocalMap(props: MapProps) {
           {num(weather.wind)} m/s
         </div>
       </div>
-      {major.length > 0 && (
-        <button className="incident" onClick={() => select(major[0].target)}>
-          <TriangleAlert size={16} />
-          {major[0].text}
-          <ChevronsRight size={16} />
+      {plan ? (
+        <button className="incident simulated" onClick={props.hideProjection}>
+          推演 {props.projection?.label} · +{plan.end.t - plan.start}s · 潮流幅值变化 MW　×
         </button>
+      ) : (
+        major.length > 0 && (
+          <button className="incident" onClick={() => select(major[0].target)}>
+            <TriangleAlert size={16} />
+            {major[0].text}
+            <ChevronsRight size={16} />
+          </button>
+        )
       )}
     </div>
   )
