@@ -11,6 +11,8 @@ import {
   Info,
   Radio,
   Target,
+  Repeat,
+  Waves,
 } from 'lucide-react'
 import { simulateSwing, onsetMhz, type SwingNetwork, type Excitation } from '../../engine/swing'
 import { swingGraph } from '../../engine/swingGraph'
@@ -19,6 +21,7 @@ import type { Live } from '../../engine/runtime'
 import type { DialogProps } from './Dialogs'
 import { Modal, clock } from './ui'
 import { SwingMap, signed } from './SwingMap'
+import { response } from './ripples'
 import './waves.css'
 
 const mint = '#68f4c9',
@@ -127,15 +130,17 @@ function Experiment({
     choices.find((n) => n.role !== '外网等值') ??
     choices[0]
   const [sourceId, setSource] = useState(initialSource?.id ?? '')
-  const [type, setType] = useState<Excitation['type']>('pulse')
+  const [type, setType] = useState<Excitation['type']>('continuous')
   const [damping, setDamping] = useState<Excitation['damping']>('normal')
   const [frequency, setFrequency] = useState(0.5)
   const [pair, pin] = useState(-1)
   const [branch, setBranch] = useState(-1)
   const [zoomed, zoom] = useState(false)
-  const [speed, setSpeed] = useState(0.5)
+  const [speed, setSpeed] = useState(1)
+  const [ripples, glow] = useState(true)
+  const [loop, cycle] = useState(motion)
   const [playing, play] = useState(motion)
-  const [tick, setTick] = useState(motion ? 0 : 33)
+  const [tick, setTick] = useState(motion ? 0 : 175)
   const position = useRef(tick)
   const source = net.nodes.findIndex((n) => n.id === sourceId)
   const national = net.scope === 'national'
@@ -143,7 +148,7 @@ function Experiment({
   const solution = useMemo(() => {
     try {
       const trace = simulateSwing(net, { source: sourceId, amplitude, type, damping, frequency })
-      const analysis = analyseSwing(trace, source, type === 'forced' ? frequency : undefined)
+      const analysis = analyseSwing(trace, source, type === 'pulse' ? undefined : frequency)
       return { trace, analysis }
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) }
@@ -157,21 +162,29 @@ function Experiment({
     const frame = (ms: number) => {
       const dt = prior ? Math.min(0.1, (ms - prior) / 1000) : 0
       prior = ms
-      position.current = Math.min(trace.length - 1, position.current + dt * speed * trace.hz)
+      position.current += dt * speed * trace.hz
+      if (position.current >= trace.length - 1) {
+        if (loop) position.current %= trace.length - 1
+        else {
+          position.current = trace.length - 1
+          setTick(position.current)
+          play(false)
+          return
+        }
+      }
       setTick(Math.floor(position.current))
-      if (position.current >= trace.length - 1) play(false)
-      else id = requestAnimationFrame(frame)
+      id = requestAnimationFrame(frame)
     }
     id = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(id)
-  }, [playing, speed, trace])
+  }, [playing, speed, trace, loop])
   if (!trace || !analysis) return <p className="waveWarning">{solution.error}</p>
   const seek = (i: number, run = false) => {
     position.current = i
     setTick(i)
     play(run)
   }
-  const restart = () => seek(motion ? 0 : 33, motion)
+  const restart = () => seek(motion ? 0 : 175, motion)
   const byPhase = analysis.readings
     .map(({ phase, peak }, i) => ({
       i,
@@ -215,7 +228,7 @@ function Experiment({
           </select>
         </label>
         <div className="waveToggle" role="group" aria-label="激励方式">
-          {(['pulse', 'forced'] as const).map((m) => (
+          {(['pulse', 'forced', 'continuous'] as const).map((m) => (
             <button
               key={m}
               aria-pressed={type === m}
@@ -224,11 +237,11 @@ function Experiment({
                 reset()
               }}
             >
-              {m === 'pulse' ? '短时扰动' : '持续激励'}
+              {m === 'pulse' ? '短时扰动' : m === 'forced' ? '8 秒切除' : '持续激励'}
             </button>
           ))}
         </div>
-        {type === 'forced' && (
+        {type !== 'pulse' && (
           <label>
             激励频率
             <select
@@ -262,19 +275,38 @@ function Experiment({
             <option value="strong">增强</option>
           </select>
         </label>
+        <button
+          className="toggleWaves"
+          aria-label="源站波纹"
+          aria-pressed={ripples}
+          onClick={() => glow(!ripples)}
+          title="显示源站正负频差波峰，半径仅示意扩散"
+        >
+          <Waves />
+          波纹
+        </button>
         <small>
-          {type === 'pulse' ? '0.64 s 双向脉冲' : '8 s 正弦激励'} · ±{amplitude} MW
+          {type === 'pulse' ? '0.64 s 双向脉冲' : type === 'forced' ? '8 s 正弦激励' : '全程正弦激励'} · ±
+          {amplitude} MW
         </small>
       </div>
       <div className="waveWorkbench">
         <div className="waveCanvas">
-          <div className="waveLegend">
-            <span>
-              频差 <em>mHz</em>
+          <div className="waveLegend" aria-label="本段响应色阶">
+            <span title="正值高于 50 Hz，负值低于 50 Hz">
+              站点 Δf <em>mHz</em>
             </span>
-            <small>高于 50 Hz</small>
-            <small>低于 50 Hz</small>
-            <span>箭头 · 增量功率</span>
+            <span className="waveScale">
+              −{analysis.peak.toFixed(1)}
+              <i />+{analysis.peak.toFixed(1)}
+            </span>
+            <span>
+              线路 |ΔP| <em>MW</em>
+            </span>
+            <span className="waveScale power">
+              0<i />
+              {analysis.peakMW.toFixed(1)}
+            </span>
           </div>
           <div className={'waveViewport' + (zoomed ? ' zoomed' : '')}>
             <SwingMap
@@ -286,6 +318,7 @@ function Experiment({
               trace={trace}
               analysis={analysis}
               sample={tick}
+              ripples={ripples}
               watch={choose}
               observeLine={setBranch}
             />
@@ -302,16 +335,16 @@ function Experiment({
             <Radio />
             {focus
               ? focus.name + ' · ' + net.nodes[focus.a].name + ' → ' + net.nodes[focus.b].name
-              : '点站点对比频差 · 点线路看振荡功率'}
+              : '点站点或线路查看曲线 · 箭头示增量方向'}
             {national && <small>虚线直流不参与交流同步</small>}
           </div>
         </div>
         <div className="waveMeters">
           <header>
             <div>
-              <small>{type === 'forced' ? '激励频率' : '源站主频估计'}</small>
+              <small>{type !== 'pulse' ? '激励频率' : '源站主频估计'}</small>
               <strong>
-                {type === 'forced' ? frequency : analysis.frequency ? analysis.frequency.toFixed(2) : '—'}{' '}
+                {type !== 'pulse' ? frequency : analysis.frequency ? analysis.frequency.toFixed(2) : '—'}{' '}
                 <em>Hz</em>
               </strong>
             </div>
@@ -339,7 +372,7 @@ function Experiment({
                 >
                   <span>{n.name}</span>
                   <span>{cross == null ? '—' : cross.toFixed(2) + ' s'}</span>
-                  <span style={{ color: f == null ? '#88a3b6' : f >= 0 ? '#74dcfc' : '#ffac65' }}>
+                  <span style={{ color: response(f, analysis.peak).text }}>
                     {f == null ? '—' : signed(f)}
                   </span>
                 </button>
@@ -347,8 +380,8 @@ function Experiment({
             })}
           </div>
           <p>
-            首次响应按 |Δf| 达 {onsetMhz} mHz 的首个采样点记录。相位差以扰动源为基准，接近 ±180°
-            表示该分量反相。
+            {ripples && <>波纹按源站频差扩散，半径仅示意。</>}首次响应按各站 |Δf| 达 {onsetMhz} mHz
+            计。相位差接近 ±180° 表示与源站反相。
           </p>
         </div>
       </div>
@@ -369,6 +402,14 @@ function Experiment({
           </button>
           <button aria-label="下一采样点" onClick={() => seek(Math.min(limit, tick + 1))}>
             <StepForward />
+          </button>
+          <button
+            aria-label="循环振荡回放"
+            aria-pressed={loop}
+            onClick={() => cycle(!loop)}
+            title="循环回放 20 秒记录"
+          >
+            <Repeat />
           </button>
           <select aria-label="振荡回放倍速" value={speed} onChange={(e) => setSpeed(+e.target.value)}>
             {[0.1, 0.25, 0.5, 1, 2].map((f) => (

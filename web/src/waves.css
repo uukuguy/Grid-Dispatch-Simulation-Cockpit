@@ -1,3 +1,28 @@
+@media (min-width: 1081px) and (max-width: 1390px) {
+  header.topbar {
+    padding-inline: 14px;
+    gap: 12px;
+  }
+  .topbar .modelChoice {
+    padding-left: 12px;
+    font-size: 14px;
+  }
+  .topbar .topControls {
+    gap: 2px;
+  }
+  .topbar .liveState {
+    padding-right: 10px;
+    margin-right: 4px;
+  }
+  .topbar nav button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1199px) {
+  .topbar .liveState span {
+    display: none;
+  }
+}
 .topbar nav .waveNav span {
   margin-left: -9px;
 }
@@ -241,15 +266,49 @@
 }
 .waveLegend {
   top: 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-shadow: 0 1px 3px #041421;
 }
-.waveLegend small {
-  font-size: 12px;
+.waveLegend em {
+  font-size: 1em;
+}
+.waveScale {
   display: flex;
   align-items: center;
-  color: #b5cee0;
-  gap: 5px;
+  gap: 6px;
+  font: 500 12px var(--num);
+  color: #d7e7ef;
 }
-.waveLegend small:before,
+.waveScale i {
+  display: block;
+  flex: auto;
+  max-width: 135px;
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #ffb162, #b99a78 25%, #4f6c7f 50%, #54b5c7 75%, #5defff);
+}
+.waveScale.power i {
+  background: linear-gradient(90deg, #4f6c7f, #5defff);
+}
+@media (max-width: 550px) {
+  .waves .waveLegend {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 5px 10px;
+    padding-right: 44px;
+  }
+  .waveScale {
+    justify-content: end;
+    min-width: 0;
+    font-size: 11px;
+  }
+  .waveScale i {
+    max-width: none;
+  }
+}
 .traceKey span:before {
   display: inline-block;
   content: '';
@@ -258,10 +317,6 @@
   border-radius: 50%;
   background: #67e9ff;
 }
-.waveLegend small + small:before {
-  background: #ffac65;
-}
-.waveLegend span:last-child,
 .waveCaption small {
   margin-left: auto;
 }
@@ -621,8 +676,7 @@
   }
   .waveScope label svg,
   .waveSetup label svg,
-  .waveCaption small,
-  .waveLegend span:last-child {
+  .waveCaption small {
     display: none;
   }
   .waveLegend,
@@ -638,9 +692,7 @@
   .waveCaption {
     bottom: 3px;
   }
-  .waveLegend small {
-    font-size: 10px;
-  }
+
   .waveTimeline {
     margin-top: 7px;
     padding: 8px;
@@ -714,5 +766,47 @@
   }
   .waves .waveTerrain:after {
     display: none;
+  }
+}
+.waveSetup .toggleWaves {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.waves .toggleWaves[aria-pressed='true'],
+.waveControls [aria-pressed='true'] {
+  background: #113d46;
+  border-color: #2b7b85;
+  color: #84eff4;
+}
+@media (max-width: 1290px), (max-height: 820px) {
+  .waveSetup small {
+    display: none;
+  }
+}
+@media (max-width: 1010px) {
+  .waveSetup label > svg {
+    display: none;
+  }
+  .waveSetup button {
+    padding-inline: 7px;
+  }
+  .waveSetup {
+    gap: 8px;
+  }
+}
+@media (max-width: 390px) {
+  .waveControls strong {
+    min-width: 78px;
+    font-size: 16px;
+  }
+  .waveControls strong small {
+    font-size: 11px;
+  }
+  .waveControls button:not(.wavePlay) {
+    padding-inline: 5px;
+  }
+  .waveControls select {
+    padding-inline: 4px;
   }
 }

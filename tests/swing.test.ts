@@ -150,3 +150,40 @@ test('archived PMU windows cannot mix versions, cross as_of, fill gaps or silent
     /未连接/
   )
 })
+test('continuous torque sustains signed wavefronts at the source and finite torque rings down', async () => {
+  const { forcing } = await import('../engine/swing')
+  const { crests, wavefronts } = await import('../web/src/ripples')
+  const sustain = { ...p, type: 'continuous' as const, damping: 'strong' as const }
+  const stop = { ...sustain, type: 'forced' as const }
+  assert.equal(forcing(stop, 16.5), 0)
+  assert.ok(Math.abs(forcing(sustain, 16.5) + sustain.amplitude) < 1e-12)
+  const a = simulateSwing(two(), sustain),
+    b = simulateSwing(two(), stop)
+  assert.deepEqual(a.frequency[0].slice(0, 376), b.frequency[0].slice(0, 376))
+  const events = crests(a, 0)
+  assert.ok(events.some((e) => e.tick > 900 && e.delta > 0))
+  assert.ok(events.some((e) => e.tick > 900 && e.delta < 0))
+  assert.deepEqual(crests({ ...a, origin: 'pmu' }, 0), [])
+  assert.deepEqual(crests({ ...a, frequency: [[0, null, 2, 0, 1, null, 0]] }, 0), [])
+  const start = events[0].tick
+  assert.deepEqual(wavefronts(events, start, a.hz, 1000), [])
+  const one = wavefronts(events, start + 5, a.hz, 1000)
+  assert.equal(one.length, 1)
+  assert.ok(one[0].radius < wavefronts(events, start + 8, a.hz, 1000)[0].radius)
+  assert.deepEqual(wavefronts(events, start + 5, a.hz, 1000), one)
+  assert.deepEqual(wavefronts([events[0]], a.length - 1, a.hz, 1000), [])
+  const last = (x: typeof a) => Math.max(...x.frequency[0].slice(950).map((v) => Math.abs(v!)))
+  assert.ok(last(a) > 100 * last(b))
+})
+
+test('colour strength is monotone with fixed units and preserves station polarity and inactive branches', async () => {
+  const { response } = await import('../web/src/ripples')
+  const ramp = Array.from({ length: 101 }, (_, i) => response(i, 100))
+  assert.ok(ramp.every((r, i) => i === 0 || r.gain > ramp[i - 1].gain))
+  assert.ok(new Set(ramp.map((x) => x.ink)).size > 85)
+  assert.equal(response(1, 0).gain, 1)
+  assert.equal(response(-8, 100).gain, response(8, 100).gain)
+  assert.notEqual(response(-8, 100).ink, response(8, 100).ink)
+  assert.equal(response(-8, 100, false).ink, response(8, 100, false).ink)
+  assert.notEqual(response(null, 100, false).ink, response(0, 100, false).ink)
+})

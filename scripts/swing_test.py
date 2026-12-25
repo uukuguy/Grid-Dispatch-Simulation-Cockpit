@@ -46,6 +46,50 @@ with sync_playwright() as pw:
         expect(page.locator(".mapNode").first).to_be_visible()
         btn("振荡传播")
         expect(page.locator(".wavePin")).to_have_count(9)
+        expect(page.get_by_role("button", name="持续激励")).to_have_attribute("aria-pressed", "true")
+        expect(page.locator(".waveLegend")).to_contain_text("mHz")
+        expect(page.locator(".waveLegend")).to_contain_text("MW")
+        seek(0)
+        expect(page.locator(".sourceCrest")).to_have_count(0)
+        initial_edges = page.locator(".wavePower").evaluate_all("els=>els.map(e=>e.getAttribute('stroke'))")
+        seek(215)
+        expect(page.locator(".sourceCrest").first).to_be_visible()
+        expect(page.locator(".wavefronts")).to_have_attribute("data-origin", "B2")
+        assert (
+            len(set(page.locator(".waveAmplitude").evaluate_all("els=>els.map(e=>e.getAttribute('fill'))")))
+            > 2
+        )
+        assert initial_edges != page.locator(".wavePower").evaluate_all(
+            "els=>els.map(e=>e.getAttribute('stroke'))"
+        )
+
+        def radius():
+            return {
+                int(x): float(r)
+                for x, r in page.locator(".sourceCrest").evaluate_all(
+                    """els=>els.map(e=>[e.dataset.tick,e.querySelector('.crestLine').getAttribute('r')])"""
+                )
+            }
+
+        rings = radius()
+        grab("source")
+        assert radius() == rings
+        seek(222)
+        updated = radius()
+        assert any(updated.get(t, 0) > r for t, r in rings.items())
+        seek(215)
+        assert rings == radius()
+        btn("源站波纹")
+        expect(page.locator(".wavefronts")).to_have_count(0)
+        expect(page.locator(".wavePin")).to_have_count(9)
+        btn("源站波纹")
+        assert rings == radius()
+        seek(900)
+        expect(page.locator(".sourceCrest").first).to_be_visible()
+        btn("8 秒切除")
+        seek(760)
+        grab("ringdown")
+        btn("短时扰动")
         seek(33)
         btn("下一采样点")
         expect(page.get_by_label("振荡回放时刻")).to_have_value("34")
@@ -64,7 +108,7 @@ with sync_playwright() as pw:
         page.keyboard.press("o")
         expect(page.locator(".wavePin")).to_have_count(8)
         expect(page.locator(".waveEdge")).to_have_count(12)
-        seek(23)
+        seek(169)
         grab("national")
         btn("持续激励")
         page.get_by_label("激励频率").select_option("0.625")
@@ -72,6 +116,9 @@ with sync_playwright() as pw:
         page.get_by_label("等值阻尼").select_option("weak")
         seek(114)
         expect(page.locator(".waveOrigin")).to_contain_text("雪原")
+        expect(page.locator(".wavefronts")).to_have_attribute("data-origin", "U6")
+        assert len(radius()) >= 2
+
         for w, h in [(1440, 900), (1280, 720), (390, 844), (320, 740)]:
             page.set_viewport_size({"width": w, "height": h})
             grab("drive" + str(w))
@@ -81,7 +128,11 @@ with sync_playwright() as pw:
         for i, n in enumerate([9, 10, 12, 14, 11, 13, 8, 15]):
             page.get_by_label("振荡观测范围").select_option("A" + str(i))
             expect(page.locator(".wavePin")).to_have_count(n)
-            seek(32)
+            seek(192)
+            expect(page.locator(".sourceCrest").first).to_be_visible()
+            expect(page.locator(".wavefronts")).to_have_attribute(
+                "data-origin", page.get_by_label("振荡扰动源").input_value()
+            )
             expect(page.locator(".waveStations button")).to_have_count(n)
             if i in [1, 3, 5, 6, 7]:
                 grab("region" + str(i))

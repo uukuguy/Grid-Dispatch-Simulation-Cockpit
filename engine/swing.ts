@@ -18,7 +18,7 @@ export type SwingNetwork = {
 }
 export type Excitation = {
   source: string
-  type: 'pulse' | 'forced'
+  type: 'pulse' | 'forced' | 'continuous'
   damping: keyof typeof settings.damping
   frequency: number
   amplitude: number
@@ -104,12 +104,13 @@ export function reduceNetwork({ nodes, edges }: SwingNetwork) {
 }
 
 // Time base for this experiment is independent of the quasi-static exercise.
-// A short, balanced pulse or eight seconds of periodic torque excite a set of
-// coupled swings. After that they decay only according to the chosen damping.
+// The excitation is a balanced pulse, a limited eight-second torque or a
+// sinusoid maintained throughout the recording. Only the excitation changes.
 export function forcing(p: Excitation, t: number) {
   if (p.type === 'pulse') return t >= 0 && t < 0.64 ? -p.amplitude * Math.sin((2 * Math.PI * t) / 0.64) : 0
-  if (t < 0 || t >= 8) return 0
-  const envelope = Math.min(1, t * 2, (8 - t) * 2)
+  const until = p.type === 'continuous' ? Infinity : 8
+  if (t < 0 || t >= until) return 0
+  const envelope = Math.min(1, t * 2, (until - t) * 2)
   return -p.amplitude * envelope * Math.sin(2 * Math.PI * p.frequency * t)
 }
 export function simulateSwing(net: SwingNetwork, p: Excitation): SwingTrace {

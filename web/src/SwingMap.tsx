@@ -5,6 +5,7 @@ import type { analyseSwing } from '../../engine/swingAnalysis'
 import relief from './art/atlas.webp'
 import { stations, scenery } from './Map'
 import { splitId } from './ui'
+import { crests, wavefronts, response } from './ripples'
 
 const positive = '#67e9ff',
   negative = '#ffac65',
@@ -33,7 +34,7 @@ function labels(net: SwingNetwork, points: Point[]) {
       cost = Infinity
     for (const [j, [dx, dy]] of candidates.entries()) {
       const a = Math.max(w / 2 + 5, Math.min(1195 - w / 2, x + dx)),
-        b = Math.min(684, Math.max(36, y + dy))
+        b = Math.min(626, Math.max(94, y + dy))
       let c = j
       for (const [u, v, z] of boxes) if (Math.abs(a - u) < (z + w) / 2 + 6 && Math.abs(b - v) < 65) c += 40
       for (const [u, v] of points) if (Math.abs(a - u) < w / 2 + 18 && Math.abs(b - v) < 46) c += 12
@@ -52,6 +53,7 @@ type Props = {
   trace: SwingTrace
   analysis: ReturnType<typeof analyseSwing>
   sample: number
+  ripples: boolean
   source: number
   compare: number
   branch: number
@@ -64,6 +66,7 @@ export function SwingMap({
   trace,
   analysis,
   sample,
+  ripples,
   source,
   compare,
   branch,
@@ -98,6 +101,10 @@ export function SwingMap({
     })
     return { points, boxes: labels(net, points), dc, image: national ? relief : scenery(o, area).image }
   }, [o, area, net, national])
+  const [sx, sy] = points[source]
+  const reach = Math.hypot(Math.max(sx, 1200 - sx), Math.max(sy, 720 - sy)) + 40
+  const origin = useMemo(() => crests(trace, source), [trace, source])
+  const rings = ripples ? wavefronts(origin, sample, trace.hz, reach) : []
   return (
     <div className="waveTerrain">
       <img src={image} alt="" draggable={false} />
@@ -112,6 +119,43 @@ export function SwingMap({
             <stop offset="1" stopColor={negative} stopOpacity="0" />
           </radialGradient>
         </defs>
+        {ripples && (
+          <g
+            className="wavefronts"
+            transform={'translate(' + sx + ' ' + sy + ')'}
+            data-origin={net.nodes[source].id}
+            pointerEvents="none"
+            aria-hidden="true"
+          >
+            {rings.map(({ tick, delta, radius: r, alpha }) => {
+              const hue = delta > 0 ? '#56e5ff' : '#ffa456'
+              // Fixed-width afterglow follows each signed extremum.
+              const lag = (offset: number) => Math.max(0, 1 - offset / r)
+              const id = 'crest-' + tick
+              return (
+                <g key={tick} className="sourceCrest" data-tick={tick} opacity={alpha * 0.76}>
+                  <defs>
+                    <radialGradient id={id}>
+                      <stop offset={lag(94)} stopColor={hue} stopOpacity="0" />
+                      <stop offset={lag(32)} stopColor={hue} stopOpacity=".13" />
+                      <stop offset={lag(8)} stopColor={hue} stopOpacity=".4" />
+                      <stop offset="1" stopColor={hue} stopOpacity=".56" />
+                    </radialGradient>
+                  </defs>
+                  <circle r={r} fill={'url(#' + id + ')'} />
+                  <circle r={r} fill="none" stroke={hue} strokeWidth="9" opacity=".14" />
+                  <circle
+                    className="crestLine"
+                    r={r}
+                    fill="none"
+                    stroke={delta > 0 ? '#b3f8ff' : '#ffd3a0'}
+                    strokeWidth="2.8"
+                  />
+                </g>
+              )
+            })}
+          </g>
+        )}
         {dc.map((d) => (
           <path
             key={d.id}
@@ -128,24 +172,15 @@ export function SwingMap({
           const value = trace.frequency[i][sample]
           if (value == null) return null
           const [x, y] = points[i],
-            ratio = Math.min(1, Math.sqrt(Math.abs(value) / analysis.peak))
+            ratio = response(value, analysis.peak).gain
           return (
-            <g key={n.id} pointerEvents="none" opacity={Math.min(1, ratio * 2.2)}>
+            <g key={n.id} pointerEvents="none" opacity={ratio * 0.71}>
               <circle
                 cx={x}
                 cy={y}
-                r={32 + ratio * 152}
+                r={37 + ratio * 77}
                 fill={value >= 0 ? 'url(#upWave)' : 'url(#downWave)'}
                 opacity=".82"
-              />
-              <circle
-                cx={x}
-                cy={y}
-                r={17 + ratio * 76}
-                fill="none"
-                stroke={value >= 0 ? positive : negative}
-                strokeWidth={1.6 + ratio * 1.7}
-                opacity=".68"
               />
             </g>
           )
@@ -155,17 +190,11 @@ export function SwingMap({
             [u, v] = points[e.b],
             mw = trace.flow[j][sample]
           const len = Math.hypot(u - x, v - y)
-          const strong = Math.sqrt(Math.min(1, Math.abs(mw ?? 0) / analysis.peakMW))
+          const { gain: strong, ink } = response(mw, analysis.peakMW, false)
           const angle = (Math.atan2(v - y, u - x) * 180) / Math.PI
           const picked = j === branch
           const tone =
-            e.state === 'trip'
-              ? '#fa7275'
-              : e.state === 'on' || e.state === 'bus'
-                ? picked
-                  ? '#fff3ab'
-                  : '#c9f4ff'
-                : away
+            e.state === 'trip' ? '#e37876' : e.state === 'bus' ? '#9eacb7' : e.state === 'on' ? ink : away
           const label =
             e.state === 'trip'
               ? '故障退出'
@@ -188,23 +217,25 @@ export function SwingMap({
               }}
             >
               <title>{e.name + ' · ' + label}</title>
-              <path d={'M0 0 H' + len} stroke="#031824" strokeWidth={7 + strong * 9} opacity=".8" />
+              {picked && (
+                <path d={'M0 0 H' + len} stroke="#eeeaff" strokeWidth={13 + strong * 6} opacity=".65" />
+              )}
+              <path d={'M0 0 H' + len} stroke="#031824" strokeWidth={7 + strong * 6} opacity=".82" />
               <path
                 d={'M0 0 H' + len}
                 stroke={tone}
-                strokeWidth={picked ? 5 + strong * 8 : 2.4 + strong * 7}
-                opacity={picked ? 1 : 0.66 + 0.34 * strong}
+                className="wavePower"
+                strokeWidth={2.9 + strong * 5.6}
                 strokeDasharray={e.state === 'on' || e.state === 'bus' ? undefined : '12 8'}
               />
-              {mw != null && strong > 0.12 && (
+              {mw != null && strong > 0.18 && (
                 <path
-                  d="M-9 -8 L4 0 -9 8 M2 -8 L15 0 2 8"
-                  stroke={tone}
-                  fill="none"
-                  strokeWidth="4"
+                  d="M-8 -8 L9 0 -8 8 L-4 0Z"
+                  stroke="#092034"
+                  fill={tone}
+                  strokeWidth="1.4"
                   strokeLinejoin="round"
                   transform={'translate(' + len * 0.5 + ' 0) rotate(' + (mw > 0 ? 0 : 180) + ')'}
-                  style={{ filter: 'drop-shadow(0 1px 4px #012133)' }}
                 />
               )}
               <path className="waveTarget" d={'M0 0 H' + len} stroke="transparent" strokeWidth="28" />
@@ -215,7 +246,8 @@ export function SwingMap({
           const [x, y] = points[i],
             [a, b, w] = boxes[i]
           const f = trace.frequency[i][sample],
-            tone = f === null ? away : f >= 0 ? positive : negative
+            level = response(f, analysis.peak),
+            tone = level.ink
           const pin = i === source,
             marked = !pin && i === compare && branch < 0
           return (
@@ -241,17 +273,19 @@ export function SwingMap({
                 stroke={pin ? '#67f6c6' : marked ? '#ceafff' : tone}
                 strokeWidth={pin || marked ? 3 : 1.5}
               />
-              <circle cx={x} cy={y} r="11" fill={tone} />
+              <circle className="waveAmplitude" cx={x} cy={y} r={9 + level.gain * 6} fill={tone} />
               {pin && (
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="27"
-                  stroke="#67f6c6"
-                  strokeWidth="2.5"
-                  strokeDasharray="7 6"
-                  fill="none"
-                />
+                <g className="originMark">
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="27"
+                    stroke="#67f6c6"
+                    strokeWidth="2.5"
+                    strokeDasharray="7 6"
+                    fill="none"
+                  />
+                </g>
               )}
               <rect
                 x={a - w / 2}
@@ -270,7 +304,7 @@ export function SwingMap({
               <text
                 x={a}
                 y={b + 19}
-                fill={tone}
+                fill={level.text}
                 fontWeight="600"
                 fontSize="19"
                 style={{ fontFamily: 'var(--num)' }}
