@@ -44,7 +44,7 @@ export function Locator({
   const current = districts.findIndex((a) => a.name === name)
   return (
     <div className={'locator' + (compact ? ' smallLocator' : '')}>
-      <img draggable={false} src={relief} alt="瀚海互联经营区虚构地形" />
+      <img draggable={false} src={relief} alt="瀚海互联经营区地形" />
       <svg viewBox="0 0 1560 1040" aria-hidden="true">
         {corridors.ac.map(([a, b]) => (
           <line
@@ -154,7 +154,7 @@ function connections(o: Live, index: number) {
   }
   return links
 }
-export function Territory({ o, area, select, open }: DialogProps) {
+export function Territory({ o, area, showGeography, open }: DialogProps) {
   const original = localName(o, area)
   const [name, locate] = useState(places[original] ? original : districts[0].name)
   const current = districts.findIndex((a) => a.name === name)
@@ -164,14 +164,14 @@ export function Territory({ o, area, select, open }: DialogProps) {
   const links = connections(o, current)
   const jump = (id: string) => {
     open(null)
-    select(id)
+    showGeography(id)
   }
   return (
     <Modal
       wide
       cls="territory"
       title="瀚海互联经营区"
-      kicker="省网区位  /  合成地形"
+      kicker="省网区位  /  八省互联"
       close={() => open(null)}
     >
       <div className="territoryGrid">

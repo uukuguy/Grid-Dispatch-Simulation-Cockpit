@@ -79,6 +79,7 @@ type Filter = { region: string; kv: string; flows: boolean; labels: boolean }
 export type DialogProps = BaseProps & {
   panel: Panel
   area: string
+  showGeography: (id: string) => void
   view: View
   selected: string
   intent?: Intent

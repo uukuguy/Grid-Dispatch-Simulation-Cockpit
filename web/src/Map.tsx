@@ -556,7 +556,7 @@ function LocalMap(props: MapProps) {
               draggable="false"
               src={art}
               className={'mapArt ' + (national ? 'atlas' : environment.key)}
-              alt={national ? '瀚海八省虚构地形图' : displayedName + '立体沙盘'}
+              alt={national ? '瀚海互联经营区地形图' : displayedName + '立体沙盘'}
             />
           )}
           {scene &&

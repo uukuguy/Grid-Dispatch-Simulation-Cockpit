@@ -602,6 +602,15 @@ function App() {
             panel,
             view,
             area,
+            showGeography: (id: string) => {
+              const national = /^(X|D)\d/.test(id)
+              if (!national) setArea(prefix(id))
+              setView(national ? 'national' : 'scene')
+              setFilter({ ...filter, kv: '', region: '' })
+              setSelected(id)
+              setMobile(false)
+              home((v) => v + 1)
+            },
             busy,
             selected,
             readOnly,

@@ -45,7 +45,15 @@ type Item = { id: string; name: string; title: string; value: string; restrictio
 export function Dispatch(p: DialogProps) {
   const { o, order, open, select, readOnly, selected } = p
   const permitted = (id: string) => canDispatch(o.authority, id)
-  const [tab, change] = useState<Tab>('generator'),
+  const [tab, change] = useState<Tab>(() => {
+      if (permitted(selected)) {
+        if (o.dc.some((d) => d.id === selected)) return 'dc'
+        const edge = o.network.edges.find((e) => e.id === selected)
+        if (edge && edge.kind !== 'transformer') return edge.kind
+      }
+      if (o.units.some((g) => permitted(g.id))) return 'generator'
+      return o.dc.some((d) => permitted(d.id)) ? 'dc' : 'line'
+    }),
     [focus, pick] = useState(selected),
     [term, query] = useState('')
   const [draft, setDraft] = useState<{ id: string; value: number; previous: number }>()

@@ -58,8 +58,8 @@ int indexAt(double x,double y){return clamp((int)((y+160)*S),0,H-1)*W+clamp((int
 // Fictional lowland coast. Each point is an eastward extent in 40-unit bands.
 // All coordinates are arbitrary illustration units, independent of real boundaries.
 double east(double y){
-  static const double extent[]={1220,1222,1210,1175,1105,1095,1070,1010,1080,1021,
-    913,945,1005,921,889,935,882,857,806,732,552,453};
+  static const double extent[]={1215,1190,1110,1080,1168,1190,1147,1112,1004,996,
+     952,941,909,791,749,699,653,604,618,706,864,1019};
   double q=clamp(y/40.,0.,20.999);
   int k=int(q);
   return extent[k]+curve(q-k)*(extent[k+1]-extent[k]);
@@ -70,24 +70,35 @@ double chain(double x,double y,double a,double b,double length,double width,doub
 void elevation(int i,double x,double y){
   double m=fbm(x/141+11,y/118-7,7), u=fbm(x/75,y/100+16,7);
   double p=x+m*38, q=y+u*49;
-  double north=16.+72*hill(p,0,600,0,225,1)+36*hill(p,0,392,0,46,1)
-               -98*hill(p,0,149,0,150,1)-146*hill(p,0,1049,0,93,1);
-  double westBoundary=10.-106*hill(0,q,0,293,1,87)+86*hill(0,q,0,73,1,87);
-  double c=min({(east(q)-p)/185.,(648.-q-.00078*sq(p-425.))/113.,
-                  (p-westBoundary)/199.,(q-north)/173.});
-  // A deeply indented east coast, a southern strait and two island chains.
-  c-=.42*hill(p,q,804,548,62,38)+.28*hill(p,q,938,407,43,29);
-  c=max({c,.17*(1.-sq((x+7*m-873)/20)-sq((y+12*u-575+.84*(x-873))/47)),
-        .14*(1.-sq((x+9*m-624)/47)-sq((y+13*u-664)/26)),
-        .11*(1.-sq((p-1009)/9)-sq((q-525)/18))});
-  c+=.22*fbm(x/33,y/32,6)+.13*u;
+  // A regional window, never a national outline. Land continues past the
+  // north, west and south crop. The broad shelf curves around a single
+  // inhabited island, separated from the southern cape by a clear strait.
+  double c=(east(q)-p)/162.;
+  c-=.93*hill(p,q,971,342,145,25)+.57*hill(p,q,895,469,128,27)
+       +.52*hill(p,q,724,547,95,22)+.50*hill(p,q,605,677,88,30);
+  c+=.161*fbm(x/44,y/44,6)+.075*u;
+  // Overlap lobes with a smooth union. Edge detail varies at a lower
+  // frequency here to keep the island identifiable at small map scales.
+  double ix=x+21*m, iy=y+22*u;
+  auto landform=[&](double cx,double cy,double w,double h,double tilt){
+    double dx=ix-cx, dy=iy-cy-tilt*dx;
+    return (1.-sq(dx/w)-sq(dy/h))*.39;
+  };
+  auto join=[](double a,double b) {
+    return max(a,b)+sq(max(0.,.32-abs(a-b)))/1.28;
+  };
+  double island=join(landform(901,608,125,64,-.25),landform(972,573,90,69,-.61));
+  island-=.28*hill(ix,iy,946,659,34,37);
+  island+=.065*fbm(x/39,y/32,5);
+  island=join(island,landform(986,617,67,41,.09));
+  c=max(c,island);
   double d1=1e8,d2=d1;
   for(int j=0;j<hubCount;j++){
     auto h=hubs[j];
     double d=sq(p-h.x)+sq(q-h.y);
     if(d<d1){d2=d1;d1=d;zone[i]=j;}
     else d2=min(d,d2);
-    c=max(c,.45-(sq((x-h.x)/88)+sq((y-h.y)/64))+.11*m);
+    c=join(c,.41-(sq((p-h.x)/103)+sq((q-h.y)/70))+.11*m);
   }
   border[i]=sqrt(d2)-sqrt(d1);
   coast[i]=c;
@@ -101,7 +112,9 @@ void elevation(int i,double x,double y){
         +.68*chain(p,q,165,95,272,29,-.15)+.78*chain(p,q,339,325,134,45,-.46)
         +.62*chain(p,q,498,341,168,25,-.012)+.74*chain(q,p,437,375,117,45,.23)
         +.45*chain(q,p,211,688,122,30,-.44)+.4*chain(q,p,119,964,184,44,-.62)
-        +.53*chain(p,q,666,546,212,39,-.13)+.36*chain(q,p,503,819,89,17,-.45);
+        +.48*chain(p,q,191,692,336,49,-.08)+.42*chain(p,q,788,-8,348,38,.16)
+        +.61*chain(p,q,606,551,207,35,-.16)+.36*chain(q,p,503,819,89,17,-.45)
+        +.75*chain(p,q,927,590,102,28,-.52);
   double ridge=fbm(x/59+.36*u,(y-.11*x)/34+.44*m,7,true);
   double height=(.085+.21*mid+.38*west+.055*m+.06*u)*(1.-.56*basin);
   double rugged=(.032+.245*mid+.08*west+1.14*band)*max(.18,1.-.86*basin);
@@ -137,14 +150,14 @@ void hydrography(){
   river({{127,334},{211,348},{271,399},{313,388},{353,449},{406,419},{422,397},{519,415},{575,388},
      {644,411},{706,401},{727,424},{765,408},{799,372},{849,390},{932,381},{978,370}},.25,2.3);
   river({{210,270},{288,279},{329,249},{416,273},{432,186},{476,141},{550,147},{567,190},
-      {556,235},{571,278},{626,285},{650,310},{734,306},{824,279},{871,262},{951,268},{1037,253}},.16,1.68);
+      {556,235},{571,278},{626,285},{650,310},{734,306},{824,279},{871,262},{951,268},{1012,302},{1054,344}},.16,1.68);
   river({{157,234},{210,305},{265,333},{274,379},{313,388}},.19,.96);
   river({{372,270},{400,319},{429,347},{422,397}},.18,.95);
   river({{441,303},{484,331},{491,354},{519,415}},.25,.85);
   river({{493,534},{547,522},{566,558},{598,559},{617,580},{664,593},{670,644}},.37,1.92);
   river({{552,332},{599,339},{639,373},{644,411}},.2,.87);
   river({{723,501},{704,470},{722,445},{727,424}},.25,1.21);
-  river({{962,36},{1077,96},{1034,137},{1081,182},{1157,172}},.22,1.66);
+  river({{962,36},{1046,76},{1077,60},{1146,98},{1230,86}},.22,1.66);
 }
 void dot(double x, double y, double r, double power) {
   int ix=(x+180)*S,iy=(y+160)*S,b=int(ceil(2*r*S));
@@ -199,6 +212,10 @@ void cities(){
     }
     settlement(h,i==6?27:i==3?67:48);
   }
+  settlement({842,614},23);
+  settlement({1009,563},16);
+  avenue({842,614},{909,625},.65);
+  avenue({909,625},{1009,563},.36);
 }
 RGB render(int i,double x,double y){
   double c=coast[i], grain=hash2(i%W,i/W);
@@ -239,7 +256,9 @@ RGB render(int i,double x,double y){
                           +.044*glint+.04*contour);
   field=field*(1.-water[i])+RGB{46,130,166}*water[i];
   double warm=1.03*(1.-exp(-.49*light[i]));
-  return field+RGB{172,94,23}*warm+RGB{10,61,68}*sat((warm-1.)*2.4);
+  // Ease the relief into a subdued outer margin underneath the instruments.
+  double face=1.-.44*curve(sat((abs(y-340)-224)/237.))-.20*curve(sat((abs(x-590)-428)/230.));
+  return (field+RGB{172,94,23}*warm+RGB{10,61,68}*sat((warm-1.)*2.4))*face;
 }
 int main(){
   for(auto &h:hubs)if(scanf("%lf%lf",&h.x,&h.y)!=2)return 1;
