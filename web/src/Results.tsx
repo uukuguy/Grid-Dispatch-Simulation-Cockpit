@@ -26,6 +26,8 @@ import type { Listing } from '../../engine/runtime'
 import type { LogItem } from '../../engine/episode'
 import type { Report, Finding, Verdict } from '../../engine/evaluation'
 import { call } from './client'
+import { Stars, Milestones } from './Milestones'
+import './review.css'
 
 const status: Record<string, string> = {
   running: '运行中',
@@ -57,7 +59,8 @@ export function Archive({ open, archive, o, busy, catalog }: DialogProps) {
               <span className="archiveIcon">{end ? <Flag /> : e.parent ? <GitFork /> : <Timer />}</span>
               <div>
                 <strong>
-                  {e.course} {e.id === o.id && <small className="mint">当前</small>}
+                  {e.course} {end && e.stars != null && <Stars value={e.stars} />}{' '}
+                  {e.id === o.id && <small className="mint">当前</small>}
                 </strong>
                 <small>
                   {e.parent ? '分支 · ' : ''}
@@ -250,6 +253,66 @@ function FindingCard({ p, f }: { p: DialogProps & { report: Report }; f: Finding
     </div>
   )
 }
+function Effects({ actions, seek }: { actions: Report['actions']; seek: (version: number) => void }) {
+  if (!actions.length) return <Empty text="本次演练没有已处理指令" />
+  return (
+    <>
+      <p>
+        选择任一时刻回放。读数也受负荷、外部扰动和控制器影响。机组、直流与 AGC 至多跟踪 15
+        秒，遇到后续操作或扰动即停止。
+      </p>
+      <div className="effects">
+        {actions.map((a) => {
+          const snapshots: [string, typeof a.after][] = [
+            ['操作前', a.before],
+            ['回执时', a.after],
+          ]
+          if (a.followUp && a.followUp.state.v !== a.after.v) snapshots.push(['跟踪', a.followUp.state])
+          return (
+            <article key={a.version + '-' + a.command.id}>
+              <div className="between">
+                <b>{a.label}</b>
+                <strong className={a.status === 'executed' ? 'mint' : 'amber'}>
+                  {actionStatus[a.status]}
+                </strong>
+              </div>
+              <p>{[a.command.ticket, a.command.reason, a.message].filter(Boolean).join(' · ')}</p>
+              {a.followUp && (
+                <div className="followPower">
+                  相关设备实际功率{' '}
+                  <b>
+                    {num(a.followUp.pBefore)} → {num(a.followUp.pAfter)} MW
+                  </b>
+                </div>
+              )}
+              <div className="snapshotTable">
+                <div className="snapValues">
+                  <span>回放</span>
+                  <span>最高负载率</span>
+                  <span>失供 MW</span>
+                  <span>备用 MW</span>
+                  <span>外部交换 MW</span>
+                </div>
+                {snapshots.map(([caption, f]) => (
+                  <button key={caption} className="snapValues" onClick={() => seek(f.v)}>
+                    <span>
+                      <Play size={13} />
+                      {caption} · {time(f.t)} · v{f.v}
+                    </span>
+                    <span className={f.peak != null && f.peak > 100 ? 'amber' : ''}>{num(f.peak)}%</span>
+                    <span>{num(f.unserved)}</span>
+                    <span>{num(f.reserve)}</span>
+                    <span>{num(f.external)}</span>
+                  </button>
+                ))}
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </>
+  )
+}
 export function Results(p: DialogProps & { report: Report }) {
   const { report: r, seek, open } = p
   const [tab, choose] = useState(0)
@@ -302,7 +365,14 @@ export function Results(p: DialogProps & { report: Report }) {
         ))}
       </div>
       <div className="tabRow">
-        {['运行指标', '关键时间线', '规则证据', '改进与说明'].map((s, i) => (
+        {[
+          '运行指标',
+          '关键时间线',
+          '规则证据',
+          '改进与说明',
+          '操作影响',
+          ...(r.mission ? ['练习成果'] : []),
+        ].map((s, i) => (
           <button key={s} className={tab === i ? 'active' : ''} onClick={() => choose(i)}>
             {s}
           </button>
@@ -311,7 +381,11 @@ export function Results(p: DialogProps & { report: Report }) {
       <div className="reportBody">
         <section hidden={tab !== 0}>
           <div className="metrics four">
-            <Metric label="未供电量 ENS" value={known ? num(m.ens, 3) : '—'} unit="MWh" />
+            <Metric
+              label={m.unknownFrames ? '已知 ENS 下限' : '未供电量 ENS'}
+              value={m.unknownFrames ? '≥ ' + num(m.knownEns, 3) : known ? num(m.ens, 3) : '—'}
+              unit="MWh"
+            />
             <Metric label="最高设备负载率" value={known ? num(m.peak) : '—'} unit="%" />
             <Metric label="重要负荷失供" value={m.criticalDuration} unit="s" />
             <Metric label="未知区间" value={m.unknownSeconds} unit="s" />
@@ -321,6 +395,7 @@ export function Results(p: DialogProps & { report: Report }) {
               <h3>最高负载率 · %</h3>
               <Plot
                 data={r.curve.map((t) => t.peak)}
+                times={r.curve.map((t) => t.t)}
                 labels={labels}
                 color="var(--amber)"
                 height={70}
@@ -331,6 +406,7 @@ export function Results(p: DialogProps & { report: Report }) {
               <h3>失供负荷 · MW</h3>
               <Plot
                 data={r.curve.map((t) => (t.unknown || !t.valid ? null : t.unserved))}
+                times={r.curve.map((t) => t.t)}
                 labels={labels}
                 color="var(--cyan)"
                 height={70}
@@ -342,6 +418,11 @@ export function Results(p: DialogProps & { report: Report }) {
             已知初始及扰动新增失供 {num(m.initialLoss)} MW · 操作新增 {num(m.expanded)} MW · 重要负荷 ENS{' '}
             {num(m.importantEns, 3)} MWh。
           </p>
+          {m.unknownFrames > 0 && (
+            <p className="amber">
+              {m.unknownFrames} 个状态缺少可靠电气量，累计 {m.unknownSeconds} 秒。安全、恢复与效率结论待复核。
+            </p>
+          )}
           <p>{r.note}。未触发、未建模或证据不足的分项不计满分。</p>
         </section>
         <section hidden={tab !== 1}>
@@ -384,11 +465,20 @@ export function Results(p: DialogProps & { report: Report }) {
           </p>
           <p>
             教学合规每项有证据的违规扣 {r.scoring.rulePoints}{' '}
-            分。恢复率按末态相对失供峰值计算。效率以首次告警至首次执行响应的时长线性递减，
+            分。恢复率按末态相对失供峰值计算。效率按首次告警至
+            {r.scoring.version === 'training-S1' ? '首次执行响应' : '首次有效调度改变'}的时长线性递减，
             {r.scoring.responseSeconds} 秒归零。无总分。
           </p>
           <p className="amber">未评估项目 · {r.notAssessed.join('、')}</p>
         </section>
+        <section hidden={tab !== 4}>
+          <Effects actions={r.actions} seek={seek} />
+        </section>
+        {r.mission && (
+          <section hidden={tab !== 5}>
+            <Milestones goal={r.mission} seek={seek} />
+          </section>
+        )}
       </div>
       <div className="modalFoot">
         <button className="secondary" onClick={() => downloadReport(r)}>

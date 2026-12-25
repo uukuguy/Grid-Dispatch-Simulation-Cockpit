@@ -111,6 +111,13 @@ with sync_playwright() as pw:
         btn("确认结束")
         expect(page.locator(".report")).to_be_visible()
         snap("06-results")
+        btn("操作影响")
+        expect(page.locator(".effects article")).to_have_count(3)
+        expect(page.locator(".effects .followPower").last).to_contain_text("258.0 MW")
+        snap("06-effects")
+        btn("练习成果")
+        expect(page.locator(".report .milestones")).to_be_visible()
+        snap("06-stars")
         btn("规则证据")
         expect(page.locator(".findings")).to_contain_text("YG-001")
         with page.expect_download() as result:

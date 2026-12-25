@@ -35,6 +35,9 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
             <div>
               <b>{item.title}</b>
               <p>{item.description}</p>
+              {n === 1 && goal.detail && (
+                <div className={'goalReading ' + (goal.detail.met ? 'mint' : '')}>{goal.detail.reading}</div>
+              )}
               {n === 1 && !item.done && goal.hold > 0 && (
                 <div className="hold">
                   <div>

@@ -1,0 +1,100 @@
+.report .tabRow {
+  overflow-x: auto;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+}
+.report .tabRow button {
+  flex-shrink: 0;
+}
+.archive strong .practiceStars {
+  display: inline-flex;
+  margin: 0 4px;
+  vertical-align: middle;
+}
+.archive .practiceStars svg {
+  width: 13px;
+  height: 13px;
+}
+.goalReading,
+.effects .followPower {
+  font-size: 12px;
+  color: #b7daef;
+  margin: 6px 0 2px;
+}
+.effects {
+  display: grid;
+  gap: 12px;
+  max-height: 40vh;
+  overflow: auto;
+}
+.effects article {
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid #294252;
+  background: #0e2030;
+  min-width: 0;
+  break-inside: avoid;
+}
+.effects article strong {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.effects p {
+  font-size: 12px;
+  margin: 6px 0;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.followPower b {
+  color: #8ed9f7;
+  font-family: var(--num);
+  font-size: 14px;
+  margin-inline-start: 5px;
+}
+.snapshotTable {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+.snapValues {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.3fr) repeat(4, 1fr);
+  align-items: center;
+  width: 100%;
+  padding: 6px 4px;
+  gap: 7px;
+  min-width: 578px;
+  text-align: right;
+}
+div.snapValues {
+  font-size: 12px;
+  color: var(--sub);
+}
+button.snapValues {
+  font: 500 15px var(--num);
+  color: var(--text);
+  border-top: 1px solid #2a3f50;
+}
+button.snapValues:hover {
+  background: #123845;
+}
+.snapValues span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-start;
+}
+button.snapValues span:first-child {
+  color: var(--mint);
+  font-size: 13px;
+}
+@media (max-width: 650px) {
+  .effects article {
+    padding: 12px;
+  }
+  .report .tabRow {
+    gap: 12px;
+  }
+  .effects {
+    max-height: none;
+  }
+}

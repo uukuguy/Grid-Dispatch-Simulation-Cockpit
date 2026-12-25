@@ -279,7 +279,9 @@ function drawEnvironment(
   }
   for (const path of motion.routes) {
     for (let j = 0; j < 3; j++) {
-      const q = ((t * 0.076 + j * 0.36 + path[0][1] * 0.67) % 1) * (path.length - 1)
+      // Roads may start above the viewport. Keep the phase positive for those routes.
+      const phase = t * 0.076 + j * 0.36 + path[0][1] * 0.67
+      const q = (phase - Math.floor(phase)) * (path.length - 1)
       const k = Math.floor(q),
         f = q - k
       const [x, y] = path[k],
