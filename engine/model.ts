@@ -592,5 +592,7 @@ export function expandSnapshot(p: Profile, initial: Initial) {
 }
 
 export function publicProfile({ id, name, short, type, buses, pattern, description }: Profile) {
-  return { id, name, short, type, buses, pattern, description }
+  // Historical episodes retain their original electrical model and event text.
+  const label = id === 'union' ? portfolio.find((p) => p.id === id)!.name : name
+  return { id, name: label, short, type, buses, pattern, description }
 }
