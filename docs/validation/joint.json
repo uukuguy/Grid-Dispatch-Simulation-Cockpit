@@ -1,0 +1,1538 @@
+[
+  {
+    "id": "outage",
+    "course": "海湾保供",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 360,
+    "versions": 94,
+    "commands": 7,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 15,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 7,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "load",
+    "course": "晚峰爬坡",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 66,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 84,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 0
+    }
+  },
+  {
+    "id": "cascade",
+    "course": "峡谷分流",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 74,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "lull",
+    "course": "风口骤静",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 73,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "downtown",
+    "course": "点亮金融城",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.24700466666666676,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 98,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "process",
+    "course": "不停的产线",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 67,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.2585903249382719,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 98,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "island",
+    "course": "孤岛灯塔",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 67,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.48524088888888844,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 98,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "pass",
+    "course": "雪线越岭",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 330,
+    "versions": 81,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 20,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 87,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "storage",
+    "course": "双库接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 74,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "peak-valley",
+    "course": "峡谷晚峰",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 66,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-plains",
+    "course": "风场晚峰",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 68,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 0
+    }
+  },
+  {
+    "id": "peak-metro",
+    "course": "都市晚峰",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 68,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-works",
+    "course": "园区晚峰",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 69,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-isles",
+    "course": "海岛晚峰",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 66,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-ridge",
+    "course": "高原晚峰",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 66,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "peak-flex",
+    "course": "双城晚峰",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 68,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "quay",
+    "course": "夜航泊位",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 270,
+    "versions": 69,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "fog",
+    "course": "海雾封岬",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 260,
+    "versions": 62,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "floodgate",
+    "course": "上库泄洪",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 265,
+    "versions": 63,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 10,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 94,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "spill",
+    "course": "冷湖续电",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 285,
+    "versions": 70,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "dust",
+    "course": "沙幕吞光",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 74,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "collector",
+    "course": "西汇改道",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 250,
+    "versions": 58,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "clinic",
+    "course": "西城生命线",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 230,
+    "versions": 57,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.7206490026666665,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 96,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "compute",
+    "course": "算力环守夜",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 285,
+    "versions": 67,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "steel",
+    "course": "炉火不熄",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 280,
+    "versions": 67,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.8493745278024695,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 95,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "oxygen",
+    "course": "空分保压",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 260,
+    "versions": 62,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "landing",
+    "course": "两湾接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 275,
+    "versions": 72,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "squall",
+    "course": "白浪避风",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 260,
+    "versions": 62,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "mirror",
+    "course": "镜场覆雪",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 285,
+    "versions": 68,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "ice",
+    "course": "冰河南线",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 295,
+    "versions": 79,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 33,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 77,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "eastlake",
+    "course": "东湖回路",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 250,
+    "versions": 61,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "twin",
+    "course": "风停双库起",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 305,
+    "versions": 76,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "support-harbor",
+    "course": "备用接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "restore-harbor",
+    "course": "双端复电",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 59,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 37
+    }
+  },
+  {
+    "id": "transfer-harbor",
+    "course": "检修转供",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 270,
+    "versions": 66,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "agc-harbor",
+    "course": "AGC 联调",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 54,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "support-valley",
+    "course": "备用接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "restore-valley",
+    "course": "双端复电",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 59,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 9
+    }
+  },
+  {
+    "id": "transfer-valley",
+    "course": "检修转供",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 270,
+    "versions": 66,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "agc-valley",
+    "course": "AGC 联调",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 54,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "support-plains",
+    "course": "备用接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 93
+    }
+  },
+  {
+    "id": "restore-plains",
+    "course": "双端复电",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 59,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 42
+    }
+  },
+  {
+    "id": "transfer-plains",
+    "course": "检修转供",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 270,
+    "versions": 66,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "agc-plains",
+    "course": "AGC 联调",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 54,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "support-metro",
+    "course": "备用接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "restore-metro",
+    "course": "双端复电",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 59,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 48
+    }
+  },
+  {
+    "id": "transfer-metro",
+    "course": "检修转供",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 270,
+    "versions": 66,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "agc-metro",
+    "course": "AGC 联调",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 54,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "support-works",
+    "course": "备用接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "restore-works",
+    "course": "双端复电",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 59,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 26
+    }
+  },
+  {
+    "id": "transfer-works",
+    "course": "检修转供",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 270,
+    "versions": 66,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "agc-works",
+    "course": "AGC 联调",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 54,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "support-isles",
+    "course": "备用接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 93
+    }
+  },
+  {
+    "id": "restore-isles",
+    "course": "双端复电",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 59,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 0
+    }
+  },
+  {
+    "id": "transfer-isles",
+    "course": "检修转供",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 270,
+    "versions": 66,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "agc-isles",
+    "course": "AGC 联调",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 54,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "support-ridge",
+    "course": "备用接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "restore-ridge",
+    "course": "双端复电",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 59,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 0
+    }
+  },
+  {
+    "id": "transfer-ridge",
+    "course": "检修转供",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 270,
+    "versions": 74,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "agc-ridge",
+    "course": "AGC 联调",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 54,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "support-flex",
+    "course": "备用接力",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 55,
+    "commands": 2,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "restore-flex",
+    "course": "双端复电",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 59,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 31
+    }
+  },
+  {
+    "id": "transfer-flex",
+    "course": "检修转供",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 270,
+    "versions": 66,
+    "commands": 3,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": null
+    }
+  },
+  {
+    "id": "agc-flex",
+    "course": "AGC 联调",
+    "model": "union",
+    "version": "CN-SYN-NATIONAL-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 240,
+    "versions": 54,
+    "commands": 1,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": null
+    }
+  }
+]
