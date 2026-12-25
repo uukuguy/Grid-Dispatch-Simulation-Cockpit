@@ -21,6 +21,7 @@ import {
   Unplug,
   RadioTower,
   CloudSun,
+  CircleHelp,
   Snowflake,
   Wind,
   ChevronDown,
@@ -426,6 +427,46 @@ function scenery(o: Live, area: string) {
 export default function GridMap(props: MapProps) {
   return props.view === 'all' ? <FullNetwork key={props.o.id} {...props} /> : <LocalMap {...props} />
 }
+function ChannelKey({ active, total, expanded }: { active: Path[]; total: number; expanded: boolean }) {
+  const dc = active.filter((l) => l.hvdc).length
+  const [show, setShow] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!show) return
+    const close = (ev: globalThis.PointerEvent) => {
+      if (!box.current?.contains(ev.target as Node)) setShow(false)
+    }
+    const escape = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setShow(false)
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [show])
+  return (
+    <div ref={box} className="channelKey">
+      <button aria-label="通道显示说明" aria-expanded={show} onClick={() => setShow((v) => !v)}>
+        <small>
+          {active.length - dc} 条交流 · {dc} 条直流
+        </small>
+        <CircleHelp />
+      </button>
+      {show && (
+        <aside role="note" className="channelGuide">
+          <strong>
+            {expanded ? '全部潮流' : '重点高亮'} · {active.length - dc} 条交流 + {dc} 条直流
+          </strong>
+          <p>重点跟随任务、选中的省份和断面。直流、负载率达 80%、断开或量测异常的通道始终高亮。</p>
+          <p>点击细线可将它点亮。切到全部可比较 {total} 条省间通道的潮流方向和读数。</p>
+          <small>两档都计算全网，省内线路请在「全网拓扑」查看。</small>
+        </aside>
+      )}
+    </div>
+  )
+}
 function LocalMap(props: MapProps) {
   const { o, view, area, showProvince, selected, select, open, filter, reset } = props
   const el = useRef<HTMLDivElement>(null)
@@ -515,7 +556,15 @@ function LocalMap(props: MapProps) {
     () => (view === 'national' ? focusedLines(o, selected, allLines) : allLines),
     [o, view, selected, allLines]
   )
-  const lines = expanded ? allLines : focusLines
+  // Keep the whole topology interactive, but animate and label just the
+  // foreground. Paint muted paths first so they cannot intercept a crossing.
+  const lit = useMemo(() => new Set(focusLines.map((p) => p.id)), [focusLines])
+  const lines = useMemo(
+    () =>
+      expanded || view !== 'national' ? allLines : [...allLines.filter((p) => !lit.has(p.id)), ...focusLines],
+    [expanded, view, allLines, lit, focusLines]
+  )
+  const activeLines = expanded ? allLines : focusLines
   useEffect(() => {
     expand(false)
     setHover('')
@@ -528,7 +577,6 @@ function LocalMap(props: MapProps) {
   const art = national ? atlas : environment.image
   const displayedName = o.areas[provinceIndex]?.name ?? o.profile.name
   const localExchange = o.network.edges.find((e) => e.id === 'TU' + provinceIndex)
-  const important = (line: Path) => !national || !expanded || priority(line) || line.id === hover
   const shown = lines.find((e) => e.id === hover)
   const key = splitId(selected.split(':')[0])
   const selection = splitId(o.units.find((u) => u.id === selected)?.bus ?? key)
@@ -645,33 +693,50 @@ function LocalMap(props: MapProps) {
           <svg className="worldSvg" viewBox="0 0 1200 720">
             {lines.map((l) => {
               const hit = l.id === hover || l.selected
+              const muted = national && !expanded && !lit.has(l.id)
+              const quiet = muted && !hit
+              const highlight = national && !expanded && !muted
+              const stroke = quiet ? 1.8 : lineWidth(l) + (highlight ? 1.45 : 0)
+              const glow = !quiet && !l.open && (!national || highlight || hit || priority(l))
               const main = l.open ? '9 8' : l.hvdc ? '14 4' : undefined
               return (
                 <g
                   key={l.id}
                   data-corridor={national ? l.id : undefined}
+                  data-emphasis={national ? (muted ? 'context' : highlight ? 'focus' : 'normal') : undefined}
                   className={'path ' + (hit ? 'hit' : '')}
                   fill="none"
                   strokeLinejoin="round"
                   strokeLinecap="round"
                   opacity={
-                    l.e && !allowed(splitId(l.e.from)) && !allowed(splitId(l.e.to))
-                      ? 0.2
-                      : important(l)
-                        ? 1
-                        : 0.72
+                    l.e && !allowed(splitId(l.e.from)) && !allowed(splitId(l.e.to)) ? 0.2 : quiet ? 0.56 : 1
                   }
                 >
-                  <path d={l.d} stroke="#03131d" strokeWidth={lineWidth(l) + 5} opacity=".77" />
-                  {!l.open && important(l) && (
+                  <path d={l.d} stroke="#03131d" strokeWidth={stroke + (quiet ? 3 : 5)} opacity=".77" />
+                  {glow && (
                     <>
-                      <path d={l.d} stroke={l.color} strokeWidth={hit ? 22 : 14} opacity=".15" />
-                      <path d={l.d} stroke={l.color} strokeWidth={hit ? 13 : 7} opacity=".23" />
+                      <path
+                        d={l.d}
+                        stroke={l.color}
+                        strokeWidth={hit ? 22 : highlight ? 20 : 14}
+                        opacity={highlight ? 0.2 : 0.15}
+                      />
+                      <path
+                        d={l.d}
+                        stroke={l.color}
+                        strokeWidth={hit ? 13 : highlight ? 10 : 7}
+                        opacity=".23"
+                      />
                     </>
                   )}
-                  <path d={l.d} stroke={l.color} strokeWidth={lineWidth(l)} strokeDasharray={main} />
-                  {!l.open && important(l) && (
-                    <path d={l.d} stroke="#edffff" strokeWidth=".82" opacity=".79" />
+                  <path
+                    d={l.d}
+                    stroke={quiet ? '#8dbdb8' : l.color}
+                    strokeWidth={stroke}
+                    strokeDasharray={main}
+                  />
+                  {glow && (
+                    <path d={l.d} stroke="#edffff" strokeWidth={highlight ? 1.3 : 0.82} opacity=".79" />
                   )}
                   {l.e &&
                     view === 'wiring' &&
@@ -713,8 +778,8 @@ function LocalMap(props: MapProps) {
               )
             })}
           </svg>
-          <Motion {...props} lines={lines} allCorridors={national && expanded} />
-          {lines.map((l) => {
+          <Motion {...props} lines={activeLines} allCorridors={national && expanded} />
+          {activeLines.map((l) => {
             if (!filter.flows && !l.selected && !l.open && !l.e?.unavailable) return null
             const [x, y] = at(l, tagAt(l.id))
             return (
@@ -944,7 +1009,7 @@ function LocalMap(props: MapProps) {
           <div className="mapModes nationalDensity" role="group" aria-label="省间通道显示范围">
             <button
               aria-label="重点潮流"
-              title="显示任务与选中省份的联络线，以及直流、重载、断开和异常通道。其他线路仍在运行。"
+              title="高亮任务与选中省份的联络线、直流、重载、断开及异常通道。点细线可查看详情。"
               className={!expanded ? 'selected' : ''}
               aria-pressed={!expanded}
               onClick={() => {
@@ -952,7 +1017,7 @@ function LocalMap(props: MapProps) {
                 expand(false)
               }}
             >
-              重点<span>通道</span>
+              重点<span>高亮</span>
               <b>{focusLines.length}</b>
             </button>
             <button
@@ -966,9 +1031,10 @@ function LocalMap(props: MapProps) {
                 if (!filter.flows) props.setFilter({ ...filter, flows: true })
               }}
             >
-              全部<span>通道</span>
+              全部<span>潮流</span>
               <b>{allLines.length}</b>
             </button>
+            <ChannelKey active={activeLines} total={allLines.length} expanded={expanded} />
           </div>
         )}
         <div className="legend">

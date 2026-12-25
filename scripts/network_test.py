@@ -99,12 +99,16 @@ with sync_playwright() as p:
         expect(page.locator(".province")).to_have_count(8)
 
         def corridors(expected):
-            for key in [".wireTag", ".wireHit", "[data-corridor]"]:
-                expect(page.locator(".national " + key)).to_have_count(expected)
+            for key in [".wireHit", "[data-corridor]"]:
+                expect(page.locator(".national " + key)).to_have_count(14)
+            expect(page.locator(".national .wireTag")).to_have_count(expected)
+            expect(page.locator("[data-emphasis=context]")).to_have_count(14 - expected)
             expect(page.locator(".nationalDensity button.selected b")).to_have_text(str(expected))
 
         corridors(5)
-        assert {el.get_attribute("data-corridor") for el in page.locator("[data-corridor]").all()} == {
+        assert {
+            el.get_attribute("data-corridor") for el in page.locator("[data-emphasis=focus]").all()
+        } == {
             "X30",
             "X40",
             "X05",
@@ -112,11 +116,18 @@ with sync_playwright() as p:
             "D23",
         }
         snap("national-overview")
+        btn("通道显示说明")
+        expect(page.locator(".channelGuide")).to_contain_text("3 条交流 + 2 条直流")
+        snap("national-guide")
         btn("全部潮流")
+        expect(page.locator(".channelGuide")).to_have_count(0)
         corridors(14)
         snap("national-all")
         btn("重点潮流")
         corridors(5)
+        page.locator("[data-corridor=X62] .wireHit").press("Enter")
+        corridors(6)
+        expect(page.locator("[data-corridor=X62]")).to_have_attribute("data-emphasis", "focus")
         btn("岚川省交换详情")
         corridors(8)
         btn("全网拓扑")

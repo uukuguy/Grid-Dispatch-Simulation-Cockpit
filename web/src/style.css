@@ -4075,3 +4075,79 @@ dialog .toast {
     margin-right: 116px;
   }
 }
+.channelKey {
+  position: relative;
+}
+.map .channelKey button {
+  color: #a0c4d3;
+  gap: 6px;
+  padding-inline: 8px;
+}
+.map .channelKey button:hover,
+.map .channelKey button[aria-expanded='true'] {
+  color: var(--mint);
+}
+.map .channelKey button small {
+  font: inherit;
+  font-size: 12px;
+}
+.map .channelKey button svg {
+  display: block;
+}
+.channelGuide {
+  position: absolute;
+  right: -4px;
+  bottom: calc(100% + 12px);
+  background: #0b1b2bf7;
+  color: #b9cadc;
+  border: 1px solid #365368;
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 8px 32px #04102099;
+  width: min(304px, 80vw);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: normal;
+  text-align: left;
+}
+.channelGuide strong {
+  color: var(--mint);
+}
+.channelGuide p {
+  margin: 6px 0;
+}
+.channelGuide small {
+  display: block;
+  color: #9cb7c8;
+  line-height: 1.55;
+}
+@media (max-width: 1390px) {
+  .map .channelKey button small {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .map .channelKey button {
+    padding-inline: 4px;
+  }
+  .map .nationalDensity > button {
+    padding-inline: 5px;
+  }
+  .channelGuide {
+    width: min(255px, 69vw);
+  }
+}
+@media (max-height: 600px) {
+  .channelGuide {
+    font-size: 12px;
+    padding: 10px;
+    max-height: 48dvh;
+    overflow: auto;
+  }
+}
+@media (max-width: 363px) and (min-height: 710px) {
+  .channelGuide {
+    bottom: auto;
+    top: calc(100% + 8px);
+  }
+}
