@@ -1,0 +1,31 @@
+{
+  "purpose": "合成分层目录，内存 SQLite，含结构校验。不含潮流、传输或渲染。",
+  "node": "v24.22.3",
+  "levels": {
+    "national": 1,
+    "region": 6,
+    "province": 36,
+    "city": 432,
+    "station": 17280,
+    "bus": 1105920
+  },
+  "rows": 1123675,
+  "bytes": 168599552,
+  "limit": 32,
+  "buildSeconds": 9.379,
+  "warmup": 50,
+  "locate": {
+    "samples": 1000,
+    "maxNodes": 6,
+    "p50Ms": 0.0768,
+    "p95Ms": 1.1933,
+    "p99Ms": 2.6453
+  },
+  "page": {
+    "samples": 1000,
+    "maxNodes": 37,
+    "p50Ms": 0.2261,
+    "p95Ms": 1.4967,
+    "p99Ms": 2.5785
+  }
+}

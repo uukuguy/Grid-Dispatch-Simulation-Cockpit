@@ -1,3 +1,4 @@
+import { directoryPage, directoryQuery, checkDirectory, demoDirectory } from './directory'
 import { stationWeather } from './weather'
 import { z } from 'zod'
 import { demoGrid, Grid, ModelSchema, SnapshotSchema, initialStates, portfolio, type Profile } from './model'
@@ -30,6 +31,7 @@ const document = z
       x.effective_from <= x.effective_to && (x.status !== '已确认' || !!(x.confirmed_at && x.confirmed_by))
   )
 export const queries = {
+  query_grid_directory: directoryQuery,
   load_grid_model: z.object(model).strict(),
   load_operating_snapshot: z.object(snapshot).strict(),
   query_timeseries: z
@@ -54,6 +56,7 @@ export const queries = {
     .strict(),
 }
 export const resources = {
+  query_grid_directory: directoryPage,
   load_grid_model: z.object({
     ...model,
     scope,
@@ -143,6 +146,8 @@ export function decode<K extends Operation>(op: K, params: Params<K>, raw: unkno
   const m = meta.parse(raw)
   if (m.quality === 'missing') throw Error('来源缺少数据 · ' + op)
   const data = resources[op].parse((raw as { data: unknown }).data)
+  if (op === 'query_grid_directory')
+    checkDirectory(directoryQuery.parse(params), data as Data<'query_grid_directory'>)
   if (op === 'query_weather') {
     const opts = params as Params<'query_weather'>
     for (const row of data as Data<'query_weather'>)
@@ -208,6 +213,9 @@ export class DemoSource implements Source {
     let data: unknown,
       warnings = ['合成教学样本，不代表真实运行数据']
     switch (op) {
+      case 'query_grid_directory':
+        data = demoDirectory(grid, params as Params<'query_grid_directory'>)
+        break
       case 'load_grid_model':
         data = {
           ...params,
