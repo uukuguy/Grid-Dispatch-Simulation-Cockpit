@@ -321,7 +321,7 @@ export function modelFor(p: Profile): Model {
     {
       id: 'CENTRE',
       name: '中枢受入断面',
-      limit: 260,
+      limit: 320,
       terms: ['L24', 'L34', 'L65'].map((edge) => ({ edge, sign: 1 as const })),
     },
   ]

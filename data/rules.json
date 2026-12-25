@@ -1,0 +1,7 @@
+[
+ {"id":"TR-01","title":"操作票与理由","scope":"switch","severity":"主要","clause":"3.1","text":"每项开关操作下令前须填写票号和操作理由。","condition":"ticket","evidence":"指令中的票号和理由","exception":"自动保护动作"},
+ {"id":"TR-02","title":"检修后恢复顺序","scope":"line","severity":"主要","clause":"3.2","text":"教学线路恢复时，先合首端断路器，再合末端。","condition":"sequence","evidence":"动作前两端位置和执行事件","exception":"无"},
+ {"id":"TR-03","title":"退出告警确认","scope":"fault","severity":"一般","clause":"4.1","text":"线路退出后 60 秒内应确认退出告警。","condition":"ack","seconds":60,"evidence":"告警发生与确认时间","exception":"演练提前结束且尚未到期时无法判定"},
+ {"id":"TR-04","title":"闭锁核验","scope":"command","severity":"严重","clause":"2.4","text":"不得向故障未释放、挂牌或无远控权限的设备下达投入指令。","condition":"lock","evidence":"闭锁响应与目标","exception":"已释放的设备"},
+ {"id":"TR-05","title":"调度复诵","scope":"voice","severity":"一般","clause":"5.1","text":"复诵由教员人工核验。","condition":"manual","evidence":"语音或教员复核证据","exception":"无"}
+]

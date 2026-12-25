@@ -1,0 +1,258 @@
+import { z } from 'zod'
+import { Grid, demoGrid, draw } from './model'
+import settings from '../data/config.json'
+import lessons from '../data/courses.json'
+import samples from '../data/samples.json'
+import rules from '../data/rules.json'
+
+const pos = z.number().positive(),
+  second = pos.int().max(86400)
+export const ConfigSchema = z
+  .object({
+    version: z.string(),
+    step: second.max(60),
+    duration: second,
+    speeds: z.array(pos.max(120)).min(1),
+    speed: pos,
+    breakerDelay: second,
+    couplerDelay: second,
+    agcDelay: second,
+    controlPeriod: second,
+    solver: z.object({
+      tolerance: pos.max(0.0001),
+      iterations: second.max(80),
+      qPasses: second.max(30),
+      timeoutMs: pos.max(60000),
+    }),
+    limits: z.object({
+      vmin: pos,
+      vmax: pos,
+      emergencyMin: pos,
+      emergencyMax: pos,
+      thermal: pos,
+      emergency: pos,
+      allowedSeconds: second,
+      reserve: pos,
+      balanceTolerance: pos,
+    }),
+    scoring: z.object({
+      thermalSeconds: pos,
+      voltageSeconds: pos,
+      exchangeSeconds: pos,
+      outageSeconds: pos,
+      reserveSeconds: pos,
+      rulePoints: pos,
+      responseSeconds: pos,
+      version: z.string(),
+    }),
+    weather: z.object({
+      wind: pos,
+      temp: z.number(),
+      hazardHourly: pos,
+      windowSeconds: second,
+      windMultiplier: pos,
+      repairSeconds: second,
+    }),
+    exam: z.object({ allowPause: z.boolean(), allowRate: z.boolean(), allowStep: z.boolean() }),
+  })
+  .refine(
+    (c) =>
+      c.speeds.includes(c.speed) &&
+      c.limits.emergencyMin < c.limits.vmin &&
+      c.limits.vmin < c.limits.vmax &&
+      c.limits.vmax < c.limits.emergencyMax &&
+      c.limits.thermal <= c.limits.emergency
+  )
+export const EventSchema = z
+  .object({
+    at: second,
+    type: z.enum([
+      'trip',
+      'open',
+      'derate',
+      'load',
+      'repair',
+      'lock',
+      'unlock',
+      'telemetry',
+      'restoreTelemetry',
+    ]),
+    target: z.string().min(1).max(60),
+    value: z.number().optional(),
+    block: z.string().max(50).optional(),
+  })
+  .strict()
+export type Disturbance = z.infer<typeof EventSchema>
+export const CreateSchema = z
+  .object({
+    model: z.string().default('harbor'),
+    snapshot: z.string().default('evening'),
+    course: z.string().default('outage'),
+    mode: z.enum(['practice', 'exam']).default('practice'),
+    seed: z.number().int().min(0).max(4294967295).default(20261224),
+  })
+  .strict()
+export type Create = z.infer<typeof CreateSchema>
+export const DirectorSchema = z
+  .object({
+    events: z.array(EventSchema).max(64).optional(),
+    duration: second.min(30).max(3600).optional(),
+    step: second.max(30).optional(),
+    latency: z.number().int().min(0).max(30).optional(),
+    level: z.number().int().min(1).max(5).optional(),
+    examinee: z.string().min(4).max(80).optional(),
+    objective: z.string().min(1).max(100).optional(),
+    rules: z.array(z.string()).optional(),
+    allowPause: z.boolean().optional(),
+  })
+  .strict()
+export type Director = z.infer<typeof DirectorSchema>
+export const courses = lessons.map(({ id, title, area, level, goal, brief, duration }) => ({
+  id,
+  title,
+  area,
+  level,
+  goal,
+  brief,
+  duration,
+}))
+export type Course = (typeof courses)[number]
+export const teaching = rules.map((r) => ({
+  ...r,
+  version: '1.0',
+  document: '潮境合成教学细则',
+  documentVersion: '2026.1',
+  status: '教学示例',
+  effectiveFrom: '2026-01-01',
+  effectiveTo: '2026-12-31',
+  missing: '无法判定',
+  review: true,
+}))
+export function validateEvent(g: Grid, d: Disturbance, duration: number) {
+  const e = g.edge(d.target),
+    gen = g.model.generators.some((u) => u.id === d.target),
+    dc = g.model.dc.some((x) => x.id === d.target)
+  const key = d.target.split(':')[0]
+  const valid = {
+    trip: e?.kind === 'line' || e?.kind === 'transformer' || dc || gen,
+    repair: !!e || gen || dc,
+    open: e?.kind === 'coupler',
+    derate: gen && d.value !== undefined && d.value <= 1 && d.value > 0,
+    load: d.target === 'SYSTEM' && d.value !== undefined && d.value >= 0.5 && d.value <= 1.5,
+    lock: !!g.edge(key) || gen || dc,
+    unlock: !!g.edge(key) || gen || dc,
+    telemetry: !!g.bus(d.target),
+    restoreTelemetry: !!g.bus(d.target),
+  }
+  if (!valid[d.type] || d.at > duration) throw Error('事件目标、时刻或参数与模型不匹配')
+}
+export function generate(opts: Create, director: Director = {}, grid = demoGrid(opts.model, opts.snapshot)) {
+  const lesson = lessons.find((x) => x.id === opts.course)
+  if (!lesson || (lesson.area === '国调' && !grid.model.areas.length)) throw Error('课程与电网不匹配')
+  const streams = {
+    weather: { state: opts.seed },
+    fault: { state: (opts.seed ^ 0x137711) >>> 0 },
+    meter: { state: (opts.seed ^ 0x4858) >>> 0 },
+    control: { state: (opts.seed ^ 0x53b9) >>> 0 },
+  }
+  const config = ConfigSchema.parse(settings)
+  config.duration = director.duration ?? lesson.duration
+  config.step = director.step ?? config.step
+  config.exam.allowPause = director.allowPause ?? config.exam.allowPause
+  const course = {
+    ...courses.find((c) => c.id === opts.course)!,
+    duration: config.duration,
+    level: director.level ?? lesson.level,
+    goal: director.objective ?? lesson.goal,
+  }
+  const selected = teaching.filter((r) => director.rules === undefined || director.rules.includes(r.id))
+  let events = lesson.events.map((e) => EventSchema.parse(e)),
+    source = '合成教学脚本',
+    sample = '',
+    probability = 0
+  const storm = lesson.id === 'storm'
+  const weather = structuredClone(samples.weather)
+  if (storm || lesson.id === 'history') {
+    const options = samples.history.filter(
+      (s) => s.weather === (storm ? '雷暴' : '高温') && s.period === '晚峰'
+    )
+    const block = options[Math.floor(draw(streams.fault) * options.length)]
+    sample = block.sample
+    source = storm ? '合成历史条件抽样 · 教学过采样' : '合成历史近似复演'
+    const w = config.weather
+    // Draw the time of one regional weather shock ONCE, not once per clock step.
+    const dt = (-Math.log(1 - draw(streams.weather)) * 3600) / w.hazardHourly
+    probability = storm ? 1 - Math.exp((-w.hazardHourly * w.windowSeconds) / 3600) : 1
+    const start = block.start + (storm ? Math.floor(dt) : 0)
+    if (storm) {
+      for (const row of weather)
+        if (row[0] >= 60 && row[0] <= 240) {
+          row[1] -= 3
+          row[2] *= w.windMultiplier
+        }
+    }
+    if (!storm || dt <= w.windowSeconds) {
+      for (const [i, target] of block.lines.entries()) {
+        events.push(
+          { at: start, type: 'trip', target, block: sample },
+          {
+            at: start + (storm ? w.repairSeconds : block.repair) + i * 55,
+            type: 'repair',
+            target,
+            block: sample,
+          }
+        )
+      }
+      if (storm)
+        events.push(
+          { at: start, type: 'telemetry', target: 'B3' },
+          { at: start + 25, type: 'restoreTelemetry', target: 'B3' }
+        )
+    }
+  }
+  if (director.events) {
+    events = director.events
+    source = '教员编排'
+  }
+  events = events.slice().sort((a, b) => a.at - b.at)
+  const failed = new Set<string>()
+  for (const e of events) {
+    validateEvent(grid, e, config.duration)
+    if (e.type === 'trip') {
+      if (failed.has(e.target)) throw Error('事件重复退出')
+      failed.add(e.target)
+    }
+    if (e.type === 'repair') failed.delete(e.target)
+  }
+  const latency = director.latency ?? 0
+  return {
+    opts,
+    profile: grid.profile,
+    model: grid.model,
+    initial: grid.initial,
+    config,
+    course,
+    hint: lesson.hint,
+    events,
+    generatorVersion: 'tg-1.0',
+    solverVersion: 'NR-1.0',
+    rules: selected,
+    streams,
+    latency,
+    source,
+    sample,
+    probability,
+    weather,
+    curve: lesson.id === 'load' ? samples.peak : samples.curve,
+    feasibility: '恢复可行性未验证',
+    priority: ['disturbance', 'device', 'controller'],
+  }
+}
+export type Scenario = ReturnType<typeof generate>
+export function interpolate(points: number[][], t: number, k = 1) {
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]]
+    if (t <= b[0]) return a[k] + (b[k] - a[k]) * Math.max(0, (t - a[0]) / (b[0] - a[0]))
+  }
+  return points[points.length - 1][k]
+}
