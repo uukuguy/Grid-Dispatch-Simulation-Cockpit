@@ -13,7 +13,6 @@ import {
   ThermometerSnowflake,
   WavesLadder,
   Wrench,
-  ArrowUpRight,
   Building2,
   Check,
   ChevronRight,
@@ -28,7 +27,6 @@ import {
   Network,
   Play,
   RadioTower,
-  Settings2,
   Ship,
   Sun,
   Spline,
@@ -38,15 +36,14 @@ import {
   Zap,
 } from 'lucide-react'
 import { Difficulty, useRecords } from './Difficulty'
-import { type Tier } from '../../engine/difficulty'
+import { tierNames, type Tier } from '../../engine/difficulty'
 import provinces from '../../data/areas.json'
 import { num, time, type View } from './ui'
 import { Stars } from './Milestones'
 import { Field, type DialogProps } from './Dialogs'
 import { NewShift } from './NewShift'
 import type { Course } from '../../engine/scenario'
-import { tierNames } from '../../engine/difficulty'
-import atlas from './art/atlas.webp'
+import { sceneCard } from './sceneCards'
 import { Orientation } from './Territory'
 import './library.css'
 
@@ -152,7 +149,7 @@ export function Library(p: DialogProps) {
               aria-pressed={head}
               aria-label="国调 · 瀚海互联经营区"
             >
-              <img draggable={false} alt="" src={atlas} />
+              <img draggable={false} alt="" src={sceneCard('union')} />
               <span>
                 <Earth size={15} />
                 国调 · 跨省协同 <ChevronRight size={14} />
@@ -181,6 +178,7 @@ export function Library(p: DialogProps) {
                       <b>{m.short}省</b>
                       <small>{provinces[i].type}</small>
                     </div>
+                    <img alt="" draggable={false} src={sceneCard(m.id)} />
                     {desk === m.id && <ChevronRight size={15} />}
                   </button>
                 )

@@ -64,7 +64,9 @@
   align-items: start;
   gap: 3px;
   padding: 13px;
-  text-shadow: 0 2px 5px #000;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 12px #000;
   background: #0f2339;
 }
 .crisisCards button > img,
@@ -84,7 +86,7 @@
   filter: saturate(1.25);
 }
 .crisisCards button:after {
-  background: linear-gradient(180deg, #07111dd9, transparent 38%, #061020ad 65%, #07111efc);
+  background: linear-gradient(180deg, #07111de3, #06132226 38%, #061020a8 66%, #07111efc);
 }
 .crisisCards button:hover > img {
   transform: scale(1.1);
@@ -110,7 +112,7 @@
   border-color: #ffad72;
 }
 .crisisCards button[aria-pressed='true']:after {
-  background: linear-gradient(180deg, #441e13cd, transparent 38%, #461a0c80 65%, #220e14fe);
+  background: linear-gradient(180deg, #301811e0, #06132210 38%, #27130c9c 66%, #1e1115f5);
 }
 .crisisCards button[aria-pressed='true'] b,
 .crisisCards button[aria-pressed='true'] small {

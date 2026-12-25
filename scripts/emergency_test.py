@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         assert images.evaluate_all("""async images => {
           await Promise.all(images.map(i => i.decode()))
           return new Set(images.map(i => i.currentSrc)).size === 9 &&
-            images.every(i => i.naturalWidth && i.offsetWidth > 0 && i.offsetHeight > 0 &&
+            images.every(i => i.naturalWidth === 576 && i.naturalHeight === 384 && i.offsetWidth > 0 && i.offsetHeight > 0 &&
               getComputedStyle(i).visibility === 'visible' && i.offsetWidth >= i.parentElement.clientWidth - 1)
         }""")
         shot("gallery1280")

@@ -5,10 +5,8 @@ import { places } from './Territory'
 import { Modal, num, time } from './ui'
 import './provinces.css'
 
-const terrain = import.meta.glob<string>(['./art/*.webp', '!./art/B*.webp', '!./art/atlas.webp'], {
-  eager: true,
-  import: 'default',
-})
+import { sceneCard } from './sceneCards'
+
 export function ProvincePicker({ o, open, catalog, showProvince, provinceTask, replay }: DialogProps) {
   const locked = replay || (o.mode === 'exam' && !['finished', 'truncated'].includes(o.phase))
   const national = o.authority.lead === 'N'
@@ -47,7 +45,7 @@ export function ProvincePicker({ o, open, catalog, showProvince, provinceTask, r
         {o.areas.map((a, i) => {
           const { role, purpose, control } = deskContext(o, i)
           const province = places[a.name]
-          const image = terrain['./art/' + province.model + '.webp']
+          const image = sceneCard(province.model)
           const lesson = catalog.courses.find((c) => c.model === province.model && c.kind === '专属')
           const exchange = o.network.edges.find((e) => e.id === 'TU' + i)
           const mw = exchange?.p

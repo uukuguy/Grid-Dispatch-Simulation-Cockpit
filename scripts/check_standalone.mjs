@@ -50,3 +50,17 @@ for (const { name } of districts) {
   }
 }
 console.log('Verified unique terrain, bus placements and motion bindings for all eight provincial grids.')
+
+const incidents = json('data/incidents.json')
+const cards = new Set()
+assert.equal(incidents.length, districts.length + 1)
+for (const { model, title } of incidents) {
+  const key = model === 'union' ? 'atlas' : model
+  const card = readFileSync('web/src/art/cards/' + key + '.webp')
+  const image = card.toString('base64')
+  assert.ok(card.length < 150_000, title + ' should have a compact scene preview')
+  assert.ok(html.includes(image), title + ' has no embedded preview')
+  assert.ok(!cards.has(image), title + ' is reusing another preview')
+  cards.add(image)
+}
+console.log('Verified nine unique embedded incident previews.')

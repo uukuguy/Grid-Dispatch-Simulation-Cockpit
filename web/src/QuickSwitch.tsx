@@ -8,6 +8,8 @@ import { deskCourses } from './Library'
 import { Stars } from './Milestones'
 import { NewShift } from './NewShift'
 
+const categories = ['专属', '共训', '进阶', '挑战']
+
 export function QuickSwitch(p: DialogProps) {
   const { o, catalog, view, busy, open, start } = p
   const original = catalog.courses.find((c) => c.id === o.course.id)
@@ -17,7 +19,9 @@ export function QuickSwitch(p: DialogProps) {
   const available = [
     ...deskCourses(catalog.courses, desk),
     ...catalog.courses.filter((c) => c.challenge && c.model === desk),
-  ].filter((c) => c.models.includes(model))
+  ]
+    .filter((c) => c.models.includes(model))
+    .sort((a, b) => categories.indexOf(a.kind) - categories.indexOf(b.kind))
   const [selected, choose] = useState('')
   const [seed] = useState(() => crypto.getRandomValues(new Uint32Array(1))[0])
   const tier = o.mission?.training.tier ?? 'standard'
@@ -27,7 +31,7 @@ export function QuickSwitch(p: DialogProps) {
     (!c?.challenge && catalog.snapshots.find((s) => s.name === o.snapshot)) ||
     catalog.snapshots.find((s) => s.id === 'evening')!
   const label = model === 'lab' ? '校核网' : o.authority.label
-  const initial = c?.model === 'union' && view !== 'all' ? 'national' : view
+  const initial = view === 'all' ? view : desk === 'union' ? 'national' : view === 'national' ? 'scene' : view
   return (
     <Modal
       title={label + ' · 切换任务'}

@@ -8,7 +8,8 @@ import { num, time } from './ui'
 import { Stars } from './Milestones'
 import './emergency.css'
 
-const art = import.meta.glob<string>(['./art/*.webp', '!./art/B*.webp'], { eager: true, import: 'default' })
+import { sceneCard } from './sceneCards'
+
 function nextSeed() {
   return crypto.getRandomValues(new Uint32Array(1))[0]
 }
@@ -23,7 +24,6 @@ export function Emergency(p: DialogProps) {
   const c = alerts.find((a) => a.id === key) ?? alerts[0]
   const model = (key: string) => catalog.models.find((m) => m.id === key)!
   const current = model(c.model)
-  const artFor = (id: string) => art['./art/' + (id === 'union' ? 'atlas' : id) + '.webp']
   const label = (id: string) => (id === 'union' ? '国调' : model(id).short + '省调')
   const duty = difficulty(c, tier)
   const mastered = alerts.filter((a) => best[a.id] === 3).length
@@ -57,7 +57,7 @@ export function Emergency(p: DialogProps) {
                   {best[a.id] > 0 && <Stars value={best[a.id]} />}
                 </div>
                 {/* Long inline data URLs can exceed the browser's CSS variable substitution limit. */}
-                <img src={artFor(a.model)} alt="" draggable={false} />
+                <img src={sceneCard(a.model)} alt="" draggable={false} />
               </button>
             ))}
           </div>

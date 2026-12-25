@@ -90,6 +90,9 @@
   grid-template-columns: 1fr 1fr;
 }
 .library .desk {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
   padding: 9px 11px;
   gap: 11px;
   justify-content: flex-start;
@@ -101,6 +104,36 @@
   border-radius: 7px;
   background: #152637;
   border: 1px solid #2b4054;
+}
+.desk img {
+  position: absolute;
+  height: 100%;
+  width: 52%;
+  right: 0;
+  object-fit: cover;
+  z-index: -1;
+  opacity: 0.6;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 1%, #000 85%);
+}
+.desk:hover img,
+.desk[aria-pressed='true'] img {
+  opacity: 0.95;
+}
+@media (min-width: 901px) {
+  .library .organization {
+    display: flex;
+    flex-direction: column;
+  }
+  .library .deskGrid {
+    flex: 1;
+    grid-template-rows: repeat(4, minmax(min-content, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .desk img {
+    display: none;
+  }
 }
 .desk div {
   display: grid;
