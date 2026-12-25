@@ -22,6 +22,8 @@ export type Excitation = {
   damping: keyof typeof settings.damping
   frequency: number
   amplitude: number
+  /** A net active-power injection at a measured bus, not a rotor. */
+  atBus?: boolean
 }
 export type SwingTrace = {
   origin: 'teaching' | 'pmu'
@@ -42,8 +44,8 @@ const dot = (a: number[], b: number[]) => a.reduce((s, x, i) => s + x * b[i], 0)
 // shares a single angle. W maps rotor angles to station angles and WᵀLW
 // is the reduced, symmetric synchronizing matrix. No fictitious inertia is
 // placed at a load or added to unsupplied regions.
-export function reduceNetwork({ nodes, edges }: SwingNetwork) {
-  if (nodes.length < 2 || nodes.length > 64) throw Error('等值模型须含 2 至 64 个主网节点')
+export function reduceNetwork({ nodes, edges }: SwingNetwork, injection = -1) {
+  if (nodes.length < 2 || nodes.length > 384) throw Error('等值模型须含 2 至 384 个电气节点')
   if (new Set(nodes.map((n) => n.id)).size !== nodes.length) throw Error('振荡观测点标识重复')
   const groups = nodes.map((_, i) => i)
   for (const e of edges) {
@@ -78,21 +80,31 @@ export function reduceNetwork({ nodes, edges }: SwingNetwork) {
   if (rotors.length < 2) throw Error('需要至少两个有电源的观测点')
   // Solve Lll θl = -Llg θg for all right-hand sides. A passive
   // island gives a singular block. Never substitute zero as its solution.
-  const augmented = load.map((i) => [...load.map((j) => L[i][j]), ...rotors.map((j) => -L[i][j])])
+  // The last right-hand side is the distribution factor H for an optional
+  // injection at an algebraic bus. It affects its angle and every branch flow.
+  const augmented = load.map((i) => [
+    ...load.map((j) => L[i][j]),
+    ...rotors.map((j) => -L[i][j]),
+    Number(group[injection] === i),
+  ])
   for (let i = 0; i < load.length; i++) {
     const d = augmented[i][i]
     if (!Number.isFinite(d) || d < 1e-10) throw Error('存在未接入参考电源的观测区')
-    for (let k = i; k < n; k++) augmented[i][k] /= d
+    for (let k = i; k <= n; k++) augmented[i][k] /= d
     for (let j = 0; j < load.length; j++)
       if (j !== i) {
         const f = augmented[j][i]
-        for (let k = i; k < n; k++) augmented[j][k] -= f * augmented[i][k]
+        if (f === 0) continue
+        for (let k = i; k <= n; k++) augmented[j][k] -= f * augmented[i][k]
       }
   }
   const basis = indexes.map((i) =>
-    inertia[i] === 0 ? augmented[load.indexOf(i)].slice(load.length) : rotors.map((j) => Number(i === j))
+    inertia[i] === 0 ? augmented[load.indexOf(i)].slice(load.length, n) : rotors.map((j) => Number(i === j))
   )
   const W = group.map((g, i) => (nodes[i].available ? basis[g] : row(rotors.length)))
+  const H = group.map((g, i) =>
+    nodes[i].available && g >= 0 && inertia[g] === 0 ? augmented[load.indexOf(g)][n] : 0
+  )
   const K = matrix(rotors.length)
   for (const e of edges) {
     if (e.state !== 'on') continue
@@ -100,7 +112,7 @@ export function reduceNetwork({ nodes, edges }: SwingNetwork) {
     for (let i = 0; i < K.length; i++) for (let j = 0; j < K.length; j++) K[i][j] += e.k * v[i] * v[j]
   }
   const mass = rotors.map((g) => inertia[g])
-  return { W, K, mass, index: group.map((g) => rotors.indexOf(g)) }
+  return { W, H, K, mass, index: group.map((g) => rotors.indexOf(g)) }
 }
 
 // Time base for this experiment is independent of the quasi-static exercise.
@@ -114,9 +126,10 @@ export function forcing(p: Excitation, t: number) {
   return -p.amplitude * envelope * Math.sin(2 * Math.PI * p.frequency * t)
 }
 export function simulateSwing(net: SwingNetwork, p: Excitation): SwingTrace {
-  const { W, K, mass, index } = reduceNetwork(net)
-  const source = index[net.nodes.findIndex((n) => n.id === p.source && n.available && n.mass > 0)]
-  if (source == null || source < 0) throw Error('请选择在线电源作为扰动源')
+  const site = net.nodes.findIndex((n) => n.id === p.source && n.available && (p.atBus || n.mass > 0))
+  if (site < 0) throw Error(p.atBus ? '请选择供电中的负荷母线' : '请选择在线电源作为扰动源')
+  const { W, H, K, mass } = reduceNetwork(net, site)
+  const coupling = W[site]
   if (!(p.amplitude > 0 && p.amplitude <= 300 && p.frequency >= 0.1 && p.frequency <= 2))
     throw Error('激励参数无效')
   const n = mass.length,
@@ -130,9 +143,12 @@ export function simulateSwing(net: SwingNetwork, p: Excitation): SwingTrace {
   const flow = net.edges.map(() => [] as (number | null)[])
   // State is [electrical angle in radians, angular speed in rad/s].
   function derivative(t: number, y: number[], d: number[]) {
+    const input = forcing(p, t)
     for (let i = 0; i < n; i++) {
       d[i] = y[i + n]
-      d[i + n] = ((i === source ? forcing(p, t) : 0) - dot(K[i], y)) / mass[i] - rate * y[i + n]
+      let restoring = 0
+      for (let j = 0; j < n; j++) restoring += K[i][j] * y[j]
+      d[i + n] = (coupling[i] * input - restoring) / mass[i] - rate * y[i + n]
     }
   }
   const y = row(2 * n),
@@ -145,9 +161,16 @@ export function simulateSwing(net: SwingNetwork, p: Excitation): SwingTrace {
     if (s % stride === 0) {
       if (!y.every(Number.isFinite)) throw Error('等值响应未得到有限解')
       const speed = y.slice(n)
+      // For passive buses θ = Wθg + H p. Include the algebraic term in Δf
+      // as well so a load perturbation is never treated as rotor torque.
+      const at = s * dt
+      const injection = forcing(p, at),
+        rateOfChange = p.atBus ? (forcing(p, at + dt / 2) - forcing(p, at - dt / 2)) / dt : 0
       const angle = W.map((w, i) => {
-        frequency[i].push(net.nodes[i].available ? (dot(w, speed) * 1000) / (2 * Math.PI) : null)
-        return dot(w, y)
+        frequency[i].push(
+          net.nodes[i].available ? ((dot(w, speed) + H[i] * rateOfChange) * 1000) / (2 * Math.PI) : null
+        )
+        return dot(w, y) + H[i] * injection
       })
       for (const [j, e] of net.edges.entries()) {
         flow[j].push(e.state === 'on' ? e.k * (angle[e.a] - angle[e.b]) : null)
