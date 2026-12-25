@@ -1,3 +1,4 @@
+import { provinceMeasurements } from './province'
 import { useState, type ReactNode } from 'react'
 import {
   Activity,
@@ -145,11 +146,32 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
     </header>
   )
 }
-export function Stats({ o, open }: { o: Live; open: (p: Panel) => void }) {
+export function Stats({ o, open, province }: { o: Live; open: (p: Panel) => void; province?: number }) {
   const m = o.summary
-  return (
-    <div className="stats">
-      {[
+  const local = province === undefined ? null : provinceMeasurements(o, province)
+  const flow = local?.transfer
+  const scope = local?.region.name
+  const stats = local
+    ? [
+        [Zap, scope + '负荷', local.demand, 'cyan', 'MW'],
+        [Activity, '省内出力', local.generation, 'mint', 'MW'],
+        [CircleGauge, '省内备用', local.reserve, 'violet', 'MW'],
+        [
+          PowerOff,
+          local.unknown ? '失供待核' : '省内失供',
+          local.unserved,
+          local.unknown ? 'amber' : local.unserved ? 'red' : 'pale',
+          'MW',
+        ],
+        [
+          Radio,
+          flow == null || flow === 0 ? '省侧交换' : flow < 0 ? '省侧受入' : '省侧送出',
+          flow == null ? null : Math.abs(flow),
+          'cyan',
+          'MW',
+        ],
+      ]
+    : [
         [Zap, '系统负荷', m.demand, 'cyan', 'MW'],
         [Activity, '发电出力', m.generation, 'mint', 'MW'],
         [CircleGauge, '上调备用', m.reserve, m.reserveLow ? 'amber' : 'violet', 'MW'],
@@ -161,10 +183,18 @@ export function Stats({ o, open }: { o: Live; open: (p: Panel) => void }) {
           'MW',
         ],
         [ChartNoAxesCombined, '最高负载率', m.peak, toneFor(m.peak), '%'],
-      ].map(([I, label, value, tone, unit]) => {
+      ]
+  return (
+    <div className="stats" aria-label={scope ? scope + '省网量测' : '系统量测'}>
+      {stats.map(([I, label, value, tone, unit]) => {
         const Icon = I as typeof Activity
         return (
-          <button key={String(label)} onClick={() => open('chart')} className={'stat ' + tone}>
+          <button
+            key={String(label)}
+            title={local ? '查看' + scope + '省网量测与相邻通道' : '查看全网趋势'}
+            onClick={() => open(local ? 'territory' : 'chart')}
+            className={'stat ' + tone}
+          >
             <span>
               <Icon size={16} />
               {String(label)}

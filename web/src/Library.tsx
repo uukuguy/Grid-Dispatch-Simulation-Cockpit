@@ -60,15 +60,15 @@ export function Library(p: DialogProps) {
   const national = catalog.models.find((m) => m.id === 'union')!
   const profiles = provinces.map((a) => catalog.models.find((m) => m.short === a.name)!)
   const active = catalog.courses.find((c) => c.id === o.course.id)
-  const initial = o.profile.id === 'union' ? (active?.model ?? 'union') : o.profile.id
+  const initial = p.libraryDesk ?? (o.profile.id === 'union' ? (active?.model ?? 'union') : o.profile.id)
   const [desk, pick] = useState(initial),
-    [id, choose] = useState(o.course.id)
-  const [coupled, setJoint] = useState(initial !== 'union' && o.profile.id === 'union')
+    [id, choose] = useState(p.libraryDesk ? '' : o.course.id)
+  const [coupled, setJoint] = useState(!p.libraryDesk && initial !== 'union' && o.profile.id === 'union')
   const [snap, setSnap] = useState(catalog.snapshots.find((s) => s.name === o.snapshot)?.id ?? 'evening')
   const [seed, setSeed] = useState(20261224)
   const [best, setBest] = useState<Record<string, number>>({})
   const [view, setView] = useState<View>(
-    initial === 'union' ? 'national' : p.view === 'wiring' ? 'scene' : p.view
+    initial === 'union' ? 'national' : p.libraryDesk || p.view === 'wiring' ? 'scene' : p.view
   )
   useEffect(() => {
     let active = true
@@ -293,8 +293,12 @@ export function Library(p: DialogProps) {
                 <select value={first} onChange={(e) => setView(e.target.value as View)}>
                   <option value="all">全网拓扑</option>
                   {(head || joint) && <option value="national">国调总览</option>}
-                  <option value="scene">{head || joint ? '省调沙盘' : '沙盘'}</option>
-                  <option value="wiring">骨干单线图</option>
+                  {!head && (
+                    <>
+                      <option value="scene">{joint ? m.short + '省网沙盘' : '沙盘'}</option>
+                      <option value="wiring">骨干单线图</option>
+                    </>
+                  )}
                 </select>
               </Field>
             </div>
@@ -302,7 +306,9 @@ export function Library(p: DialogProps) {
         </div>
       </div>
       <div className="modalFoot">
-        {teacherRole(p) ? (
+        {p.libraryDesk ? (
+          <small className="deskChange">另开演练，原班次保存在复盘档案</small>
+        ) : teacherRole(p) ? (
           <button className="secondary" onClick={() => open('teacher')}>
             <GraduationCap />
             教员控制台

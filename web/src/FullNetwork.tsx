@@ -6,7 +6,6 @@ import {
   ZoomIn,
   ZoomOut,
   LocateFixed,
-  ChevronRight,
   ArrowUpRight,
   RefreshCw,
   TriangleAlert,
@@ -87,7 +86,7 @@ function Caption({ g, i, p }: { g: Graph; i: number; p: Float32Array }) {
   )
 }
 export function FullNetwork(props: MapProps) {
-  const { o, reset, selected, select, filter, setFilter, motionOn, open, setView, setArea } = props
+  const { o, reset, selected, select, filter, setFilter, motionOn, open, showProvince, setArea } = props
   const [graph, setGraph] = useState<Graph>(),
     [data, update] = useState<Float32Array>(),
     [error, fail] = useState(''),
@@ -290,8 +289,7 @@ export function FullNetwork(props: MapProps) {
           ]
         ]
   const major = o.alarms.find((a) => a.acked === null && a.level === 'critical')
-  const province = currentArea ?? o.areas[props.area ? Number(props.area[1]) : 0]
-  const areaIndex = o.areas.indexOf(province)
+  const province = o.areas.find((a) => a.name === filter.region) ?? currentArea
   const regionIndex = o.areas.findIndex((a) => a.name === filter.region)
   const chooseRegion = (name: string) => {
     const i = o.areas.findIndex((a) => a.name === name)
@@ -435,7 +433,7 @@ export function FullNetwork(props: MapProps) {
         <small>{num(camera.k, camera.k >= 10 ? 0 : 1)}×</small>
       </div>
       <div className="atlasFocus">
-        {province && graph && (
+        {o.areas.length > 0 && graph && (
           <select aria-label="按省聚焦" value={filter.region} onChange={(e) => chooseRegion(e.target.value)}>
             <option value="">按省聚焦</option>
             {o.areas.map((a, i) => (
@@ -454,17 +452,8 @@ export function FullNetwork(props: MapProps) {
         </button>
       </div>
       {province && (
-        <button
-          className="atlasDrill"
-          onClick={() => {
-            const code = areaIndex ? 'A' + areaIndex + '-' : ''
-            setArea(code)
-            setView('scene')
-            select(code + 'G2')
-          }}
-        >
-          国调 <ChevronRight />
-          {province.name}省调 <ArrowUpRight />
+        <button className="atlasDrill" onClick={() => showProvince(o.areas.indexOf(province))}>
+          查看{province.name}省网 <ArrowUpRight />
         </button>
       )}
       <div className="mapBottom">

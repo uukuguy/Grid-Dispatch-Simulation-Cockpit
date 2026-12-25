@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config vite.config.ts",
-    "build": "tsc --noEmit && vite build && vite build --mode standalone",
+    "build": "tsc --noEmit && vite build && vite build --mode standalone && node scripts/check_standalone.mjs",
     "check": "tsc --noEmit",
     "start": "tsx server/index.ts",
     "test": "tsx --test tests/*.test.ts",

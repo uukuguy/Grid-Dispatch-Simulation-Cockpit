@@ -1,9 +1,10 @@
-import { Earth, Map as MapIcon, Workflow, Share2, ChevronRight } from 'lucide-react'
+import { Earth, Map as MapIcon, Workflow, Share2, ChevronDown } from 'lucide-react'
 import { Location, localName } from './Territory'
 import type { MapProps } from './Map'
 import { num } from './ui'
 export function Modes({ o, view, setView, area, open }: MapProps) {
-  const province = o.areas[area ? Number(area[1]) : 0]
+  const joint = o.areas.length > 0,
+    local = view === 'scene' || view === 'wiring'
   return (
     <div className="mapModes" aria-label="地图视图">
       <button
@@ -21,38 +22,46 @@ export function Modes({ o, view, setView, area, open }: MapProps) {
         <Share2 />
         全网 <em>{num(o.profile.buses, 0)}</em>
       </button>
-      {province && (
+      {joint && (
         <>
           <button
             aria-label="国调"
+            title="查看经营区八省交换，保留当前演练"
             className={view === 'national' ? 'selected' : ''}
             onClick={() => setView('national')}
           >
             <Earth />
-            国调
+            国调<span>总览</span>
           </button>
-          <ChevronRight className="crumb" />
+          <button
+            className={'chooseProvince ' + (local ? 'selected' : '')}
+            onClick={() => open('provinces')}
+            aria-label="选择省网"
+            title="选择省网查看本班量测，或切换到省调任务"
+          >
+            <MapIcon />
+            {local ? localName(o, area) + '省网' : '选择省网'}
+            <ChevronDown />
+          </button>
         </>
       )}
-      <button
-        aria-label={province ? '省调' : '沙盘'}
-        className={view === 'scene' ? 'selected' : ''}
-        onClick={() => setView('scene')}
-      >
-        <MapIcon />
-        {province ? (
-          <>
-            <span>{province.name}</span>省调
-          </>
-        ) : (
-          '沙盘'
-        )}
-      </button>
-      <button className={view === 'wiring' ? 'selected' : ''} onClick={() => setView('wiring')}>
-        <Workflow />
-        单线图
-      </button>
-      {view !== 'national' && <Location name={localName(o, area)} open={() => open('territory')} />}
+      {(!joint || view === 'wiring') && (
+        <button
+          aria-label="沙盘"
+          className={view === 'scene' ? 'selected' : ''}
+          onClick={() => setView('scene')}
+        >
+          <MapIcon />
+          沙盘
+        </button>
+      )}
+      {(!joint || local) && (
+        <button className={view === 'wiring' ? 'selected' : ''} onClick={() => setView('wiring')}>
+          <Workflow />
+          单线图
+        </button>
+      )}
+      {(!joint || local) && <Location name={localName(o, area)} open={() => open('territory')} />}
     </div>
   )
 }

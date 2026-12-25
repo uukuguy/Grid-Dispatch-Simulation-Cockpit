@@ -100,7 +100,7 @@ with sync_playwright() as pw:
             expect(page.locator(".deviceHero h2")).to_have_text("云港交流受入断面")
             expect(page.locator(".deviceHero .state")).to_contain_text("超限")
             shot("transfer")
-            btn("进入岚川省调")
+            btn("查看岚川省网")
             expect(page.locator(".deviceHero h2")).to_have_text("青峡调节电站")
             shot("area1")
     assert not failed, failed

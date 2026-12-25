@@ -165,7 +165,7 @@ with sync_playwright() as pw:
             btn("国调")
             expect(page.locator(".province")).to_have_count(8)
             snap("11-national")
-            btn("进入岚川省调")
+            btn("查看岚川省网")
             expect(page.locator(".mapNode").first).to_be_visible()
             snap("12-area")
         assert not errors, errors

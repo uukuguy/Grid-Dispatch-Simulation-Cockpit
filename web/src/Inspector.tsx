@@ -1,3 +1,4 @@
+import { deskContext, provinceMeasurements } from './province'
 import { Stars, TaskPrompt } from './Milestones'
 import { blocked } from '../../engine/authority'
 import { call } from './client'
@@ -49,10 +50,16 @@ import {
   prefix,
   intentText,
   type Panel,
+  type View,
 } from './ui'
 
 type Props = {
   o: Live
+  area: string
+  view: View
+  showProvince: (index: number) => void
+  provinceTask: (index: number) => void
+  replay: boolean
   selected: string
   select: (id: string) => void
   open: (p: Panel) => void
@@ -92,7 +99,7 @@ export function Range({
             max={max}
             step="any"
             disabled={disabled}
-            value={value}
+            value={Math.round(value * 100) / 100}
             onChange={(e) => set(Number(e.target.value))}
             onBlur={() => adjust(value)}
           />
@@ -203,24 +210,32 @@ function Links({ o, items, select }: { o: Live; items: EdgeView[]; select: Props
     </div>
   )
 }
-function Province({ o, index, select }: Pick<Props, 'o' | 'select'> & { index: number }) {
+function Province({
+  o,
+  index,
+  select,
+  showProvince,
+}: Pick<Props, 'o' | 'select' | 'showProvince'> & { index: number }) {
   const area = o.areas[index]
   if (!area) return null
-  const pre = index ? area.id + '-' : ''
-  const groups = Object.entries(o.zones)
-    .filter(([key]) => prefix(key) === pre && /^B/.test(splitId(key)))
-    .map(([, z]) => z)
-  const units = o.units.filter((u) => prefix(u.id) === pre)
-  const demand = groups.reduce((n, z) => n + z.demand, 0)
-  const unknown = !o.summary.valid || groups.some((z) => z.unknown > 0)
-  const production = unknown ? null : units.reduce((n, u) => n + (u.p ?? 0), 0)
-  const imported = o.network.edges.find((e) => e.id === 'TU' + index)?.pt
-  const reserve = unknown ? null : units.reduce((n, u) => n + (u.connected ? u.cap - (u.p ?? 0) : 0), 0)
+  const {
+    units,
+    demand,
+    generation: production,
+    unserved,
+    transfer: imported,
+    reserve,
+  } = provinceMeasurements(o, index)
   return (
     <div className="areaInspector">
-      <button className="areaTitle" onClick={() => select(pre + 'G2')}>
+      <button
+        className="areaTitle"
+        onClick={() => showProvince(index)}
+        title={'查看' + area.name + '省网 · 保留当前任务'}
+      >
         <b>{area.name}省</b>
-        <span>{area.type}</span>
+        <span>{deskContext(o, index).role}</span>
+        <span className="areaArrow">查看省网</span>
         <ArrowUpRight size={17} />
       </button>
       <div className="metrics">
@@ -234,7 +249,7 @@ function Province({ o, index, select }: Pick<Props, 'o' | 'select'> & { index: n
           <b>{num(imported == null ? null : Math.abs(imported))} MW</b>
         </span>
         <span>
-          失供 <b>{num(unknown ? null : groups.reduce((n, z) => n + z.unserved, 0))} MW</b>
+          失供 <b>{num(unserved)} MW</b>
         </span>
       </div>
       <div className="links">
@@ -283,7 +298,27 @@ function TransferLinks({ o, select, selected }: Pick<Props, 'o' | 'selected' | '
     </div>
   )
 }
-export function Inspector({ o, selected, select, open, order, readOnly, net }: Props) {
+export function Inspector({
+  o,
+  selected,
+  select,
+  open,
+  order,
+  readOnly,
+  net,
+  area,
+  view,
+  showProvince,
+  provinceTask,
+  replay,
+}: Props) {
+  const localIndex = o.areas.length && (view === 'scene' || view === 'wiring') ? Number(area[1] ?? '0') : -1
+  const local = localIndex >= 0 ? deskContext(o, localIndex) : undefined
+  const drillDown = local && !local.own
+  const allowTask = drillDown && !replay && o.mode !== 'exam'
+  const parent = o.authority?.label ?? '演练'
+  const assist = o.areas.find((a) => o.authority?.desks.includes(a.id))
+
   const key = splitId(selected)
   const unit = o.units.find((u) => u.id === selected || u.bus === selected)
   const bus = unit?.bus ?? selected
@@ -404,16 +439,25 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
         <div className="missionTitle">
           <span>
             <Crosshair size={16} />
-            {o.authority?.joint
-              ? o.authority.desks
-                  .map((d) => (d === 'N' ? '国调' : o.areas.find((a) => a.id === d)?.name + '省调'))
-                  .join(' · ')
-              : (o.authority?.label ?? '演练任务')}
+            {drillDown
+              ? parent + '任务 · ' + local.region.name + local.role
+              : o.authority?.lead === 'N'
+                ? '国调任务 · ' + (assist ? assist.name + '协同' : '跨省通道')
+                : parent + '任务'}
           </span>
-          <button onClick={() => open('library')} title="切换演练">
-            切换演练
-            <ChevronRight />
-          </button>
+          {allowTask ? (
+            <button
+              className="changeDesk"
+              title={'另开' + local.region.name + '省调演练'}
+              onClick={() => provinceTask(localIndex)}
+            >
+              {local.region.name}省调任务 <ChevronRight />
+            </button>
+          ) : (
+            <button onClick={() => open('library')} title="切换演练">
+              切换演练 <ChevronRight />
+            </button>
+          )}
         </div>
         <div className="missionMain">
           <h2>{o.course.title}</h2>
@@ -429,7 +473,13 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
             </div>
           )}
         </div>
-        {o.mission ? <TaskPrompt goal={o.mission} select={select} /> : <p>{o.course.goal}</p>}
+        {drillDown && o.mode !== 'exam' ? (
+          <p className="localPurpose">{local.purpose}</p>
+        ) : o.mission ? (
+          <TaskPrompt goal={o.mission} select={select} />
+        ) : (
+          <p>{o.course.goal}</p>
+        )}
         <div
           className="missionTrack"
           role="progressbar"
@@ -529,7 +579,9 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
               <strong>确认</strong>
             </button>
           )}
-          {prov !== undefined && <Province o={o} index={Number(prov)} select={select} />}
+          {prov !== undefined && (
+            <Province o={o} index={Number(prov)} select={select} showProvince={showProvince} />
+          )}
           {asset && (
             <>
               <div className="readingRow">
@@ -761,7 +813,6 @@ export function Inspector({ o, selected, select, open, order, readOnly, net }: P
                 ))}
               {o.areas.length > 0 && (
                 <>
-                  <Province o={o} index={0} select={select} />
                   <TransferLinks o={o} select={select} selected={selected} />
                 </>
               )}

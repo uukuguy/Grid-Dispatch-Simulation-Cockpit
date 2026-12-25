@@ -122,6 +122,7 @@ export type MapProps = {
   setView: (v: View) => void
   area: string
   setArea: (a: string) => void
+  showProvince: (index: number) => void
   selected: string
   select: (id: string, focus?: boolean) => void
   setFilter: (value: MapProps['filter']) => void
@@ -382,7 +383,7 @@ export default function GridMap(props: MapProps) {
   return props.view === 'all' ? <FullNetwork key={props.o.id} {...props} /> : <LocalMap {...props} />
 }
 function LocalMap(props: MapProps) {
-  const { o, view, setView, area, setArea, selected, select, open, filter, reset } = props
+  const { o, view, area, showProvince, selected, select, open, filter, reset } = props
   const el = useRef<HTMLDivElement>(null)
   const fingers = useRef(new Map<number, XY>())
   const drag = useRef<{
@@ -702,6 +703,11 @@ function LocalMap(props: MapProps) {
                 const [x, y] = points['U' + i],
                   e = o.network.edges.find((l) => l.id === 'TU' + i)!
                 const chosen = selected === e.id || selected === e.from
+                const duty = o.authority?.desks.includes(a.id)
+                  ? o.authority.lead === 'N'
+                    ? '协同'
+                    : '本席'
+                  : ''
                 const p = i ? a.id + '-' : ''
                 const alerts = o.alarms.filter(
                   (w) => /^(B|G|L|T57|C45)/.test(splitId(w.target)) && prefix(w.target) === p
@@ -719,7 +725,12 @@ function LocalMap(props: MapProps) {
                   >
                     <button onClick={() => select(e.id)} aria-label={a.name + '省交换详情'}>
                       <b>
-                        {a.name}省 {alerts.length > 0 && <TriangleAlert size={13} />}
+                        {a.name}省{' '}
+                        {alerts.length > 0 ? (
+                          <TriangleAlert size={13} />
+                        ) : (
+                          duty && <i className="dutyBadge">{duty}</i>
+                        )}
                       </b>
                       <small>
                         {e.p == null
@@ -728,13 +739,9 @@ function LocalMap(props: MapProps) {
                       </small>
                     </button>
                     <button
-                      title={'进入' + a.name + '省调'}
-                      aria-label={'进入' + a.name + '省调'}
-                      onClick={() => {
-                        setArea(i ? a.id + '-' : '')
-                        setView('scene')
-                        select((i ? a.id + '-' : '') + 'G2')
-                      }}
+                      title={'查看' + a.name + '省网 · ' + (duty ? '可调度' : '仅监视') + ' · 保留当前任务'}
+                      aria-label={'查看' + a.name + '省网'}
+                      onClick={() => showProvince(i)}
                     >
                       <ArrowUpRight size={15} />
                     </button>

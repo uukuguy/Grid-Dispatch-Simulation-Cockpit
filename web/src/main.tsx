@@ -26,6 +26,8 @@ import type { Create, Director } from '../../engine/scenario'
 import type { NetworkPage } from '../../engine/instruments'
 import { call, subscribe, offline } from './client'
 import GridMap from './Map'
+import { deskContext, provinceIndex } from './province'
+import { places } from './Territory'
 import { Inspector } from './Inspector'
 import { Header, Footer, Stats, EventStrip, type Notice } from './Hud'
 import { time, num, pictures, busMap, lineStatus } from './ui'
@@ -57,15 +59,21 @@ function save(key: string, x: string) {
 }
 function Pocket({
   o,
+  view,
+  area,
   selected,
   control,
   guide,
 }: {
   o: Live
+  view: View
+  area: string
   selected: string
   control: () => void
   guide: () => void
 }) {
+  const local =
+    o.areas.length && (view === 'scene' || view === 'wiring') ? deskContext(o, Number(area[1] ?? 0)) : null
   const gen = o.units.find((x) => x.id === selected || x.bus === selected)
   const line = o.network.edges.find((x) => x.id === selected)
   const dc = o.dc.find((x) => x.id === selected)
@@ -86,8 +94,15 @@ function Pocket({
     <>
       <button className="pocketMission" onClick={guide}>
         <div>
-          <strong>{o.course.title}</strong>
-          <span>{o.mission?.hint ?? o.course.goal}</span>
+          <strong>
+            {o.authority?.lead === 'N' ? '国调 · ' : ''}
+            {o.course.title}
+          </strong>
+          <span>
+            {local && !local.own
+              ? local.region.name + '省网 · ' + local.role
+              : (o.mission?.hint ?? o.course.goal)}
+          </span>
         </div>
         <div>
           <b>
@@ -112,7 +127,7 @@ function Pocket({
           <span>{info}</span>
         </div>
         <b>
-          设备控制 <ChevronRight size={14} />
+          {local && !local.control ? '设备详情' : '设备控制'} <ChevronRight size={14} />
         </b>
       </button>
     </>
@@ -130,6 +145,7 @@ function App() {
   const [up, status] = useState(true),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
+  const [libraryDesk, setLibraryDesk] = useState<string>()
   const [panel, setPanel] = useState<Panel>(null),
     [intent, setIntent] = useState<Intent>()
   const [zone, setZone] = useState('B2'),
@@ -209,9 +225,16 @@ function App() {
       pass: 'L49',
       storage: 'G1',
     }
-    setView(initial ?? (national ? 'national' : next.profile.id === 'lab' ? 'wiring' : 'scene'))
+    setView(
+      national
+        ? initial === 'all'
+          ? 'all'
+          : 'national'
+        : (initial ?? (next.profile.id === 'lab' ? 'wiring' : 'scene'))
+    )
     setSelected(region + (defaultAsset[next.course.id] ?? (national ? 'D10' : 'G2')))
-    setArea(national && next.course.id === 'northbound' ? 'A3-' : region)
+    setArea(region)
+    setLibraryDesk(undefined)
     setMobile(false)
     home((v) => v + 1)
     setPanel(null)
@@ -254,7 +277,31 @@ function App() {
       void getReport(live)
       return
     }
+    setLibraryDesk(undefined)
     setPanel(p)
+  }
+  function showGeography(id: string) {
+    const national = /^(X|D)\d/.test(id)
+    if (!national) setArea(prefix(id))
+    setView(national ? 'national' : 'scene')
+    setFilter({ ...filter, kv: '', region: '' })
+    setSelected(id)
+    setMobile(false)
+    home((v) => v + 1)
+    open(null)
+  }
+  function showProvince(index: number) {
+    if (!o?.areas[index]) return
+    const context = deskContext(o, index)
+    showGeography(context.target)
+    if (audio) sound('tap')
+  }
+  function provinceTask(index: number) {
+    if (!o?.areas[index] || past || (o.mode === 'exam' && !ended)) return
+    setLibraryDesk(places[o.areas[index].name].model)
+    setReplaying(false)
+    setMobile(false)
+    setPanel('library')
   }
   function select(raw: string, focus = true) {
     if (!o) return
@@ -305,23 +352,20 @@ function App() {
     if (audio) sound('tap')
   }
   function changeView(next: View) {
-    if (next === 'all') {
-      setFilter({ ...filter, region: '', kv: '' })
-    } else if (next === 'national' && view !== 'national') {
-      setSelected('TU' + (area ? area[1] : '0'))
-    } else if (
-      view === 'national' ||
-      (view === 'all' &&
-        (/^(D\d|X|TU|U\d)/.test(selected) ||
-          selected.includes('D0') ||
-          o?.sections.some((s) => s.id === selected)))
-    ) {
-      const id = selected.match(/^T?U(\d)$/)?.[1]
-      const region = id ? (id === '0' ? '' : 'A' + id + '-') : area
-      setArea(region)
-      setSelected(region + 'G2')
+    if (!o || next === view) return
+    if (next === 'all' || view === 'all') setFilter({ ...filter, region: '', kv: '' })
+    if (o.areas.length) {
+      if (next === 'national') {
+        const i = provinceIndex(o, selected)
+        if (i >= 0) setSelected('TU' + i)
+      } else if ((next === 'scene' || next === 'wiring') && (view === 'all' || view === 'national')) {
+        // Wide-area views never infer a province from a stale focus.
+        open('provinces')
+        return
+      }
+    } else if (view === 'all' && (selected.includes('D0') || o.sections.some((s) => s.id === selected))) {
+      setSelected('G2')
     }
-    if (view === 'all' && next !== 'all') setFilter({ ...filter, region: '', kv: '' })
     setView(next)
     setMobile(false)
   }
@@ -537,6 +581,7 @@ function App() {
                 o,
                 view,
                 setView: changeView,
+                showProvince,
                 area,
                 setArea,
                 selected,
@@ -548,8 +593,23 @@ function App() {
                 reset,
               }}
             />
-            <Stats o={o} open={open} />
-            <Pocket o={o} selected={selected} control={() => setMobile(true)} guide={() => open('guide')} />
+            <Stats
+              o={o}
+              open={open}
+              province={
+                o.areas.length > 0 && (view === 'scene' || view === 'wiring')
+                  ? Number(area[1] ?? '0')
+                  : undefined
+              }
+            />
+            <Pocket
+              o={o}
+              area={area}
+              view={view}
+              selected={selected}
+              control={() => setMobile(true)}
+              guide={() => open('guide')}
+            />
             {!up && <div className="networkIssue">连接中断 · 保留 v{o.version}，正在获取完整快照</div>}
             {busy && <div className="loadingBar" />}
             {o.phase === 'paused' && o.canStep && !past && (
@@ -576,7 +636,22 @@ function App() {
             <X />
           </button>
         )}
-        <Inspector {...{ o, selected, select, open, readOnly, order, net }} />
+        <Inspector
+          {...{
+            o,
+            selected,
+            select,
+            open,
+            readOnly,
+            order,
+            net,
+            area,
+            view,
+            showProvince,
+            provinceTask,
+            replay: !!past,
+          }}
+        />
       </main>
       <Footer
         {...{
@@ -602,15 +677,10 @@ function App() {
             panel,
             view,
             area,
-            showGeography: (id: string) => {
-              const national = /^(X|D)\d/.test(id)
-              if (!national) setArea(prefix(id))
-              setView(national ? 'national' : 'scene')
-              setFilter({ ...filter, kv: '', region: '' })
-              setSelected(id)
-              setMobile(false)
-              home((v) => v + 1)
-            },
+            showGeography,
+            showProvince,
+            provinceTask,
+            libraryDesk,
             busy,
             selected,
             readOnly,

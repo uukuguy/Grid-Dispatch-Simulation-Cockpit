@@ -380,5 +380,6 @@ export type Panel =
   | 'agc'
   | 'reset'
   | 'territory'
+  | 'provinces'
   | 'layers'
   | null

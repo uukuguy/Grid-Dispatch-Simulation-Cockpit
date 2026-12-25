@@ -131,7 +131,7 @@ with sync_playwright() as p:
         snap("zoom")
         btn("国调")
         expect(page.locator(".province")).to_have_count(8)
-        btn("进入岚川省调")
+        btn("查看岚川省网")
         expect(page.locator(".mapNode")).to_have_count(10)
         expect(page.locator(".send")).to_contain_text("调度范围")
         snap("downstream")

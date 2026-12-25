@@ -1,0 +1,293 @@
+.modal.provincePicker {
+  width: min(996px, 96vw);
+}
+.currentDuty,
+.dutyExplanation,
+.dutyExplanation p,
+.cardHeading,
+.provinceActions,
+.cardHeading span {
+  display: flex;
+  align-items: center;
+}
+.currentDuty {
+  color: var(--mint);
+  background: linear-gradient(90deg, #103736, #0d2535);
+  padding: 10px 14px;
+  font-size: 15px;
+  gap: 9px;
+  border-radius: 8px;
+  border: 1px solid #28514e;
+}
+.currentDuty span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: #c4e8e3;
+  font-size: 13px;
+}
+.currentDuty small {
+  font-size: 12px;
+  color: #a4bdcf;
+}
+.dutyExplanation {
+  margin: 14px 0;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.dutyExplanation p {
+  font-size: 13px;
+  color: #a9c2d8;
+  gap: 6px;
+  margin: 0;
+  line-height: 1.6;
+}
+.dutyExplanation b {
+  color: #f0f8ff;
+}
+.dutyExplanation svg,
+.provinceActions svg,
+.cardHeading svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.dutyExplanation svg {
+  color: var(--mint);
+}
+.provinceChoices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+.provinceCard {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #2b475f;
+  border-radius: 10px;
+  background: #122b3f;
+}
+.provinceCard.canControl {
+  border-color: #2e7068;
+  background: #0f3035;
+}
+.provinceCard > img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 68%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.52;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+.provinceCardBody {
+  position: relative;
+  padding: 13px 16px;
+  background: linear-gradient(0deg, #07131fbd, transparent 78%);
+}
+.cardHeading {
+  gap: 11px;
+}
+.cardHeading b {
+  font-size: 18px;
+}
+.cardHeading span {
+  font-size: 12px;
+  font-weight: 600;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  color: #aad5ff;
+  background: #1d3a55;
+}
+.canControl .cardHeading span {
+  color: var(--mint);
+  background: #184c49;
+}
+.cardHeading small {
+  font-size: 13px;
+  color: #e3f8ff;
+  text-shadow: 0 1px 4px #060f18;
+  margin-left: auto;
+  background: #091829bd;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.provinceCardBody p {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 8px 0 12px;
+  color: #c7d9e6;
+  text-shadow: 0px 1px 3px #010a10;
+}
+.provinceActions {
+  gap: 10px;
+}
+.provinceActions button {
+  background: #0d2234eb;
+  border: 1px solid #3d5d74;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  gap: 6px;
+}
+.provinceActions button:first-child {
+  color: #82fadd;
+  background: #154441ed;
+  border-color: #347367;
+}
+.provinceActions button:last-child:not(:first-child) {
+  flex: 1;
+}
+.provinceActions button:hover {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 1px #50dfc647;
+}
+.provinceActions strong {
+  font-weight: 400;
+  color: #a1bed1;
+  padding-left: 9px;
+  border-left: 1px solid #3e5968;
+}
+.choiceLegend {
+  display: block;
+  background: none;
+  color: #a6bbcb;
+  padding: 13px 0 0;
+  height: auto;
+  font-size: 12px;
+  border: none;
+}
+@media (max-height: 830px) {
+  .provincePicker .modalHead {
+    margin-bottom: 12px;
+  }
+  .currentDuty {
+    padding: 7px 12px;
+  }
+  .dutyExplanation {
+    margin: 9px 0;
+  }
+  .provinceChoices {
+    gap: 8px;
+  }
+  .provinceCardBody {
+    padding: 9px 12px;
+  }
+  .provinceCardBody p {
+    margin: 5px 0 8px;
+  }
+  .provinceActions button {
+    padding: 6px 9px;
+  }
+  .choiceLegend {
+    padding-top: 9px;
+  }
+}
+@media (max-width: 935px) {
+  .dutyExplanation {
+    gap: 4px;
+    display: grid;
+  }
+  .provinceActions strong {
+    display: none;
+  }
+  .provinceCardBody {
+    padding: 11px;
+  }
+}
+@media (max-width: 728px) {
+  .provinceChoices {
+    grid-template-columns: 1fr;
+  }
+  .currentDuty {
+    gap: 6px;
+    font-size: 13px;
+    padding: 9px;
+  }
+  .currentDuty span {
+    font-size: 12px;
+  }
+  .currentDuty small,
+  .currentDuty > svg {
+    display: none;
+  }
+  .dutyExplanation p {
+    display: flex;
+    font-size: 12px;
+  }
+  .dutyExplanation svg {
+    display: none;
+  }
+  .dutyExplanation b {
+    margin-right: 6px;
+  }
+  .provinceCardBody p {
+    font-size: 12px;
+  }
+  .cardHeading b {
+    font-size: 16px;
+  }
+  .cardHeading {
+    gap: 6px;
+  }
+  .provinceActions button {
+    padding: 8px 9px;
+  }
+  .cardHeading small {
+    font-size: 12px;
+  }
+}
+@media (min-width: 450px) and (max-width: 728px) {
+  .provinceActions strong {
+    display: block;
+  }
+}
+
+.areaInspector .areaArrow {
+  margin-left: auto;
+  color: var(--mint);
+}
+.areaInspector .areaTitle svg {
+  margin-left: 0;
+}
+.missionTitle button.changeDesk {
+  color: #b8dcfa;
+}
+.deskChange {
+  color: #acc8db;
+  font-size: 12px;
+  margin-right: auto;
+}
+@media (max-width: 730px) {
+  .deskChange {
+    display: none;
+  }
+}
+@media (max-width: 1260px) {
+  .missionTitle .changeDesk svg {
+    display: none;
+  }
+}
+.province .dutyBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 4px;
+  background: #14514c;
+  color: #85ffdb;
+  border-radius: 4px;
+  font: 600 11px/1.2 var(--body, sans-serif);
+}
+.province:has(.dutyBadge):not(.affected) {
+  border-color: #5fedd9;
+}
+.map .mapModes .chooseProvince {
+  gap: 4px;
+}
+@media (max-width: 730px) {
+  .province .dutyBadge {
+    font-size: 10px;
+    padding-inline: 3px;
+  }
+}

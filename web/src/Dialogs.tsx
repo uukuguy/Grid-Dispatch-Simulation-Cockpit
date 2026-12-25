@@ -1,3 +1,4 @@
+import { ProvincePicker } from './ProvincePicker'
 import { Territory, Orientation, localName } from './Territory'
 import { Stars, Milestones } from './Milestones'
 import { useState, useEffect, type ReactNode } from 'react'
@@ -80,6 +81,9 @@ export type DialogProps = BaseProps & {
   panel: Panel
   area: string
   showGeography: (id: string) => void
+  showProvince: (index: number) => void
+  provinceTask: (index: number) => void
+  libraryDesk?: string
   view: View
   selected: string
   intent?: Intent
@@ -419,6 +423,8 @@ export function Dialogs(p: DialogProps) {
   const { o, open, panel, filter: f, setFilter, busy, run, catalog } = p
   const close = () => open(null)
   switch (panel) {
+    case 'provinces':
+      return <ProvincePicker {...p} />
     case 'territory':
       return <Territory {...p} />
     case 'dispatch':

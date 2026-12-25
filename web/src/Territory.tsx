@@ -1,3 +1,4 @@
+import { provinceMeasurements, deskContext } from './province'
 import { useState } from 'react'
 import { ArrowRight, Compass, Globe2, MapPin, Network, Zap } from 'lucide-react'
 import districts from '../../data/areas.json'
@@ -154,7 +155,7 @@ function connections(o: Live, index: number) {
   }
   return links
 }
-export function Territory({ o, area, showGeography, open }: DialogProps) {
+export function Territory({ o, area, showGeography, showProvince, provinceTask, replay, open }: DialogProps) {
   const original = localName(o, area)
   const [name, locate] = useState(places[original] ? original : districts[0].name)
   const current = districts.findIndex((a) => a.name === name)
@@ -162,6 +163,8 @@ export function Territory({ o, area, showGeography, open }: DialogProps) {
     p = places[name],
     joint = o.areas.length > 0
   const links = connections(o, current)
+  const measurements = joint ? provinceMeasurements(o, current) : null
+  const context = joint ? deskContext(o, current) : null
   const weather = joint ? o.areaWeather?.[name] : original === name ? o.weather : null
   const jump = (id: string) => {
     open(null)
@@ -198,10 +201,23 @@ export function Territory({ o, area, showGeography, open }: DialogProps) {
               </span>
             )}
           </strong>
+          {measurements && (
+            <div className="provinceReadings">
+              <span>
+                省内负荷<b>{num(measurements.demand)} MW</b>
+              </span>
+              <span>
+                省内出力<b>{num(measurements.generation)} MW</b>
+              </span>
+              <span>
+                上调备用<b>{num(measurements.reserve)} MW</b>
+              </span>
+            </div>
+          )}
           <p>{p.context}</p>
           <div className="watch">
             <Zap size={15} />
-            {p.watch}
+            {context ? context.role + ' · ' + context.purpose : p.watch}
           </div>
           <h4>
             <Network size={15} />
@@ -244,9 +260,16 @@ export function Territory({ o, area, showGeography, open }: DialogProps) {
           返回
         </button>
         {joint ? (
-          <button className="primary" onClick={() => jump((current ? 'A' + current + '-' : '') + 'G2')}>
-            查看{name}省调 <ArrowRight />
-          </button>
+          <>
+            {!replay && o.mode !== 'exam' && (
+              <button className="secondary" onClick={() => provinceTask(current)}>
+                {name}省调任务
+              </button>
+            )}
+            <button className="primary" onClick={() => showProvince(current)}>
+              查看{name}省网 <ArrowRight />
+            </button>
+          </>
         ) : (
           <button className="primary" onClick={() => open('library')}>
             演练中心 <ArrowRight />
