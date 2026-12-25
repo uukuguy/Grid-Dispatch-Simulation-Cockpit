@@ -1,3 +1,4 @@
+import { stationWeather } from './weather'
 import { z } from 'zod'
 import { Grid, demoGrid, draw, portfolio } from './model'
 import type { Authority } from './authority'
@@ -96,8 +97,7 @@ export const CreateSchema = z
   .transform((o) => ({
     ...o,
     course:
-      o.course ??
-      (o.model === 'lab' ? 'outage' : (lessons.find((l) => l.model === o.model)?.id ?? 'outage')),
+      o.course ?? (o.model === 'lab' ? 'outage' : (lessons.find((l) => l.model === o.model)?.id ?? 'outage')),
   }))
 export type Create = z.infer<typeof CreateSchema>
 export const DirectorSchema = z
@@ -230,7 +230,14 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     sample = '',
     probability = 0
   const storm = lesson.id === 'storm'
-  const weather = structuredClone(samples.weather)
+  const weatherStation = area?.name ?? grid.model.areas[0]?.name ?? grid.profile.short
+  const weather = stationWeather(weatherStation, opts.snapshot, lesson.id)
+  const areaWeather: Record<string, number[][]> = Object.fromEntries(
+    grid.model.areas.map(({ name }) => [
+      name,
+      name === weatherStation ? weather : stationWeather(name, opts.snapshot),
+    ])
+  )
   if (storm || lesson.id === 'history') {
     const options = samples.history.filter(
       (s) => s.weather === (storm ? '雷暴' : '高温') && s.period === '晚峰'
@@ -309,7 +316,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     course,
     hint: lesson.hint,
     events,
-    generatorVersion: 'tg-2.0',
+    generatorVersion: 'tg-2.1',
     solverVersion: 'NR-1.0',
     rules: selected,
     streams,
@@ -318,6 +325,7 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     sample,
     probability,
     weather,
+    areaWeather,
     curve,
     feasibility: '恢复可行性未验证',
     priority: ['disturbance', 'device', 'controller'],

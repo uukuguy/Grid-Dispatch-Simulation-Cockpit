@@ -247,3 +247,10 @@
     font-size: 11px;
   }
 }
+.stationWeather {
+  font-weight: 500;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}

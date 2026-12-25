@@ -5,6 +5,5 @@
    {"sample":"SYN-8A","season":"夏","period":"晚峰","weather":"雷暴","region":"中枢","lines":["L24","L65"],"start":45,"repair":160},
    {"sample":"SYN-8B","season":"夏","period":"晚峰","weather":"雷暴","region":"北川","lines":["L13","L34"],"start":55,"repair":180},
    {"sample":"SYN-8C","season":"夏","period":"晚峰","weather":"高温","region":"西岭","lines":["L24"],"start":60,"repair":135}
- ],
- "weather":[[0,26.8,8.2],[60,27.4,9.8],[150,26.6,10.4],[240,25.3,8.4],[420,24.9,7.36],[600,24.8,7.4]]
+ ]
 }

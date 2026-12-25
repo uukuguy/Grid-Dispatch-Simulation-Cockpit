@@ -527,6 +527,12 @@ export class Episode {
       branchCount: this.grid.edges.length,
       switchCount: this.grid.switches,
       weather: f.s.weather,
+      areaWeather: Object.fromEntries(
+        Object.entries(sc.areaWeather ?? {}).map(
+          ([name, points]) =>
+            [name, { temp: interpolate(points, f.s.t, 1), wind: interpolate(points, f.s.t, 2) }] as const
+        )
+      ),
       alarms: f.s.alarms,
       agc: f.s.agc,
       pending: now.pending,

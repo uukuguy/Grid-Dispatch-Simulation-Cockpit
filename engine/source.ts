@@ -1,3 +1,4 @@
+import { stationWeather } from './weather'
 import { z } from 'zod'
 import { demoGrid, Grid, ModelSchema, SnapshotSchema, initialStates, portfolio, type Profile } from './model'
 import { initialPhysical, ACSolver } from './power'
@@ -262,10 +263,10 @@ export class DemoSource implements Source {
       case 'query_weather': {
         const q = params as Params<'query_weather'>
         if (q.data_type === 'forecast') throw Error('演示适配器没有历史预报')
-        data = samples.weather
-          .filter(([t]) => inRange(instant(t)) && Date.parse(instant(t)) <= Date.parse(q.as_of))
-          .flatMap(([t, temp_c, wind_mps]) =>
-            q.locations.map((location) => ({
+        data = q.locations.flatMap((location) =>
+          stationWeather(location, snap.id)
+            .filter(([t]) => inRange(instant(t)) && Date.parse(instant(t)) <= Date.parse(q.as_of))
+            .map(([t, temp_c, wind_mps]) => ({
               location,
               type: 'observed',
               timestamp: instant(t),
@@ -274,7 +275,7 @@ export class DemoSource implements Source {
               wind_mps,
               storm: false,
             }))
-          )
+        )
         break
       }
       case 'query_regulations':

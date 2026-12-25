@@ -308,6 +308,7 @@ function Motion({
     const connected = new Set(o.units.filter((u) => u.connected && u.p !== null && u.p > 0).map((u) => u.id))
     const online = (id: string) => connected.has(area + id)
     const scene = scenery(o, area)
+    const weather = o.areaWeather?.[localName(o, area)] ?? o.weather
     const render = (ms: number) => {
       if (motionOn) frame = requestAnimationFrame(render)
       if (ms - last < 15 || document.hidden) return
@@ -316,11 +317,12 @@ function Motion({
         dt = motionOn ? Math.min(0.05, (ms - clock.ms) * 0.001) : 0
       clock.ms = ms
       clock.time += dt
-      clock.angle += dt * (0.32 + o.weather.wind * 0.075)
+      clock.angle += dt * (0.32 + weather.wind * 0.075)
       const t = clock.time
       ctx.setTransform(1, 0, 0, 1, 180, 160)
       ctx.clearRect(-180, -160, 1560, 1040)
-      if (view === 'scene') drawEnvironment(ctx, t, clock.angle, o.weather.wind, scene.motion, online)
+      if (view === 'scene')
+        drawEnvironment(ctx, t, clock.angle, scene.key === 'harbor' ? weather.wind : 0, scene.motion, online)
       for (const path of lines) {
         if (path.open || path.flow == null || Math.abs(path.flow) < 0.01) continue
         const { a, b } = path
@@ -468,6 +470,7 @@ function LocalMap(props: MapProps) {
     national = view === 'national'
   const provinceIndex = area ? Number(area[1]) : 0
   const environment = scenery(o, area)
+  const weather = o.areaWeather?.[localName(o, area)] ?? o.weather
   const art = national ? atlas : environment.image
   const displayedName = o.areas[provinceIndex]?.name ?? o.profile.name
   const localExchange = o.network.edges.find((e) => e.id === 'TU' + provinceIndex)
@@ -922,8 +925,8 @@ function LocalMap(props: MapProps) {
         </div>
         <div className="weather">
           <CloudSun />
-          {num(o.weather.temp)}°C <Wind />
-          {num(o.weather.wind)} m/s
+          {num(weather.temp)}°C <Wind />
+          {num(weather.wind)} m/s
         </div>
       </div>
       {major.length > 0 && (

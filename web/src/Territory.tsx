@@ -162,6 +162,7 @@ export function Territory({ o, area, showGeography, open }: DialogProps) {
     p = places[name],
     joint = o.areas.length > 0
   const links = connections(o, current)
+  const weather = joint ? o.areaWeather?.[name] : original === name ? o.weather : null
   const jump = (id: string) => {
     open(null)
     showGeography(id)
@@ -191,6 +192,11 @@ export function Territory({ o, area, showGeography, open }: DialogProps) {
           <strong>
             <MapPin size={14} />
             {p.zone} · {p.terrain}
+            {weather && (
+              <span className="stationWeather">
+                {num(weather.temp)} °C · {num(weather.wind)} m/s
+              </span>
+            )}
           </strong>
           <p>{p.context}</p>
           <div className="watch">
