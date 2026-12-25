@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import districts from '../data/districts.json'
+import provincial from '../data/provincial.json'
 import provinces from '../data/areas.json'
 import core from '../data/core.json'
 import profiles from '../data/portfolio.json'
@@ -188,41 +188,38 @@ export function draw(stream: { state: number }) {
   stream.state = (Math.imul(1664525, stream.state) + 1013904223) >>> 0
   return stream.state / 4294967296
 }
-function districtName(area: string, id: string, fallback: string) {
-  const labels = (districts as Record<string, string[]>)[area]
-  if (!labels) return fallback
-  const [hydro, coal, north, station, wind, city, port, exchange] = labels
-  const names: Record<string, string> = {
-    B1: hydro,
-    G1: hydro,
-    B2: coal,
-    G2: coal,
-    B3: north,
-    B4: station + ' Ⅰ',
-    B5: station + ' Ⅱ',
-    B6: wind,
-    G3: wind,
-    B7: city,
-    B8: port,
-    B9: exchange,
-    L13: hydro[0] + north[0] + '线',
-    L12: hydro[0] + coal[0] + '线',
-    L36: north[0] + wind[0] + '线',
-    L34: north[0] + '枢线',
-    L24: coal[0] + '枢线',
-    L65: wind[0] + '枢线',
-    L29: coal[0] + exchange[0] + '线',
-    L98: exchange[0] + port[0] + '线',
-    L48: '枢' + port[0] + '线',
-    L58: area + '备用线',
-    T57: area + '主变',
-    C45: area + '母联',
+// The independent provincial cases and the eight-area exercise share device
+// identities and wiring. The operating area uses its own voltage and power base,
+// transfer limits and dispatch. It is a separate snapshot, not a saved local episode.
+const regions: Record<string, (typeof provincial)[keyof typeof provincial]> = provincial
+const dispatchBase = [544, 718, 695, 580, 620, 575, 699, 647]
+function provinceModel(name: string, length: number) {
+  const local = regions[name]
+  const m = ModelSchema.parse(
+    local
+      ? {
+          ...core,
+          ...local,
+          version: 'SYN-' + provinces.find((a) => a.name === name)!.id + '-2.0',
+          boundary: { ...core.boundary, min: -250, max: 280, qmin: -320, qmax: 320 },
+        }
+      : core
+  )
+  if (!local) {
+    for (const l of m.lines) l.km *= length
+    m.sections = [
+      {
+        id: 'CENTRE',
+        name: '中枢受入断面',
+        limit: 320,
+        terms: ['L24', 'L34', 'L65'].map((edge) => ({ edge, sign: 1 as const })),
+      },
+    ]
   }
-  return names[id] ?? fallback
+  return m
 }
 export function modelFor(p: Profile): Model {
-  const m = ModelSchema.parse(core)
-  for (const l of m.lines) l.km *= p.length
+  const m = provinceModel(p.short, p.length)
   if (p.pattern === 'national') {
     // Eight fictional areas, with different load mixes and dispatchable capacities.
     const large: Model = {
@@ -233,7 +230,8 @@ export function modelFor(p: Profile): Model {
       couplers: [],
       transformers: [],
       areas: provinces,
-      version: 'CN-SYN-NATIONAL-1.1',
+      version: 'CN-SYN-NATIONAL-2.0',
+      sections: [],
       boundary: { ...m.boundary, bus: 'U6', min: -1900, max: 2450, qmin: -2200, qmax: 2200 },
     }
     const ties = [
@@ -251,10 +249,10 @@ export function modelFor(p: Profile): Model {
       [4, 5],
     ]
     for (const [i, a] of provinces.entries()) {
+      const network = provinceModel(a.name, p.length)
       const pre = i ? a.id + '-' : '',
         key = (k: string) => pre + k,
-        title = (device: { id: string; name: string }) =>
-          (i ? a.name + ' · ' : '') + districtName(a.name, device.id, device.name)
+        title = (device: { id: string; name: string }) => (i ? a.name + ' · ' : '') + device.name
       const s = a.scale,
         kv = 500 / 220
       large.buses.push({
@@ -265,7 +263,7 @@ export function modelFor(p: Profile): Model {
         demand: 0,
         critical: false,
       })
-      for (const b of m.buses)
+      for (const b of network.buses)
         large.buses.push({
           ...b,
           id: key(b.id),
@@ -274,33 +272,39 @@ export function modelFor(p: Profile): Model {
           demand: b.demand * s * a.bias,
           region: a.name,
         })
-      for (const l of m.lines)
+      for (const l of network.lines) {
+        const ratio = network.buses.find((b) => b.id === l.from)!.kv === 110 ? 2 : kv
         large.lines.push({
           ...l,
           id: key(l.id),
           name: title(l),
           from: key(l.from),
           to: key(l.to),
-          km: (l.km * kv * kv) / s,
-          ka: (l.ka * s) / kv,
+          // Keep per-unit series drop under the voltage and dispatch scaling.
+          km: (l.km * ratio ** 2) / s,
+          ka: (l.ka * s) / ratio,
+          c: ((l.c ?? m.lineParameters.c) * s * s) / ratio ** 4,
         })
-      for (const t of m.transformers)
+      }
+      for (const t of network.transformers)
         large.transformers.push({
           ...t,
           id: key(t.id),
           name: title(t),
           from: key(t.from),
           to: key(t.to),
-          mva: t.mva * s,
+          mva: t.mva * s * (i === 0 ? 1.4 : 1),
         })
-      for (const c of m.couplers)
+      for (const c of network.couplers)
         large.couplers.push({ ...c, id: key(c.id), name: title(c), from: key(c.from), to: key(c.to) })
-      for (const g of m.generators)
+      for (const g of network.generators)
         large.generators.push({
           ...g,
           id: key(g.id),
           name: title(g),
           bus: key(g.bus),
+          // The coastal generator regulates the receiving end of a longer corridor.
+          vm: !i && g.id === 'G3' ? 1.025 : g.vm,
           min: g.min * s,
           max: g.max * s,
           qmin: g.qmin * s,
@@ -308,6 +312,15 @@ export function modelFor(p: Profile): Model {
           ramp: g.ramp * s,
           weight: i ? 0 : g.weight,
         })
+      if (i)
+        for (const section of network.sections)
+          large.sections.push({
+            ...section,
+            id: key(section.id),
+            name: a.name + ' · ' + section.name,
+            limit: section.limit * s,
+            terms: section.terms.map((term) => ({ ...term, edge: key(term.edge) })),
+          })
       large.transformers.push({
         id: 'TU' + i,
         name: a.name + '省间主变',
@@ -371,28 +384,9 @@ export function modelFor(p: Profile): Model {
           { edge: 'X05', sign: -1 },
         ],
       },
+      ...large.sections,
     ]
     return large
-  }
-  for (const d of [...m.buses, ...m.generators, ...m.lines, ...m.transformers, ...m.couplers])
-    d.name = districtName(p.short, d.id, d.name)
-  m.sections = [
-    {
-      id: 'CENTRE',
-      name: '中枢受入断面',
-      limit: 320,
-      terms: ['L24', 'L34', 'L65'].map((edge) => ({ edge, sign: 1 as const })),
-    },
-  ]
-  if (p.pattern === 'tree') {
-    m.buses[0].name = m.generators[0].name = '岚川水电站'
-    m.generators[0].max = 305
-    m.lines.find((l) => l.id === 'L13')!.km *= 1.3
-  }
-  if (p.pattern === 'comb') {
-    m.generators[2].max = 245
-    m.generators[2].name = m.buses[5].name = '朔原风电场'
-    m.lines.find((l) => l.id === 'L36')!.km *= 1.25
   }
   return m
 }
@@ -500,7 +494,7 @@ export class Grid {
         const gid = zone + 'D' + String(k + 1).padStart(3, '0')
         const topology =
           pattern === 'national'
-            ? this.model.areas[Math.floor(z / 9)].pattern
+            ? this.model.areas.find((a) => a.name === root.region)!.pattern
             : pattern === 'mixed'
               ? ['mesh', 'ring', 'comb', 'tree'][(k + z) % 4]
               : pattern
@@ -508,7 +502,14 @@ export class Grid {
         this.groups.set(gid, group)
         const width = Math.ceil(Math.sqrt(block))
         const size = Math.floor(count / num) + (k < count % num ? 1 : 0)
-        const voltage = pattern === 'national' ? 110 : kv >= root.kv ? 35 : kv
+        const voltage =
+          pattern === 'national'
+            ? this.model.version === 'CN-SYN-NATIONAL-2.0' && root.kv === 500 && k % 3 === 0
+              ? 220
+              : 110
+            : kv >= root.kv
+              ? 35
+              : kv
         let sum = 0
         const link = (i: number, j: number) => {
           const from = this.buses[group.buses[i]].id,
@@ -577,15 +578,33 @@ export function demoGrid(id = 'harbor', snapshot = 'evening') {
   const initial = SnapshotSchema.parse(initialStates.find((s) => s.id === snapshot))
   return new Grid(p, modelFor(p), expandSnapshot(p, initial))
 }
+function stationSnapshot(name: string, base: Initial) {
+  const local = regions[name]
+  if (!local) return base
+  const output = (local.output as Record<string, Record<string, number>>)[base.id]
+  if (!output) throw Error('缺少省网初态 ' + name)
+  const id = local.lines[0].id
+  return {
+    ...base,
+    version: 'S-2',
+    output: { ...output },
+    opened: [...local.opened],
+    tagged: base.id === 'peak' ? [id] : [],
+    local: base.id === 'night' ? [id + ':F'] : [],
+  }
+}
 export function expandSnapshot(p: Profile, initial: Initial) {
-  if (p.pattern !== 'national') return initial
+  if (p.pattern !== 'national') return stationSnapshot(p.short, initial)
   const result: Initial = { ...initial, opened: [], tagged: [], local: [], output: {} }
   for (const [i, a] of provinces.entries()) {
     const pre = i ? a.id + '-' : ''
-    for (const k of ['opened', 'tagged', 'local'] as const)
-      result[k].push(...initial[k].map((id) => pre + id))
-    for (const [key, v] of Object.entries(initial.output)) {
-      result.output[pre + key] = v * a.scale * (i === 0 ? 1 : 1.19)
+    const state = stationSnapshot(a.name, initial)
+    result.version = 'U-2'
+    const nominal = regions[a.name]?.output.evening
+    const scale = nominal ? dispatchBase[i] / Object.values(nominal).reduce((a, b) => a + b, 0) : 1
+    for (const k of ['opened', 'tagged', 'local'] as const) result[k].push(...state[k].map((id) => pre + id))
+    for (const [key, v] of Object.entries(state.output)) {
+      result.output[pre + key] = v * a.scale * scale
     }
   }
   return result

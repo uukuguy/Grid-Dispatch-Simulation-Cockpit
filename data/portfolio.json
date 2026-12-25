@@ -52,6 +52,58 @@
     "description": "多联络城市配电网，密集交叉供电，检验潮流转移。"
   },
   {
+    "id": "works",
+    "name": "安澜工业电网",
+    "short": "安澜",
+    "type": "工业园双源供电",
+    "buses": 6144,
+    "pattern": "mesh",
+    "seed": 561,
+    "block": 33,
+    "kv": 35,
+    "length": 1,
+    "description": "钢铁、制造和高新园区由三台主变供电，工业母联与跨园备用线可以转移负荷。"
+  },
+  {
+    "id": "isles",
+    "name": "南屿群岛电网",
+    "short": "南屿",
+    "type": "海缆互联",
+    "buses": 2816,
+    "pattern": "ring",
+    "seed": 612,
+    "block": 23,
+    "kv": 35,
+    "length": 1,
+    "description": "跨海主供与备用路径，兼顾岛上医院、海洋观测与港口冷链。"
+  },
+  {
+    "id": "ridge",
+    "name": "雪原外送基地",
+    "short": "雪原",
+    "type": "远距离双走廊",
+    "buses": 3240,
+    "pattern": "tree",
+    "seed": 766,
+    "block": 24,
+    "kv": 110,
+    "length": 1,
+    "description": "光热、火电和冰河水电汇集后穿越两条走廊，山口联络线平时单端断开。"
+  },
+  {
+    "id": "flex",
+    "name": "北辰调峰电网",
+    "short": "北辰",
+    "type": "抽蓄与热电协同",
+    "buses": 8192,
+    "pattern": "comb",
+    "seed": 886,
+    "block": 39,
+    "kv": 35,
+    "length": 1,
+    "description": "两座抽蓄电站在发电工况下快速响应，配合燃机和热电联产应对负荷尖峰。"
+  },
+  {
     "id": "union",
     "name": "瀚海互联经营区",
     "short": "瀚海",

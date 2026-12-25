@@ -1,0 +1,346 @@
+{
+  "岚川": {
+    "name": "岚川",
+    "buses": [
+      {"id":"B1","name":"云阶上库","region":"云阶上库","kv":220,"demand":13,"critical":false},
+      {"id":"B2","name":"青峡调节电站","region":"青峡调节","kv":220,"demand":27,"critical":false},
+      {"id":"B3","name":"松岭变电站","region":"松岭","kv":220,"demand":56,"critical":false},
+      {"id":"B4","name":"高坝水电站","region":"高坝水","kv":220,"demand":25,"critical":false},
+      {"id":"B5","name":"霜谷汇流站","region":"霜谷汇流","kv":220,"demand":48,"critical":false},
+      {"id":"B6","name":"冷湖铝业","region":"冷湖铝业","kv":220,"demand":162,"critical":false},
+      {"id":"B7","name":"岚川城区","region":"岚川","kv":110,"demand":132,"critical":true},
+      {"id":"B8","name":"南峡枢纽","region":"南峡","kv":220,"demand":78,"critical":false},
+      {"id":"B9","name":"川东联络站","region":"川东","kv":220,"demand":67,"critical":false},
+      {"id":"B10","name":"江湾调峰厂","region":"江湾调峰厂","kv":220,"demand":40,"critical":false}
+    ],
+    "lines": [
+      {"id":"L13","from":"B1","to":"B3","name":"上库送出线","km":54,"ka":0.58},
+      {"id":"L15","from":"B1","to":"B5","name":"峡谷二回","km":79,"ka":0.49},
+      {"id":"L25","from":"B2","to":"B5","name":"青峡线","km":36,"ka":0.56},
+      {"id":"L28","from":"B2","to":"B8","name":"青南线","km":57,"ka":0.58},
+      {"id":"L34","from":"B3","to":"B4","name":"松坝线","km":46,"ka":0.62},
+      {"id":"L35","from":"B3","to":"B5","name":"松霜线","km":32,"ka":0.46},
+      {"id":"L46","from":"B4","to":"B6","name":"高坝送出线","km":66,"ka":0.49},
+      {"id":"L410","from":"B4","to":"B10","name":"江湾联络线","km":42,"ka":0.62},
+      {"id":"L56","from":"B5","to":"B6","name":"中峡穿越线","km":58,"ka":0.43},
+      {"id":"L58","from":"B5","to":"B8","name":"霜南线","km":43,"ka":0.72},
+      {"id":"L68","from":"B6","to":"B8","name":"冷南备用线","km":22,"ka":0.53},
+      {"id":"L69","from":"B6","to":"B9","name":"东峡一回","km":56,"ka":0.48},
+      {"id":"L89","from":"B8","to":"B9","name":"东峡二回","km":62,"ka":0.59},
+      {"id":"L610","from":"B10","to":"B6","name":"江冷线","km":52,"ka":0.59}
+    ],
+    "transformers": [
+      {"id":"T67","from":"B6","to":"B7","name":"临江主变","mva":260,"r":0.003,"x":0.085}
+    ],
+    "couplers": [],
+    "generators": [
+      {"id":"G1","bus":"B1","name":"云阶上库","type":"水电","vm":1.025,"min":30,"max":285,"qmin":-128,"qmax":200,"ramp":7,"weight":0.4,"delay":3},
+      {"id":"G2","bus":"B2","name":"青峡调节电站","type":"水电","vm":1.02,"min":15,"max":217,"qmin":-98,"qmax":152,"ramp":6,"weight":0.25,"delay":3},
+      {"id":"G3","bus":"B4","name":"高坝水电站","type":"水电","vm":1.02,"min":30,"max":252,"qmin":-113,"qmax":176,"ramp":6,"weight":0.35,"delay":3},
+      {"id":"G4","bus":"B10","name":"江湾调峰厂","type":"燃气","vm":1.02,"min":20,"max":164,"qmin":-74,"qmax":115,"ramp":4,"weight":0,"delay":3}
+    ],
+    "sections": [
+      {"id":"RIVER","name":"梯级水电送出断面","limit":500,"terms":[{"edge":"L46","sign":1},{"edge":"L56","sign":1},{"edge":"L58","sign":1},{"edge":"L28","sign":1},{"edge":"L410","sign":1}]}
+    ],
+    "opened": ["L68:T"],
+    "output": {"evening":{"G1":210,"G2":151,"G3":220,"G4":104},"night":{"G1":151,"G2":109,"G3":158,"G4":75},"peak":{"G1":229,"G2":165,"G3":240,"G4":113}}
+  },
+  "朔原": {
+    "name": "朔原",
+    "buses": [
+      {"id":"B1","name":"银沙西风场","region":"银沙西","kv":220,"demand":18,"critical":false},
+      {"id":"B2","name":"苍原热电厂","region":"苍原热","kv":220,"demand":29,"critical":false},
+      {"id":"B3","name":"北岭风场","region":"北岭","kv":220,"demand":26,"critical":false},
+      {"id":"B4","name":"西集电站","region":"西集","kv":220,"demand":42,"critical":false},
+      {"id":"B5","name":"东集电站","region":"东集","kv":220,"demand":47,"critical":false},
+      {"id":"B6","name":"朔原风电场","region":"朔原风电场","kv":220,"demand":22,"critical":false},
+      {"id":"B7","name":"朔北城区","region":"朔北","kv":110,"demand":112,"critical":true},
+      {"id":"B8","name":"绿氢产业园","region":"绿氢产业园","kv":220,"demand":145,"critical":false},
+      {"id":"B9","name":"河西联络站","region":"河西","kv":220,"demand":71,"critical":false},
+      {"id":"B10","name":"白砾光伏站","region":"白砾光伏","kv":220,"demand":24,"critical":false},
+      {"id":"B11","name":"红柳风场","region":"红柳","kv":220,"demand":29,"critical":false},
+      {"id":"B12","name":"金砂工业区","region":"金砂","kv":220,"demand":83,"critical":false}
+    ],
+    "lines": [
+      {"id":"L14","from":"B1","to":"B4","name":"银西集电线","km":47,"ka":0.46},
+      {"id":"L64","from":"B6","to":"B4","name":"朔西集电线","km":52,"ka":0.62},
+      {"id":"L35","from":"B3","to":"B5","name":"北东集电线","km":48,"ka":0.47},
+      {"id":"L115","from":"B11","to":"B5","name":"柳东集电线","km":51,"ka":0.52},
+      {"id":"L104","from":"B10","to":"B4","name":"光伏送出线","km":27,"ka":0.41},
+      {"id":"L45","from":"B4","to":"B5","name":"东西场联络","km":67,"ka":0.67},
+      {"id":"L412","from":"B4","to":"B12","name":"西汇一线","km":60,"ka":0.55},
+      {"id":"L49","from":"B4","to":"B9","name":"西汇二线","km":58,"ka":0.55},
+      {"id":"L58","from":"B5","to":"B8","name":"东汇一线","km":62,"ka":0.55},
+      {"id":"L59","from":"B5","to":"B9","name":"东汇二线","km":59,"ka":0.65},
+      {"id":"L212","from":"B2","to":"B12","name":"苍金线","km":24,"ka":0.47},
+      {"id":"L29","from":"B2","to":"B9","name":"苍河线","km":69,"ka":0.46},
+      {"id":"L129","from":"B12","to":"B9","name":"金沙备用线","km":28,"ka":0.44},
+      {"id":"L98","from":"B9","to":"B8","name":"河氢线","km":49,"ka":0.47}
+    ],
+    "transformers": [
+      {"id":"T57","from":"B5","to":"B7","name":"朔北主变","mva":257,"r":0.003,"x":0.085}
+    ],
+    "couplers": [],
+    "generators": [
+      {"id":"G1","bus":"B1","name":"银沙西风场","type":"风电","vm":1.02,"min":0,"max":182,"qmin":-82,"qmax":127,"ramp":4,"weight":0,"delay":3},
+      {"id":"G2","bus":"B2","name":"苍原热电厂","type":"热电联产","vm":1.025,"min":58,"max":320,"qmin":-144,"qmax":224,"ramp":3,"weight":0.82,"delay":6},
+      {"id":"G3","bus":"B6","name":"朔原风电场","type":"风电","vm":1.02,"min":0,"max":238,"qmin":-107,"qmax":167,"ramp":4,"weight":0,"delay":3},
+      {"id":"G4","bus":"B3","name":"北岭风场","type":"风电","vm":1.02,"min":0,"max":145,"qmin":-65,"qmax":102,"ramp":3,"weight":0,"delay":3},
+      {"id":"G5","bus":"B10","name":"白砾光伏站","type":"光伏","vm":1.02,"min":0,"max":98,"qmin":-44,"qmax":69,"ramp":3,"weight":0,"delay":3},
+      {"id":"G6","bus":"B11","name":"红柳风场","type":"风电","vm":1.02,"min":0,"max":184,"qmin":-83,"qmax":129,"ramp":4,"weight":0.18,"delay":3}
+    ],
+    "sections": [
+      {"id":"WIND","name":"东西汇集断面","limit":420,"terms":[{"edge":"L412","sign":1},{"edge":"L49","sign":1},{"edge":"L58","sign":1},{"edge":"L59","sign":1}]}
+    ],
+    "opened": ["L129:T"],
+    "output": {"evening":{"G1":106,"G2":148,"G3":161,"G4":95,"G5":28,"G6":128},"night":{"G1":76,"G2":107,"G3":116,"G4":68,"G5":0,"G6":92},"peak":{"G1":116,"G2":161,"G3":175,"G4":104,"G5":70,"G6":140}}
+  },
+  "星岚": {
+    "name": "星岚",
+    "buses": [
+      {"id":"B1","name":"星湖燃机","region":"星湖燃机","kv":220,"demand":18,"critical":false},
+      {"id":"B2","name":"临江电厂","region":"临江","kv":220,"demand":22,"critical":false},
+      {"id":"B3","name":"北环站","region":"北环","kv":220,"demand":45,"critical":false},
+      {"id":"B4","name":"西环站","region":"西环","kv":220,"demand":32,"critical":false},
+      {"id":"B5","name":"中心枢纽","region":"中心","kv":220,"demand":20,"critical":false},
+      {"id":"B6","name":"科创燃机","region":"科创燃机","kv":220,"demand":17,"critical":false},
+      {"id":"B7","name":"金融城","region":"金融城","kv":110,"demand":89,"critical":true},
+      {"id":"B8","name":"南环站","region":"南环","kv":220,"demand":38,"critical":false},
+      {"id":"B9","name":"江南联络站","region":"江南","kv":220,"demand":24,"critical":false},
+      {"id":"B10","name":"机场枢纽","region":"机场","kv":220,"demand":61,"critical":true},
+      {"id":"B11","name":"数据中心","region":"数据中心","kv":220,"demand":59,"critical":true},
+      {"id":"B12","name":"东环站","region":"东环","kv":220,"demand":28,"critical":false},
+      {"id":"B13","name":"会展中心","region":"会展中心","kv":110,"demand":91,"critical":true},
+      {"id":"B14","name":"西城医院","region":"西城医院","kv":110,"demand":104,"critical":true}
+    ],
+    "lines": [
+      {"id":"L13","from":"B1","to":"B3","name":"湖环线","km":26,"ka":0.53},
+      {"id":"L36","from":"B3","to":"B6","name":"北环高架","km":39,"ka":0.6},
+      {"id":"L610","from":"B6","to":"B10","name":"临空线","km":24,"ka":0.48},
+      {"id":"L1012","from":"B10","to":"B12","name":"机场东环","km":21,"ka":0.47},
+      {"id":"L1211","from":"B12","to":"B11","name":"算力一回","km":18,"ka":0.47},
+      {"id":"L118","from":"B11","to":"B8","name":"算力二回","km":22,"ka":0.47},
+      {"id":"L89","from":"B8","to":"B9","name":"南环双向线","km":44,"ka":0.57},
+      {"id":"L29","from":"B2","to":"B9","name":"江南线","km":24,"ka":0.55},
+      {"id":"L24","from":"B2","to":"B4","name":"临西线","km":23,"ka":0.6},
+      {"id":"L14","from":"B1","to":"B4","name":"湖西线","km":21,"ka":0.58},
+      {"id":"L34","from":"B3","to":"B4","name":"西北联络线","km":17,"ka":0.46},
+      {"id":"L35","from":"B3","to":"B5","name":"北中线","km":24,"ka":0.56},
+      {"id":"L45","from":"B4","to":"B5","name":"西中线","km":20,"ka":0.61},
+      {"id":"L512","from":"B5","to":"B12","name":"东中线","km":19,"ka":0.51},
+      {"id":"L612","from":"B6","to":"B12","name":"科东线","km":21,"ka":0.46},
+      {"id":"L812","from":"B8","to":"B12","name":"东南联络线","km":27,"ka":0.5},
+      {"id":"L713","from":"B7","to":"B13","name":"核心区联络线","km":7,"ka":0.85},
+      {"id":"L714","from":"B7","to":"B14","name":"西城备用线","km":11,"ka":0.85},
+      {"id":"L94","from":"B9","to":"B4","name":"南西联络线","km":26,"ka":0.48}
+    ],
+    "transformers": [
+      {"id":"T57","from":"B5","to":"B7","name":"金融城主变","mva":234,"r":0.003,"x":0.085},
+      {"id":"T813","from":"B8","to":"B13","name":"南环主变","mva":235,"r":0.003,"x":0.085},
+      {"id":"T414","from":"B4","to":"B14","name":"西环主变","mva":228,"r":0.003,"x":0.085}
+    ],
+    "couplers": [],
+    "generators": [
+      {"id":"G1","bus":"B1","name":"星湖燃机","type":"燃气","vm":1.02,"min":20,"max":240,"qmin":-108,"qmax":168,"ramp":6,"weight":0.38,"delay":3},
+      {"id":"G2","bus":"B2","name":"临江电厂","type":"火电","vm":1.025,"min":80,"max":307,"qmin":-138,"qmax":215,"ramp":2,"weight":0.32,"delay":6},
+      {"id":"G3","bus":"B6","name":"科创燃机","type":"燃气","vm":1.02,"min":20,"max":270,"qmin":-122,"qmax":189,"ramp":8,"weight":0.3,"delay":3}
+    ],
+    "sections": [
+      {"id":"CITY","name":"城市核心受入断面","limit":375,"terms":[{"edge":"T57","sign":1},{"edge":"T813","sign":1},{"edge":"T414","sign":1}]}
+    ],
+    "opened": ["L714:T","L713:T"],
+    "output": {"evening":{"G1":137,"G2":237,"G3":152},"night":{"G1":99,"G2":171,"G3":109},"peak":{"G1":149,"G2":258,"G3":166}}
+  },
+  "安澜": {
+    "name": "安澜",
+    "buses": [
+      {"id":"B1","name":"安江水电站","region":"安江水","kv":220,"demand":21,"critical":false},
+      {"id":"B2","name":"锦湾热电厂","region":"锦湾热","kv":220,"demand":29,"critical":false},
+      {"id":"B3","name":"锦屏变电站","region":"锦屏","kv":220,"demand":49,"critical":false},
+      {"id":"B4","name":"高新枢纽","region":"高新","kv":220,"demand":48,"critical":false},
+      {"id":"B5","name":"东部工业站","region":"东部工业","kv":220,"demand":32,"critical":false},
+      {"id":"B6","name":"峰谷燃机","region":"峰谷燃机","kv":220,"demand":17,"critical":false},
+      {"id":"B7","name":"临川钢铁","region":"临川钢铁","kv":110,"demand":157,"critical":true},
+      {"id":"B8","name":"精密制造区","region":"精密制造区","kv":110,"demand":143,"critical":true},
+      {"id":"B9","name":"曲江联络站","region":"曲江","kv":220,"demand":53,"critical":false},
+      {"id":"B10","name":"高新园区","region":"高新园区","kv":110,"demand":61,"critical":false},
+      {"id":"B11","name":"空分产业园","region":"空分产业园","kv":220,"demand":38,"critical":false}
+    ],
+    "lines": [
+      {"id":"L13","from":"B1","to":"B3","name":"江屏线","km":39,"ka":0.53},
+      {"id":"L14","from":"B1","to":"B4","name":"江新线","km":45,"ka":0.6},
+      {"id":"L24","from":"B2","to":"B4","name":"湾新线","km":28,"ka":0.73},
+      {"id":"L29","from":"B2","to":"B9","name":"湾曲线","km":38,"ka":0.6},
+      {"id":"L34","from":"B3","to":"B4","name":"屏新线","km":30,"ka":0.49},
+      {"id":"L36","from":"B3","to":"B6","name":"屏峰线","km":39,"ka":0.54},
+      {"id":"L45","from":"B4","to":"B5","name":"高东线","km":42,"ka":0.63},
+      {"id":"L65","from":"B6","to":"B5","name":"峰东线","km":32,"ka":0.61},
+      {"id":"L59","from":"B5","to":"B9","name":"工业南通道","km":49,"ka":0.63},
+      {"id":"L611","from":"B6","to":"B11","name":"空分北线","km":21,"ka":0.44},
+      {"id":"L511","from":"B5","to":"B11","name":"空分西线","km":22,"ka":0.42},
+      {"id":"L810","from":"B8","to":"B10","name":"制造园备用线","km":5,"ka":1.02}
+    ],
+    "transformers": [
+      {"id":"T410","from":"B4","to":"B10","name":"高新园主变","mva":266,"r":0.003,"x":0.064},
+      {"id":"T58","from":"B5","to":"B8","name":"精密园主变","mva":237,"r":0.003,"x":0.064},
+      {"id":"T117","from":"B11","to":"B7","name":"钢铁厂主变","mva":288,"r":0.003,"x":0.064}
+    ],
+    "couplers": [
+      {"id":"C78","from":"B7","to":"B8","name":"钢制母联"}
+    ],
+    "generators": [
+      {"id":"G1","bus":"B1","name":"安江水电站","type":"水电","vm":1.02,"min":30,"max":232,"qmin":-104,"qmax":162,"ramp":4,"weight":0.44,"delay":3},
+      {"id":"G2","bus":"B2","name":"锦湾热电厂","type":"热电联产","vm":1.024,"min":124,"max":375,"qmin":-169,"qmax":263,"ramp":2,"weight":0.26,"delay":6},
+      {"id":"G3","bus":"B6","name":"峰谷燃机","type":"燃气","vm":1.02,"min":18,"max":278,"qmin":-125,"qmax":195,"ramp":7,"weight":0.3,"delay":3}
+    ],
+    "sections": [
+      {"id":"WORKS","name":"工业园主变群","limit":438,"terms":[{"edge":"T410","sign":1},{"edge":"T58","sign":1},{"edge":"T117","sign":1}]}
+    ],
+    "opened": ["C78","L810:T"],
+    "output": {"evening":{"G1":152,"G2":273,"G3":149},"night":{"G1":109,"G2":197,"G3":107},"peak":{"G1":166,"G2":298,"G3":162}}
+  },
+  "南屿": {
+    "name": "南屿",
+    "buses": [
+      {"id":"B1","name":"青汐燃机","region":"青汐燃机","kv":220,"demand":25,"critical":false},
+      {"id":"B2","name":"屿西电厂","region":"屿西","kv":220,"demand":28,"critical":false},
+      {"id":"B3","name":"青浦变电站","region":"青浦","kv":220,"demand":64,"critical":false},
+      {"id":"B4","name":"海峡陆端站","region":"海峡陆端","kv":220,"demand":66,"critical":false},
+      {"id":"B5","name":"南湾登陆站","region":"南湾登陆","kv":220,"demand":46,"critical":false},
+      {"id":"B6","name":"白浪海上风场","region":"白浪海上","kv":220,"demand":18,"critical":false},
+      {"id":"B7","name":"群岛枢纽","region":"群岛","kv":220,"demand":39,"critical":false},
+      {"id":"B8","name":"南屿城区","region":"南屿","kv":110,"demand":101,"critical":true},
+      {"id":"B9","name":"蓝湾联络站","region":"蓝湾","kv":220,"demand":49,"critical":false},
+      {"id":"B10","name":"北湾登陆站","region":"北湾登陆","kv":220,"demand":48,"critical":false},
+      {"id":"B11","name":"海洋观测站","region":"海洋观测","kv":220,"demand":36,"critical":true},
+      {"id":"B12","name":"离岛医院","region":"离岛医院","kv":110,"demand":56,"critical":true},
+      {"id":"B13","name":"冷链港","region":"冷链港","kv":220,"demand":60,"critical":false}
+    ],
+    "lines": [
+      {"id":"L13","from":"B1","to":"B3","name":"青汐线","km":28,"ka":0.66},
+      {"id":"L12","from":"B1","to":"B2","name":"西海联络","km":37,"ka":0.56},
+      {"id":"L24","from":"B2","to":"B4","name":"屿峡线","km":42,"ka":0.75},
+      {"id":"L29","from":"B2","to":"B9","name":"屿蓝线","km":42,"ka":0.57},
+      {"id":"L34","from":"B3","to":"B4","name":"海峡环线","km":37,"ka":0.62},
+      {"id":"L94","from":"B9","to":"B4","name":"蓝峡线","km":31,"ka":0.7},
+      {"id":"L913","from":"B9","to":"B13","name":"冷链一回","km":36,"ka":0.62},
+      {"id":"L135","from":"B13","to":"B5","name":"南湾联络线","km":29,"ka":0.6},
+      {"id":"L45","from":"B4","to":"B5","name":"南湾海缆","km":39,"ka":0.72,"c":56,"r":0.026,"x":0.132},
+      {"id":"L310","from":"B3","to":"B10","name":"北湾海缆","km":43,"ka":0.7,"c":56,"r":0.026,"x":0.132},
+      {"id":"L610","from":"B6","to":"B10","name":"白浪海缆","km":33,"ka":0.57,"c":56,"r":0.026,"x":0.132},
+      {"id":"L107","from":"B10","to":"B7","name":"主岛海缆","km":38,"ka":0.84,"c":56,"r":0.026,"x":0.132},
+      {"id":"L711","from":"B7","to":"B11","name":"观测站专线","km":18,"ka":0.32},
+      {"id":"L812","from":"B8","to":"B12","name":"离岛电缆","km":9,"ka":0.82,"c":56,"r":0.026,"x":0.132},
+      {"id":"L57","from":"B5","to":"B7","name":"环岛备用海缆","km":44,"ka":0.85,"c":56,"r":0.026,"x":0.132}
+    ],
+    "transformers": [
+      {"id":"T78","from":"B7","to":"B8","name":"南屿主变","mva":320,"r":0.003,"x":0.061}
+    ],
+    "couplers": [],
+    "generators": [
+      {"id":"G1","bus":"B1","name":"青汐燃机","type":"燃气","vm":1.02,"min":25,"max":190,"qmin":-86,"qmax":133,"ramp":6,"weight":0.65,"delay":3},
+      {"id":"G2","bus":"B2","name":"屿西电厂","type":"火电","vm":1.023,"min":90,"max":345,"qmin":-155,"qmax":241,"ramp":3,"weight":0.35,"delay":6},
+      {"id":"G3","bus":"B6","name":"白浪海上风场","type":"风电","vm":1.027,"min":0,"max":254,"qmin":-114,"qmax":178,"ramp":5,"weight":0,"delay":3}
+    ],
+    "sections": [
+      {"id":"SEA","name":"两湾海峡断面","limit":298,"terms":[{"edge":"L310","sign":1},{"edge":"L45","sign":1},{"edge":"L135","sign":1}]}
+    ],
+    "opened": ["L57:T"],
+    "output": {"evening":{"G1":133,"G2":270,"G3":154},"night":{"G1":96,"G2":194,"G3":111},"peak":{"G1":145,"G2":294,"G3":168}}
+  },
+  "雪原": {
+    "name": "雪原",
+    "buses": [
+      {"id":"B1","name":"银峰光热站","region":"银峰光热","kv":220,"demand":27,"critical":false},
+      {"id":"B2","name":"雪峰电厂","region":"雪峰","kv":220,"demand":48,"critical":false},
+      {"id":"B3","name":"玉关汇集站","region":"玉关汇集","kv":220,"demand":56,"critical":false},
+      {"id":"B4","name":"天山北站","region":"天山北","kv":220,"demand":72,"critical":false},
+      {"id":"B5","name":"天山南站","region":"天山南","kv":220,"demand":85,"critical":false},
+      {"id":"B6","name":"冰河水电站","region":"冰河水","kv":220,"demand":31,"critical":false},
+      {"id":"B8","name":"银峡冶炼区","region":"银峡冶炼区","kv":220,"demand":187,"critical":true},
+      {"id":"B9","name":"冰湖联络站","region":"冰湖","kv":220,"demand":102,"critical":false}
+    ],
+    "lines": [
+      {"id":"L13","from":"B1","to":"B3","name":"银玉线","km":45,"ka":0.65},
+      {"id":"L23","from":"B2","to":"B3","name":"雪玉线","km":36,"ka":0.76},
+      {"id":"L26","from":"B2","to":"B6","name":"雪冰联络","km":44,"ka":0.52},
+      {"id":"L34","from":"B3","to":"B4","name":"天北外送线","km":82,"ka":0.71},
+      {"id":"L35","from":"B3","to":"B5","name":"天南外送线","km":75,"ka":0.76},
+      {"id":"L65","from":"B6","to":"B5","name":"冰南线","km":57,"ka":0.72},
+      {"id":"L45","from":"B4","to":"B5","name":"山口备用线","km":53,"ka":0.54},
+      {"id":"L49","from":"B4","to":"B9","name":"高原北通道","km":80,"ka":0.67},
+      {"id":"L58","from":"B5","to":"B8","name":"高原南通道","km":79,"ka":0.82},
+      {"id":"L89","from":"B8","to":"B9","name":"银湖线","km":57,"ka":0.8}
+    ],
+    "transformers": [],
+    "couplers": [],
+    "generators": [
+      {"id":"G1","bus":"B1","name":"银峰光热站","type":"光热","vm":1.025,"min":0,"max":252,"qmin":-113,"qmax":176,"ramp":4,"weight":0.12,"delay":3},
+      {"id":"G2","bus":"B2","name":"雪峰电厂","type":"火电","vm":1.025,"min":90,"max":369,"qmin":-166,"qmax":258,"ramp":2,"weight":0.32,"delay":6},
+      {"id":"G3","bus":"B6","name":"冰河水电站","type":"水电","vm":1.021,"min":32,"max":301,"qmin":-135,"qmax":211,"ramp":6,"weight":0.56,"delay":3}
+    ],
+    "sections": [
+      {"id":"RIDGE","name":"越岭外送断面","limit":635,"terms":[{"edge":"L34","sign":1},{"edge":"L35","sign":1},{"edge":"L65","sign":1}]}
+    ],
+    "opened": ["L45:T"],
+    "output": {"evening":{"G1":179,"G2":285,"G3":225},"night":{"G1":81,"G2":205,"G3":162},"peak":{"G1":208,"G2":311,"G3":245}}
+  },
+  "北辰": {
+    "name": "北辰",
+    "buses": [
+      {"id":"B1","name":"星河上库","region":"星河上库","kv":220,"demand":19,"critical":false},
+      {"id":"B2","name":"辰西热电厂","region":"辰西热","kv":220,"demand":24,"critical":false},
+      {"id":"B3","name":"上库升压站","region":"上库升压","kv":220,"demand":30,"critical":false},
+      {"id":"B4","name":"西原枢纽","region":"西原","kv":220,"demand":39,"critical":false},
+      {"id":"B5","name":"北辰枢纽","region":"北辰","kv":220,"demand":26,"critical":false},
+      {"id":"B6","name":"追风风场","region":"追风","kv":220,"demand":24,"critical":false},
+      {"id":"B7","name":"北辰新城","region":"北辰新城","kv":110,"demand":73,"critical":true},
+      {"id":"B8","name":"储能产业园","region":"储能产业园","kv":220,"demand":112,"critical":false},
+      {"id":"B9","name":"西原联络站","region":"西原","kv":220,"demand":58,"critical":false},
+      {"id":"B10","name":"金风变电站","region":"金风","kv":220,"demand":31,"critical":false},
+      {"id":"B11","name":"长风产业园","region":"长风产业园","kv":220,"demand":69,"critical":false},
+      {"id":"B12","name":"临东变电站","region":"临东","kv":220,"demand":34,"critical":false},
+      {"id":"B13","name":"东湖燃机","region":"东湖燃机","kv":220,"demand":31,"critical":false},
+      {"id":"B14","name":"临东城区","region":"临东","kv":110,"demand":69,"critical":true},
+      {"id":"B15","name":"星河下库","region":"星河下库","kv":220,"demand":19,"critical":false}
+    ],
+    "lines": [
+      {"id":"L13","from":"B1","to":"B3","name":"星升线","km":29,"ka":0.59},
+      {"id":"L154","from":"B15","to":"B4","name":"星西线","km":27,"ka":0.54},
+      {"id":"L115","from":"B1","to":"B15","name":"上下库联络线","km":34,"ka":0.43},
+      {"id":"L34","from":"B3","to":"B4","name":"升西线","km":36,"ka":0.55},
+      {"id":"L310","from":"B3","to":"B10","name":"升金线","km":45,"ka":0.44},
+      {"id":"L105","from":"B10","to":"B5","name":"金北线","km":25,"ka":0.51},
+      {"id":"L106","from":"B10","to":"B6","name":"金风线","km":40,"ka":0.48},
+      {"id":"L24","from":"B2","to":"B4","name":"辰西线","km":38,"ka":0.59},
+      {"id":"L29","from":"B2","to":"B9","name":"热西线","km":27,"ka":0.58},
+      {"id":"L45","from":"B4","to":"B5","name":"西北联络线","km":40,"ka":0.57},
+      {"id":"L513","from":"B5","to":"B13","name":"北湖线","km":33,"ka":0.5},
+      {"id":"L913","from":"B9","to":"B13","name":"原湖线","km":29,"ka":0.55},
+      {"id":"L138","from":"B13","to":"B8","name":"东湖专线","km":23,"ka":0.59},
+      {"id":"L512","from":"B5","to":"B12","name":"北东线","km":31,"ka":0.53},
+      {"id":"L612","from":"B6","to":"B12","name":"追风线","km":34,"ka":0.46},
+      {"id":"L812","from":"B8","to":"B12","name":"园东线","km":21,"ka":0.5},
+      {"id":"L811","from":"B8","to":"B11","name":"园区联络线","km":20,"ka":0.48},
+      {"id":"L1211","from":"B12","to":"B11","name":"东长一线","km":23,"ka":0.48},
+      {"id":"L714","from":"B7","to":"B14","name":"双城备用线","km":14,"ka":0.8}
+    ],
+    "transformers": [
+      {"id":"T127","from":"B12","to":"B7","name":"新城主变","mva":209,"r":0.003,"x":0.085},
+      {"id":"T614","from":"B6","to":"B14","name":"临东主变","mva":213,"r":0.003,"x":0.085}
+    ],
+    "couplers": [],
+    "generators": [
+      {"id":"G1","bus":"B1","name":"星河上库","type":"抽蓄发电","vm":1.02,"min":0,"max":194,"qmin":-87,"qmax":136,"ramp":10,"weight":0.38,"delay":3},
+      {"id":"G2","bus":"B2","name":"辰西热电厂","type":"热电联产","vm":1.025,"min":115,"max":306,"qmin":-138,"qmax":214,"ramp":2,"weight":0.12,"delay":6},
+      {"id":"G3","bus":"B6","name":"追风风场","type":"风电","vm":1.02,"min":0,"max":184,"qmin":-83,"qmax":129,"ramp":4,"weight":0,"delay":3},
+      {"id":"G4","bus":"B13","name":"东湖燃机","type":"燃气","vm":1.02,"min":32,"max":242,"qmin":-109,"qmax":169,"ramp":7,"weight":0.25,"delay":3},
+      {"id":"G5","bus":"B15","name":"星河下库","type":"抽蓄发电","vm":1.02,"min":0,"max":164,"qmin":-74,"qmax":115,"ramp":10,"weight":0.25,"delay":3}
+    ],
+    "sections": [
+      {"id":"FLEX","name":"调峰机群送出断面","limit":373,"terms":[{"edge":"L13","sign":1},{"edge":"L154","sign":1},{"edge":"L513","sign":1},{"edge":"L913","sign":-1}]}
+    ],
+    "opened": ["L714:T"],
+    "output": {"evening":{"G1":78,"G2":207,"G3":119,"G4":135,"G5":67},"night":{"G1":56,"G2":149,"G3":86,"G4":97,"G5":48},"peak":{"G1":85,"G2":226,"G3":130,"G4":147,"G5":73}}
+  }
+}

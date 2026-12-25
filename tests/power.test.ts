@@ -82,3 +82,41 @@ test('50k bus national grid solves interties and DC losses', () => {
   assert.ok(meters(g, view(), loss, config).warnings.some((v) => v.id === 'section:EAST'))
   assert.ok(Math.abs(r.p[g.edgeIndex.get('X40')!] - loss.p[g.edgeIndex.get('X40')!]) > 10)
 })
+
+test('each independent province has its own backbone and maps into the national system', () => {
+  const joint = demoGrid('union')
+  const nodes = new Set<number>()
+  const circuits = new Set<string>()
+  for (const [i, id] of [
+    'harbor',
+    'valley',
+    'plains',
+    'metro',
+    'works',
+    'isles',
+    'ridge',
+    'flex',
+  ].entries()) {
+    const g = demoGrid(id)
+    const pre = i ? 'A' + i + '-' : ''
+    nodes.add(g.main.buses.length)
+    circuits.add(
+      g.main.edges
+        .map((k) => g.edges[k].from + '-' + g.edges[k].to)
+        .sort()
+        .join(',')
+    )
+    assert.equal(g.profile.short, joint.model.areas[i].name)
+    for (const k of g.main.edges) {
+      const e = g.edges[k],
+        line = joint.edge(pre + e.id)
+      assert.deepEqual([line.kind, line.from, line.to], [e.kind, pre + e.from, pre + e.to])
+    }
+    for (const generator of g.model.generators)
+      assert.equal(joint.model.generators.find((u) => u.id === pre + generator.id)?.bus, pre + generator.bus)
+  }
+  assert.equal(nodes.size, 8)
+  assert.equal(circuits.size, 8)
+  assert.equal(joint.main.buses.length, 100)
+  assert.equal(joint.buses.filter((b) => b.kv === 1000).length, 8)
+})
