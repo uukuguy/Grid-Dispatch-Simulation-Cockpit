@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { demoGrid, checkModel, ModelSchema, SnapshotSchema } from '../engine/model'
 import { ACSolver, initialPhysical, DARK, UNVERIFIED } from '../engine/power'
+import { meters } from '../engine/instruments'
 import config from '../data/config.json'
 const close = (a: number, b: number, tol = 1e-5) => assert.ok(Math.abs(a - b) < tol, `${a} != ${b}`)
 test('initial model parameters, power balance and AC reference', () => {
@@ -68,9 +69,16 @@ test('50k bus national grid solves interties and DC losses', () => {
     r = solver.solve(s)
   assert.ok(r.valid, r.error)
   close(r.balance!, 0)
+  const view = () => ({ ...s, locked: {}, missing: {} })
+  const normal = meters(g, view(), r, config)
+  assert.equal(normal.warnings.length, 0)
+  assert.equal(r.dc.D10, 480)
+  assert.ok(Math.abs(normal.sections.find((v) => v.id === 'EAST')!.flow!) < 340)
   s.dc.D10.online = false
   const loss = solver.solve(s)
   assert.ok(loss.valid)
   close(loss.balance!, 0)
+  assert.equal(loss.dc.D10, 0)
+  assert.ok(meters(g, view(), loss, config).warnings.some((v) => v.id === 'section:EAST'))
   assert.ok(Math.abs(r.p[g.edgeIndex.get('X40')!] - loss.p[g.edgeIndex.get('X40')!]) > 10)
 })

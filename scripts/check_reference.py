@@ -23,7 +23,7 @@ pp.create_buses(net, len(buses), kv)
 slack = model["boundary"]
 pp.create_ext_grid(net, ids[slack["bus"]], vm_pu=slack["vm"])
 mw = np.array([b["demand"] for b in buses])
-pp.create_loads(net, list(range(len(buses))), mw, mw * 0.245)
+pp.create_loads(net, list(range(len(buses))), mw, mw * np.array([b.get("qRatio", 0.245) for b in buses]))
 for g in model["generators"]:
     pp.create_gen(net, ids[g["bus"]], 0, vm_pu=g["vm"], min_q_mvar=g["qmin"], max_q_mvar=g["qmax"])
 for link in model["dc"]:

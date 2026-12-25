@@ -1,3 +1,4 @@
+import { IntranetSource } from './connector'
 import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
 import websocket from '@fastify/websocket'
@@ -132,6 +133,17 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
     engine: 'NR-1.0',
     intranet: !!process.env.GRID_DATA_URL,
   }))
+  f.get('/api/data/status', async (req) => {
+    if (sessions.get(req)?.role !== 'admin') throw new RequestError('需要管理员权限', 403)
+    if (!process.env.GRID_DATA_URL)
+      return { configured: false, message: '未配置只读网关；当前为离线合成教学环境。' }
+    try {
+      new IntranetSource()
+    } catch {
+      throw new RequestError('只读网关配置不合法', 422)
+    }
+    return { configured: true, message: '已配置 HTTPS 只读网关；实际接通、历史映射和调度权限仍须独立校验。' }
+  })
   f.get('/api/models', (req) => call(sessions.get(req)!, { op: 'models' }))
   f.post('/api/scenarios/generate', (req) => call(sessions.get(req)!, { op: 'generate', data: req.body }))
   f.get('/api/episodes', (req) => call(sessions.get(req)!, { op: 'list' }))

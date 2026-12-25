@@ -227,7 +227,7 @@ export class ACSolver {
         const mw = grid.buses[i].demand * s.factor
         demand += mw
         specP[rep[i]] -= mw / base
-        specQ[rep[i]] -= (mw * 0.245) / base
+        specQ[rep[i]] -= (mw * (grid.buses[i].qRatio ?? 0.245)) / base
       }
     const loadQ = specQ.slice()
     const units = grid.model.generators.filter(

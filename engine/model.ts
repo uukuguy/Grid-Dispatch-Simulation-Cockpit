@@ -66,12 +66,24 @@ export const ModelSchema = z.object({
         region: z.string(),
         kv: positive,
         demand: z.number().nonnegative(),
+        qRatio: z.number().optional(),
         critical: z.boolean(),
       })
     )
     .min(2),
   lineParameters: z.object({ r: positive, x: positive, c: z.number().nonnegative() }),
-  lines: z.array(z.object({ ...branch, km: positive, ka: positive })).min(1),
+  lines: z
+    .array(
+      z.object({
+        ...branch,
+        km: positive,
+        ka: positive,
+        r: positive.optional(),
+        x: positive.optional(),
+        c: z.number().nonnegative().optional(),
+      })
+    )
+    .min(1),
   transformers: z.array(z.object({ ...branch, mva: positive, r: z.number().nonnegative(), x: positive })),
   couplers: z.array(z.object(branch)),
   generators: z
@@ -139,16 +151,26 @@ export function checkModel(model: Model, initial: Initial) {
       if ('km' in a) {
         controls.add(a.id + ':F')
         controls.add(a.id + ':T')
-      } else if (!('mva' in a)) controls.add(a.id)
+      } else if (!('mva' in a) && !('loss' in a)) controls.add(a.id)
     }
     if ('bus' in a && (!bus.has(a.bus) || a.max <= a.min || a.qmax <= a.qmin))
       throw Error('电源参数或母线无效 ' + a.id)
   }
+  for (const key of Object.keys(initial.output))
+    if (!model.generators.some((g) => g.id === key)) throw Error('未知初始机组 ' + key)
+  const sections = new Set<string>()
+  const observable = new Set([...model.lines, ...model.transformers, ...model.dc].map((a) => a.id))
   for (const dc of model.dc) if (dc.target > dc.limit) throw Error('直流计划超限 ' + dc.id)
-  for (const sec of model.sections)
-    for (const t of sec.terms)
-      if (![...model.lines, ...model.transformers, ...model.dc].some((a) => a.id === t.edge))
-        throw Error('断面映射缺失 ' + t.edge)
+  for (const sec of model.sections) {
+    if (
+      sections.has(sec.id) ||
+      all.has(sec.id) ||
+      new Set(sec.terms.map((t) => t.edge)).size !== sec.terms.length
+    )
+      throw Error('断面标识或组成重复 ' + sec.id)
+    sections.add(sec.id)
+    for (const t of sec.terms) if (!observable.has(t.edge)) throw Error('断面映射缺失 ' + t.edge)
+  }
   const buses = new Set([model.boundary.bus])
   for (const g of model.generators) {
     if (buses.has(g.bus)) throw Error('同母线存在多个调压源，须先等值 ' + g.id)
@@ -178,7 +200,8 @@ export function modelFor(p: Profile): Model {
       couplers: [],
       transformers: [],
       areas: provinces,
-      boundary: { ...m.boundary, bus: 'U0', min: -1900, max: 2450, qmin: -2200, qmax: 2200 },
+      version: 'CN-SYN-NATIONAL-1.1',
+      boundary: { ...m.boundary, bus: 'U6', min: -1900, max: 2450, qmin: -2200, qmax: 2200 },
     }
     const ties = [
       [6, 2],
@@ -269,6 +292,7 @@ export function modelFor(p: Profile): Model {
         to: 'U' + b,
         km: 130 + ((a + b) % 3) * 50,
         ka: 1.5,
+        c: 2.244, // Net charging after 78% equivalent shunt compensation on the synthetic UHV corridor.
       })
     large.dc = [
       {
@@ -305,13 +329,12 @@ export function modelFor(p: Profile): Model {
       },
       {
         id: 'EAST',
-        name: '云港受入断面',
-        limit: 900,
+        name: '云港交流受入断面',
+        limit: 340,
         terms: [
           { edge: 'X30', sign: 1 },
           { edge: 'X40', sign: 1 },
           { edge: 'X05', sign: -1 },
-          { edge: 'D10', sign: 1 },
         ],
       },
     ]
@@ -366,9 +389,9 @@ export class Grid {
       this.addEdge({
         ...l,
         kind: 'line',
-        r: (params.r * l.km) / zb,
-        x: (params.x * l.km) / zb,
-        charging: 2 * Math.PI * 50 * params.c * 1e-9 * l.km * zb,
+        r: ((l.r ?? params.r) * l.km) / zb,
+        x: ((l.x ?? params.x) * l.km) / zb,
+        charging: 2 * Math.PI * 50 * (l.c ?? params.c) * 1e-9 * l.km * zb,
         rate: l.ka * this.bus(l.from).kv * Math.sqrt(3),
         group: 'core',
       })
@@ -401,7 +424,12 @@ export class Grid {
     const [key, end] = id.split(':')
     const e = this.edge(key)
     if (e) return e.name + (end === 'F' ? ' · 首端' : end === 'T' ? ' · 末端' : '')
-    return this.bus(key)?.name ?? this.model.generators.find((g) => g.id === key)?.name ?? id
+    return (
+      this.bus(key)?.name ??
+      this.model.generators.find((g) => g.id === key)?.name ??
+      this.model.dc.find((d) => d.id === key)?.name ??
+      id
+    )
   }
   private addBus(b: Bus) {
     if (this.busIndex.has(b.id) || this.edgeIndex.has(b.id)) throw Error('重复母线 ' + b.id)
