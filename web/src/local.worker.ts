@@ -1,4 +1,5 @@
 import { Runtime, failure, type Listing, type Store, type RecordData } from '../../engine/runtime'
+import { exportLocal, mergeLocal } from '../../engine/portable'
 const memory = new Map<string, RecordData & { listing: Listing }>()
 const request = <T>(req: IDBRequest<T>) =>
   new Promise<T>((resolve, reject) => {
@@ -66,7 +67,13 @@ const engine = new Runtime(
 self.onmessage = async ({ data: { seq, request } }) => {
   try {
     await ready
-    const result = await engine.request({ role: 'local', id: 'local' }, request)
+    // These two operations only exist in the local Worker, never on the teaching service.
+    const result =
+      request.op === 'backup-local'
+        ? await exportLocal(store, request.id!)
+        : request.op === 'merge-local'
+          ? await mergeLocal(store, request.data)
+          : await engine.request({ role: 'local', id: 'local' }, request)
     self.postMessage({ result, seq }, { transfer: result instanceof ArrayBuffer ? [result] : [] })
   } catch (e) {
     postMessage({ seq, ...failure(e) })

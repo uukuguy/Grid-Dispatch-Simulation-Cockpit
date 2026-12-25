@@ -4,8 +4,8 @@ import os
 import sys
 from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
 from play_trial import open_harbor
+from playwright.sync_api import expect, sync_playwright
 
 target = sys.argv[1] if len(sys.argv) > 1 else "offline"
 out = Path(os.getenv("SHOTS", "var/navigation"))

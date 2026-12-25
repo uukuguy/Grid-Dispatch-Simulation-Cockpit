@@ -1,10 +1,11 @@
 """Exercise the nine emergency openings and play the southern islands through verified supply."""
 
 import json
-import sys
 import os
+import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+
+from playwright.sync_api import expect, sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else "offline"
 out = Path(os.environ.get("SHOTS", "var/crises"))
@@ -79,7 +80,7 @@ with sync_playwright() as pw:
             expect(page.locator("dialog")).to_have_count(0)
             expect(page.locator(".missionMain h2")).to_have_text(card["title"])
             expect(page.locator(".riskClock")).to_contain_text("0/" + str(card["orders"]))
-            expect(page.locator(".simClock strong")).to_have_text("19:30:%02d" % card["events"][0]["at"])
+            expect(page.locator(".simClock strong")).to_have_text(f"19:30:{card['events'][0]['at']:02d}")
             expect(page.locator(".planCard")).to_have_count(0)
             expect(page.get_by_role("button", name="开始运行", exact=True)).to_be_visible()
             assert not errors, errors

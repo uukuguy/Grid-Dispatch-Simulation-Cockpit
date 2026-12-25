@@ -1,11 +1,12 @@
 """Verify the real canvas, scope-specific dispatch controls and full-grid navigation."""
 
-import os
 import json
+import os
 import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+
 from play_trial import open_harbor
+from playwright.sync_api import expect, sync_playwright
 
 target = sys.argv[1] if len(sys.argv) > 1 else "offline"
 folder = Path(os.environ.get("SHOTS", "var/network"))
@@ -221,9 +222,13 @@ with sync_playwright() as p:
             assert not [u for u in requests if u != url and u.startswith(("http:", "https:", "file:"))]
         print(
             json.dumps(
-                dict(
-                    buses=50000, branches=59996, provinces=len(specialties), peak=len(common), errors=errors
-                )
+                {
+                    "buses": 50000,
+                    "branches": 59996,
+                    "provinces": len(specialties),
+                    "peak": len(common),
+                    "errors": errors,
+                }
             )
         )
     except Exception:

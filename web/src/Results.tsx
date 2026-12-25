@@ -25,7 +25,8 @@ import { Modal, Metric, Plot, IconButton, num, time, clock, nameOf } from './ui'
 import type { Listing } from '../../engine/runtime'
 import type { LogItem } from '../../engine/episode'
 import type { Report, Finding, Verdict } from '../../engine/evaluation'
-import { call } from './client'
+import { call, offline } from './client'
+import { LocalFiles } from './LocalFiles'
 import { priorityAlarms } from './ui'
 import { tierNames } from '../../engine/difficulty'
 import { Stars, Milestones } from './Milestones'
@@ -39,6 +40,9 @@ const status: Record<string, string> = {
   exception: '需复核',
 }
 export function Archive({ open, archive, o, busy, catalog }: DialogProps) {
+  const [transferring, working] = useState(false)
+  const [query, search] = useState('')
+  const [filter, choose] = useState('all')
   const [rows, set] = useState<Listing[]>(),
     [err, fail] = useState('')
   useEffect(() => {
@@ -46,18 +50,56 @@ export function Archive({ open, archive, o, busy, catalog }: DialogProps) {
       .then(set)
       .catch((e) => fail(e.message))
   }, [])
+  const visible = rows?.filter((e) => {
+    const closed = ['truncated', 'finished'].includes(e.phase)
+    return (
+      (filter === 'all' || (filter === 'finished' ? closed : !closed)) &&
+      [e.course, e.model, tierNames[e.tier ?? 'standard'], new Date(e.updated).toLocaleDateString('zh-CN')]
+        .join(' ')
+        .toLowerCase()
+        .includes(query.trim().toLowerCase())
+    )
+  })
   return (
-    <Modal title="复盘档案" kicker="SESSION ARCHIVE" close={() => open(null)} wide>
-      <p>
-        {catalog.persistent
-          ? '选择已结束的演练查看报告，或继续尚在进行的会话。'
-          : '当前浏览器未授权存储，退出页面后记录将丢失。'}
-      </p>
+    <Modal title="复盘档案" cls="records" kicker="SESSION ARCHIVE" close={() => open(null)} wide>
+      {offline ? (
+        <LocalFiles
+          rows={rows ?? []}
+          id={o.id}
+          persistent={catalog.persistent}
+          busy={busy || transferring}
+          working={working}
+          refresh={set}
+        />
+      ) : (
+        <p>班次由训练服务保存。选择已结束的演练查看报告，或继续尚在进行的会话。</p>
+      )}
+      <div className="historyTools">
+        <div role="group" aria-label="班次状态" className="radioSet">
+          {(['all', 'open', 'finished'] as const).map((f, i) => (
+            <button key={f} aria-pressed={filter === f} onClick={() => choose(f)}>
+              {['全部班次', '未交班', '已交班'][i]}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          value={query}
+          aria-label="查找班次"
+          placeholder="查找任务、电网、难度或日期"
+          onChange={(ev) => search(ev.currentTarget.value)}
+        />
+      </div>
       <div className="archive list">
-        {rows?.map((e) => {
+        {visible?.map((e) => {
           const end = ['truncated', 'finished'].includes(e.phase)
           return (
-            <button key={e.id} disabled={busy} onClick={() => archive(e.id, end)}>
+            <button
+              key={e.id}
+              disabled={busy || transferring}
+              data-shift={e.id}
+              onClick={() => archive(e.id, end)}
+            >
               <span className="archiveIcon">{end ? <Flag /> : e.parent ? <GitFork /> : <Timer />}</span>
               <div>
                 <strong>
@@ -83,7 +125,7 @@ export function Archive({ open, archive, o, busy, catalog }: DialogProps) {
           )
         })}
       </div>
-      {!rows?.length && <Empty text={err || '暂无存档'} />}
+      {!visible?.length && <Empty text={err || (rows?.length ? '没有匹配的班次' : '暂无存档')} />}
     </Modal>
   )
 }

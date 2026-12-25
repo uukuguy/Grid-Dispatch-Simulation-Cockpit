@@ -1,0 +1,98 @@
+.localFiles {
+  background: linear-gradient(110deg, #12323d, #112433);
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #325769;
+}
+.saveState,
+.saveControls,
+.historyTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.saveState > svg {
+  width: 25px;
+  color: var(--mint);
+  flex: none;
+}
+.saveState strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.saveState span {
+  color: #bae1e2;
+  font-size: 13px;
+}
+.saveControls {
+  margin-left: auto;
+  gap: 9px;
+}
+.saveControls .secondary {
+  font-size: 13px;
+  padding: 10px 12px;
+}
+.records .localFiles p {
+  color: #a9becd;
+  line-height: 1.5;
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+.historyTools {
+  margin-top: 18px;
+  justify-content: space-between;
+}
+.historyTools > input {
+  width: min(265px, 45%);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.historyTools .radioSet button {
+  padding: 8px 14px;
+}
+.records .archive button .practiceStars {
+  display: inline-flex;
+}
+@media (max-width: 690px) {
+  .records .localFiles {
+    padding: 12px;
+  }
+  .saveState,
+  .historyTools {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .saveControls,
+  .historyTools .radioSet,
+  .historyTools > input {
+    width: 100%;
+    margin-left: 0;
+  }
+  .saveControls .secondary,
+  .historyTools .radioSet button {
+    flex: 1 0 auto;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .records .archive.list > button {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 5px;
+    padding: 12px 0;
+    white-space: normal;
+    font-size: 13px;
+  }
+  .records .archive.list > button > span {
+    display: none;
+  }
+  .records .archive.list > button > div:nth-child(3) {
+    text-align: right;
+  }
+  .records .archive button small {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .records .archive strong small {
+    margin-left: 3px;
+  }
+}

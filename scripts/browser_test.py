@@ -4,8 +4,9 @@ import argparse
 import json
 import os
 from pathlib import Path
-from playwright.sync_api import expect, sync_playwright
+
 from play_trial import open_harbor
+from playwright.sync_api import expect, sync_playwright
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -142,7 +143,7 @@ with sync_playwright() as pw:
         btn("单线图")
         snap("08-wiring")
         if args.extended:
-            btn("单令模式")
+            expect(page.locator(".agcLink").first).to_be_visible()
             click(".agcLink")
             expect(page.locator(".modal")).to_contain_text("简化 AGC")
             btn("投入 AGC")

@@ -1,9 +1,10 @@
 """Play the same course with different clocks, fault scripts and mastery budgets."""
 
-import sys
 import os
+import sys
 from pathlib import Path
-from playwright.sync_api import sync_playwright, expect
+
+from playwright.sync_api import expect, sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else "offline"
 out = Path(os.getenv("SHOTS", "var/tier"))

@@ -202,7 +202,7 @@ export class Episode {
     this.result = this.solver.solve(this.s.physical)
     this.mark(args[0], args[1], args[2], true, args[3], args[4])
   }
-  command(input: Command, actor = '本地学员') {
+  command(input: Command, actor = '本地学员', wall = new Date().toISOString()) {
     const c = CommandSchema.parse(input)
     const prior = this.receipts.get(c.id)
     if (prior) {
@@ -216,7 +216,7 @@ export class Episode {
     const receipt: Receipt = {
       command: c,
       actor,
-      wall: new Date().toISOString(),
+      wall,
       at: s.t,
       due: null,
       effective: null,
