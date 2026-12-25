@@ -19,14 +19,15 @@ test('HTTP, WS, review permissions, restart and immutable exam branch', async (t
   const init = await get('models', ''),
     alice = 'tide=' + init.cookies[0].value
   const bob = 'tide=' + (await get('models', '')).cookies[0].value
-  const teacher =
+  const signIn = async () =>
     'tide=' +
     (
       await post('login', '', {
         role: 'instructor',
         key: readFileSync(resolve(dir, 'instructor.key'), 'utf8'),
       })
-    ).cookies.at(-1)!.value
+    ).cookies.find((c) => c.name === 'tide')!.value
+  let teacher = await signIn()
   const opts = {
     options: { model: 'lab', mode: 'exam' },
     director: {
@@ -86,6 +87,8 @@ test('HTTP, WS, review permissions, restart and immutable exam branch', async (t
   await f.close()
   f = await app(dir)
   await f.ready()
+  assert.equal((await get(base + 'truth', teacher)).statusCode, 403)
+  teacher = await signIn()
   const restored = await get(base + 'observation', alice)
   assert.equal(restored.json().pending.length, 1)
   await post(base + 'advance', teacher, { seconds: 10 })
@@ -109,4 +112,37 @@ test('HTTP, WS, review permissions, restart and immutable exam branch', async (t
   assert.equal((await post(base + 'review', alice, decision)).statusCode, 403)
   assert.equal((await post(base + 'review', teacher, decision)).json()[0].original, '无法判定')
   assert.deepEqual((await get(base + 'evaluation', alice)).json().scores, report.scores)
+})
+test('leaving an instructor shift restores the original learner and revokes the grant', async (t) => {
+  const dir = mkdtempSync('/tmp/tide-shift-')
+  const f = await app(dir)
+  t.after(() => f.close())
+  const init = await f.inject({ url: '/api/models' })
+  const cookie = 'tide=' + init.cookies[0].value
+  const actor = init.json().actor
+  const created = await f.inject({
+    method: 'POST',
+    url: '/api/episodes',
+    headers: { cookie },
+    payload: { options: { model: 'lab' } },
+  })
+  const path = '/api/episodes/' + created.json().id + '/'
+  const enter = await f.inject({
+    method: 'POST',
+    url: '/api/login',
+    headers: { cookie },
+    payload: { role: 'instructor', key: readFileSync(resolve(dir, 'instructor.key'), 'utf8') },
+  })
+  const auth = enter.cookies.map((c) => c.name + '=' + c.value).join('; ')
+  assert.equal((await f.inject({ url: path + 'truth', headers: { cookie: auth } })).statusCode, 200)
+  const exit = await f.inject({
+    method: 'POST',
+    url: '/api/login',
+    headers: { cookie: auth },
+    payload: { role: 'learner' },
+  })
+  assert.deepEqual(exit.json(), actor)
+  const returned = 'tide=' + exit.cookies.find((c) => c.name === 'tide')!.value
+  assert.equal((await f.inject({ url: path + 'observation', headers: { cookie: returned } })).statusCode, 200)
+  assert.equal((await f.inject({ url: path + 'truth', headers: { cookie: auth } })).statusCode, 403)
 })

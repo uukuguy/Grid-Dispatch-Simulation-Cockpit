@@ -30,7 +30,20 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
   }
   await f.register(cookie, { secret: secret(dir, 'sessions') })
   await f.register(websocket, { options: { maxPayload: 1024 } })
-  const clients = new Map<WebSocket, string>()
+  // Instructor and admin grants last one shift or until logout/restart.
+  // The signed learner cookie is retained separately for returning to training.
+  const clients = new Map<WebSocket, { episode: string; session: string }>()
+  const grants = new Map<string, NodeJS.Timeout>()
+  function revoke(session: string) {
+    clearTimeout(grants.get(session))
+    grants.delete(session)
+    for (const [socket, item] of clients)
+      if (item.session === session) {
+        clients.delete(socket)
+        socket.close(1008)
+      }
+  }
+  const privileged = (actor: Actor) => actor.role === 'instructor' || actor.role === 'admin'
   const worker = new Worker(new URL('./entry.mjs', import.meta.url), {
     workerData: { path: resolve(dir, 'tidal.db') },
   })
@@ -57,8 +70,8 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
             classification: obs.summary.error || 'solved',
           })
         )
-      for (const [c, id] of clients)
-        if (id === obs.id && c.readyState === 1) {
+      for (const [c, stream] of clients)
+        if (stream.episode === obs.id && c.readyState === 1) {
           if (c.bufferedAmount > 2_000_000) c.close(1013)
           else c.send(JSON.stringify(obs))
         }
@@ -82,6 +95,8 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
     for (const c of clients.keys()) c.close(1011)
   })
   f.addHook('onClose', async () => {
+    for (const grant of grants.values()) clearTimeout(grant)
+    grants.clear()
     await worker.terminate()
   })
   const sessions = new WeakMap<object, Actor>()
@@ -93,6 +108,16 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
     secure: process.env.GRID_SECURE_COOKIE === '1',
     maxAge: 86400 * 30,
   }
+  const learner = (): Actor => ({ id: 'S-' + randomBytes(9).toString('hex'), role: 'learner' })
+  function identity(req: import('fastify').FastifyRequest, key: string): Actor | undefined {
+    const packed = req.cookies[key]
+    if (!packed) return
+    const signed = req.unsignCookie(packed)
+    if (!signed.valid || !signed.value) return
+    const actor = JSON.parse(signed.value) as Actor
+    if (actor.role === 'learner' || (key === 'tide' && privileged(actor) && grants.has(actor.id)))
+      return actor
+  }
   f.addHook('onRequest', async (req, rep) => {
     if (!req.url.startsWith('/api/')) return
     rep.header('cache-control', 'no-store')
@@ -103,13 +128,11 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
       (origin === 'null' || !/^https?:\/\//.test(origin) || new URL(origin).host !== req.headers.host)
     )
       throw new RequestError('仅允许同源请求', 403)
-    const raw = req.cookies.tide
-    const signed = raw && req.unsignCookie(raw)
-    let actor: Actor
-    if (signed && signed.valid && signed.value) actor = JSON.parse(signed.value)
-    else {
-      actor = { id: 'S-' + randomBytes(9).toString('hex'), role: 'learner' }
-      rep.setCookie('tide', JSON.stringify(actor), opts)
+    let actor = identity(req, 'tide')
+    if (!actor) {
+      actor = identity(req, 'tide-return') ?? learner()
+      if (req.cookies['tide-return']) rep.clearCookie('tide-return', { path: '/' })
+      if (req.url !== '/api/login') rep.setCookie('tide', JSON.stringify(actor), opts)
     }
     sessions.set(req, actor)
   })
@@ -125,9 +148,18 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
       ((role !== 'instructor' && role !== 'admin') || typeof key !== 'string' || !equal(key, keys[role]))
     )
       throw new RequestError('身份或访问密钥无效', 403)
-    // A new session at each privilege boundary leaves no inherited privileged history.
+    const current = sessions.get(req)!
+    const original = privileged(current) ? (identity(req, 'tide-return') ?? learner()) : current
+    if (privileged(current)) revoke(current.id)
+    if (role === 'learner') {
+      rep.clearCookie('tide-return', { path: '/' })
+      rep.setCookie('tide', JSON.stringify(original), opts)
+      return original
+    }
     const actor: Actor = { id: 'S-' + randomBytes(9).toString('hex'), role }
-    rep.setCookie('tide', JSON.stringify(actor), opts)
+    grants.set(actor.id, setTimeout(() => revoke(actor.id), 8 * 60 * 60 * 1000).unref())
+    rep.setCookie('tide-return', JSON.stringify(original), opts)
+    rep.setCookie('tide', JSON.stringify(actor), { ...opts, maxAge: 8 * 60 * 60 })
     return actor
   })
   f.get('/api/health', async () => ({
@@ -197,10 +229,12 @@ export async function app(dir = resolve(process.env.GRID_HOME ?? 'var')) {
     const id = (req.params as { id: string }).id
     socket.on('close', () => clients.delete(socket))
     socket.on('error', () => clients.delete(socket))
-    call(sessions.get(req)!, { op: 'observation', id })
+    const actor = sessions.get(req)!
+    call(actor, { op: 'observation', id })
       .then((result) => {
         if (socket.readyState !== 1) return
-        clients.set(socket, id)
+        if (privileged(actor) && !grants.has(actor.id)) return socket.close(1008)
+        clients.set(socket, { episode: id, session: actor.id })
         socket.send(JSON.stringify(result as Observation))
       })
       .catch(() => socket.close(1008))
