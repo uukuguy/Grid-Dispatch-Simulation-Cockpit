@@ -52,7 +52,7 @@ with sync_playwright() as pw:
         expect(page.locator(".course.pick")).to_have_attribute("data-course", "support-ridge")
         resize(1280, 720)
         shot("shared")
-        page.locator(".alertEntry").click()
+        btn("应急挑战")
         expect(page.locator(".crisisCards button")).to_have_count(9)
         images = page.locator(".crisisCards button > img")
         expect(images).to_have_count(9)
@@ -71,7 +71,7 @@ with sync_playwright() as pw:
         cards = json.loads(Path("data/incidents.json").read_text())
         for n, card in enumerate(cards):
             if n:
-                page.locator(".crisisNav").click()
+                btn("演练中心")
             page.locator('[data-incident="' + card["id"] + '"]').click()
             page.get_by_label("挑战局号").fill("20261224")
             btn("接管现场")

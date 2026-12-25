@@ -70,9 +70,8 @@ import {
 import { call, offline } from './client'
 import { Range } from './Inspector'
 import { Oscillations } from './Oscillations'
-import { Library } from './Library'
-import { Emergency } from './Emergency'
-import { ProgramEditor } from './ProgramEditor'
+import { TrainingCenter } from './TrainingCenter'
+import { QuickSwitch } from './QuickSwitch'
 import { Dispatch } from './Dispatch'
 import { canDispatch } from '../../engine/authority'
 import { Teacher, Identity } from './Teacher'
@@ -342,11 +341,6 @@ function Guide({ o, area, open, run, busy, replay }: DialogProps) {
           {o.course.goal}
         </span>
       </div>
-      {o.mode === 'practice' && !replay && (
-        <button className="programLink" onClick={() => open('program')}>
-          故障编排 <ArrowRight size={14} />
-        </button>
-      )}
       {o.mission && <Milestones goal={o.mission} />}
       {o.hint && (
         <details className="mentor">
@@ -366,9 +360,11 @@ function Guide({ o, area, open, run, busy, replay }: DialogProps) {
         合成工况，仅作准静态稳态教学。恢复可行性未验证。
       </div>
       <div className="modalFoot">
-        <button className="secondary" onClick={() => open('library')}>
-          切换任务
-        </button>
+        {!replay && o.mode === 'practice' && o.phase === 'paused' && (
+          <button className="secondary" onClick={() => open(null)}>
+            保持暂停
+          </button>
+        )}
         <button
           className="primary"
           disabled={busy}
@@ -446,11 +442,9 @@ export function Dialogs(p: DialogProps) {
     case 'agc':
       return <AGCPanel {...p} />
     case 'library':
-      return <Library {...p} />
-    case 'program':
-      return <ProgramEditor {...p} />
-    case 'emergency':
-      return <Emergency {...p} />
+      return <TrainingCenter {...p} />
+    case 'quick':
+      return o.mode === 'practice' && !p.replay ? <QuickSwitch {...p} /> : null
     case 'guide':
       return <Guide {...p} />
     case 'limits':

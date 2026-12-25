@@ -35,7 +35,7 @@ with sync_playwright() as pw:
 
     try:
         page.goto(url)
-        btn("任务简报")
+        btn("演练中心")
         btn("故障编排")
         first = page.get_by_role("group", name="事件 1")
         first.get_by_label("调度对象").select_option("L24")

@@ -177,7 +177,7 @@ nav button.dispatchNav {
   nav button.dispatchNav {
     display: none;
   }
-  .topbar .modelChoice {
+  .topbar .gridIdentity {
     font-size: 13px;
   }
 }

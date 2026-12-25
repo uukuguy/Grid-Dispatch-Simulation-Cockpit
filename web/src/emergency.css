@@ -1,30 +1,3 @@
-.topbar nav .crisisNav {
-  color: #ffb989;
-}
-.topbar nav .crisisNav:hover {
-  color: #ffd6a8;
-}
-.topbar nav .crisisNav svg {
-  color: #ff8655;
-  fill: #ff8c5930;
-}
-.library .alertEntry {
-  width: 100%;
-  background: linear-gradient(105deg, #472a2d, #261f2c);
-  padding: 12px 14px;
-  justify-content: start;
-  gap: 11px;
-  font-size: 15px;
-  border: 1px solid #755047;
-  border-radius: 7px;
-  margin-top: 13px;
-  color: #ffd4b5;
-}
-.library .alertEntry:hover {
-  border-color: #f49a65;
-}
-.alertEntry svg,
-.crisisTop svg,
 .crisisRadio svg,
 .crisisLimits svg,
 .successGoal svg,
@@ -34,10 +7,6 @@
   height: 16px;
   color: #ffa36e;
   flex: none;
-}
-.alertEntry small {
-  margin-left: auto;
-  color: #eabb98;
 }
 .modal.emergency {
   width: min(1170px, 96vw);
@@ -51,7 +20,6 @@
 .crisisRadio,
 .crisisSeed,
 .crisisCards button > div,
-.emergency .modalFoot > small,
 .successGoal,
 .crisisLimits > div {
   display: flex;
@@ -63,12 +31,6 @@
   justify-content: space-between;
   margin-bottom: 16px;
   font-size: 13px;
-}
-.crisisTop button {
-  color: #97caff;
-}
-.crisisTop svg {
-  color: inherit;
 }
 .crisisTop span {
   margin-right: auto;
@@ -261,22 +223,6 @@
 .crisisSeed svg {
   color: inherit;
 }
-.emergency .modalFoot > div {
-  margin-left: auto;
-  text-align: right;
-  display: grid;
-  gap: 3px;
-}
-.emergency .modalFoot > div small {
-  font-size: 12px;
-}
-.emergency .modalFoot .primary {
-  min-width: 164px;
-}
-.emergency .modalFoot > small {
-  margin-right: auto;
-  font-size: 12px;
-}
 .controlDeck .mission.timed {
   gap: 2px;
 }
@@ -312,9 +258,6 @@
 .riskClock.spent {
   color: #ff887c;
 }
-.mission .nextCrisis {
-  color: #ffbb8c;
-}
 .riskRules {
   border: 1px solid #384759;
   background: #182534;
@@ -331,14 +274,8 @@
   .topbar nav {
     gap: 9px;
   }
-  .topbar nav .crisisNav {
-    gap: 5px;
-  }
 }
 @media (max-width: 1080px) {
-  .topbar nav .crisisNav {
-    display: none;
-  }
   .crisisLayout {
     grid-template-columns: minmax(0, 1.9fr) 284px;
     gap: 11px;
@@ -358,10 +295,6 @@
   .emergency .modalHead {
     margin-bottom: 8px;
     padding-bottom: 8px;
-  }
-  .emergency .modalFoot {
-    padding-top: 11px;
-    margin-top: 12px;
   }
   .crisisTop {
     margin-bottom: 11px;
@@ -384,11 +317,6 @@
   .controlDeck .mission.timed {
     gap: 1px;
   }
-  .library .alertEntry {
-    margin-top: 9px;
-    font-size: 14px;
-    padding: 9px;
-  }
 }
 @media (max-width: 900px) {
   .crisisLayout {
@@ -401,28 +329,14 @@
   .crisisCards strong {
     font-size: 16px;
   }
-  .crisisTop span,
-  .emergency .modalFoot > small {
+  .crisisTop span {
     display: none;
   }
   .emergency .modalBody {
     padding: 15px;
   }
-  .emergency .modalFoot {
-    position: sticky;
-    bottom: 0;
-    margin: 10px -15px -15px;
-    padding: 12px 15px;
-    background: #0d1c2af9;
-    z-index: 1;
-  }
   .crisisBrief {
     gap: 7px;
-  }
-  .library .alertEntry {
-    margin-top: 8px;
-    font-size: 13px;
-    padding: 8px;
   }
 }
 @media (max-width: 790px) and (min-height: 540px) {
@@ -469,16 +383,6 @@
   }
   .crisisLimits small,
   .crisisRadio,
-  .emergency .modalFoot > div small {
-    font-size: 11px;
-  }
-  .emergency .modalFoot .primary {
-    min-width: 125px;
-    padding-inline: 10px;
-  }
-  .emergency .modalFoot > div b {
-    font-size: 12px;
-  }
   .successGoal {
     font-size: 12px;
     padding: 8px 10px;
@@ -534,10 +438,6 @@
   }
   .library .deskPath {
     display: none;
-  }
-  .library .modalFoot {
-    margin-top: 7px;
-    padding-top: 7px;
   }
   .library .subjectSwitch button {
     padding-block: 4px;

@@ -165,6 +165,7 @@ export function IconButton({
 export function Modal({
   title,
   kicker,
+  tools,
   close,
   children,
   wide = false,
@@ -172,6 +173,7 @@ export function Modal({
 }: {
   title: string
   kicker?: string
+  tools?: ReactNode
   close: () => void
   children: ReactNode
   wide?: boolean
@@ -190,6 +192,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      aria-label={title}
       className={'modal ' + (wide ? 'wide ' : '') + cls}
       onCancel={(ev) => {
         ev.preventDefault()
@@ -205,6 +208,7 @@ export function Modal({
             {kicker && <small className="eyebrow">{kicker}</small>}
             <h2>{title}</h2>
           </div>
+          {tools}
           <IconButton title="关闭" onClick={close}>
             <X />
           </IconButton>
@@ -385,8 +389,7 @@ export type Panel =
   | 'waves'
   | 'dispatch'
   | 'library'
-  | 'emergency'
-  | 'program'
+  | 'quick'
   | 'archive'
   | 'guide'
   | 'search'

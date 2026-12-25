@@ -26,11 +26,27 @@
   gap: 5px;
   width: 100%;
   padding: 16px 18px 18px;
-  background:
-    linear-gradient(100deg, #103145 0%, #113347de 30%, #102b3722 91%),
-    var(--atlas) right center / 70% auto no-repeat #0f2436;
+  isolation: isolate;
+  background: #0f2436;
   border: 1px solid #47637b;
   border-radius: 10px;
+}
+.nationalRoute img,
+.nationalRoute::after {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 70%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: -2;
+}
+.nationalRoute::after {
+  content: '';
+  width: 100%;
+  background: linear-gradient(100deg, #103145 0%, #113347de 30%, #102b3722 91%);
+  z-index: -1;
 }
 .nationalRoute b {
   font-size: 21px;
@@ -257,21 +273,6 @@
   width: 100%;
   font-size: 13px;
 }
-.library .modalFoot {
-  padding-top: 13px;
-  margin-top: 16px;
-}
-.chosenTask {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-left: auto;
-  font-size: 13px;
-}
-.trialInfo {
-  margin-right: auto;
-  font-size: 12px;
-}
 .practiceStars,
 .course .practiceStars {
   display: inline-flex;
@@ -440,10 +441,6 @@
     padding: 7px 10px;
     min-height: 55px;
   }
-  .library .modalFoot {
-    padding-top: 10px;
-    margin-top: 11px;
-  }
   .deskGrid .desk small {
     font-size: 11px;
   }
@@ -487,14 +484,6 @@
   .library .substation button {
     padding-block: 6px;
   }
-  .library .modalFoot {
-    position: sticky;
-    bottom: 0;
-    margin: 14px -14px -15px;
-    background: #101d2af7;
-    padding: 12px 14px;
-    z-index: 1;
-  }
   .library .modalBody {
     padding: 15px;
   }
@@ -512,7 +501,6 @@
   .library .academy {
     gap: 15px;
   }
-  .library .trialInfo,
   .library .deskPath {
     display: none;
   }
@@ -555,12 +543,6 @@
   }
   .library .trainingOptions label:first-child {
     grid-column: 1/-1;
-  }
-  .library .chosenTask {
-    margin-left: 0;
-    margin-right: auto;
-    display: grid;
-    gap: 2px;
   }
   .library .curriculum h3 {
     font-size: 17px;
@@ -636,12 +618,6 @@
   .library .academyOptions {
     padding-top: 9px;
     margin-top: auto;
-  }
-  .library .modalFoot {
-    bottom: 0;
-    position: sticky;
-    background: #101d2af8;
-    z-index: 2;
   }
 }
 @media (max-width: 560px) {

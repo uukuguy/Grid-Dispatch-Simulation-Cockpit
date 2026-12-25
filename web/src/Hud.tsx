@@ -8,12 +8,10 @@ import {
   BookOpen,
   BookOpenCheck,
   ChartNoAxesCombined,
-  ChevronDown,
   CircleGauge,
   CircleHelp,
   Cpu,
   Flag,
-  Flame,
   Focus,
   Fullscreen,
   Gamepad2,
@@ -77,33 +75,25 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
   return (
     <header className="topbar">
       <Brand />
-      <button className="modelChoice" onClick={() => open('library')}>
-        <span>{o.profile.name}</span>
-        <ChevronDown />
-      </button>
-      <nav>
+      <div className="gridIdentity" title={o.profile.name + ' · ' + o.authority.label}>
+        <strong>{o.profile.name}</strong>
+        <span>
+          {o.authority.label} · {num(o.profile.buses, 0)} 母线
+        </span>
+      </div>
+      <nav aria-label="主导航">
         <button
           className={replay ? '' : 'active'}
-          onClick={() => {
-            if (replay) leave()
-            else open('guide')
-          }}
+          aria-current={replay ? undefined : 'page'}
+          disabled={!replay}
+          onClick={leave}
         >
           <LayoutDashboard />
           调度驾驶舱
         </button>
-        <button onClick={() => open('library')}>
+        <button onClick={() => open('library')} aria-haspopup="dialog" title="选择席位、应急挑战或编排故障">
           <Gamepad2 />
           演练中心
-        </button>
-        <button
-          aria-label="应急挑战"
-          className="crisisNav"
-          onClick={() => open('emergency')}
-          title="直接接管故障现场"
-        >
-          <Flame />
-          应急挑战
         </button>
         <button
           className="waveNav"

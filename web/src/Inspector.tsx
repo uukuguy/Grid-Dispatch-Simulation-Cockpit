@@ -482,11 +482,7 @@ export function Inspector({
                   ? '国调任务 · ' + (assist ? assist.name + '协同' : '跨省通道')
                   : parent + '任务'}
             </span>
-            {budget && !drillDown ? (
-              <button className="nextCrisis" onClick={() => open('emergency')}>
-                应急挑战 <ChevronRight />
-              </button>
-            ) : allowTask ? (
+            {allowTask ? (
               <button
                 className="changeDesk"
                 title={'另开' + local.region.name + '省调演练'}
@@ -494,11 +490,16 @@ export function Inspector({
               >
                 {local.region.name}省调任务 <ChevronRight />
               </button>
-            ) : (
-              <button onClick={() => open('library')} title="切换演练">
-                切换演练 <ChevronRight />
+            ) : !replay && o.mode === 'practice' ? (
+              <button
+                className="quickEntry"
+                aria-haspopup="dialog"
+                onClick={() => open('quick')}
+                title={'只切换' + parent + '任务，保留难度与电网范围'}
+              >
+                切换任务 <ChevronRight />
               </button>
-            )}
+            ) : null}
           </div>
           <div className="missionMain">
             <h2>{o.course.title}</h2>

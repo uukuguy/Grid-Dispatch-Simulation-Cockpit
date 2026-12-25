@@ -233,7 +233,7 @@ function App() {
   const plans = usePlans(o, !!past || ended || !up || o?.phase === 'exception', () => run('pause'))
   function open(p: Panel) {
     if (
-      (p === 'waves' || p === 'program' || p === 'emergency' || p === 'guide') &&
+      (p === 'waves' || p === 'library' || p === 'quick' || p === 'guide') &&
       !past &&
       live?.phase === 'running' &&
       live.canPause
@@ -265,10 +265,9 @@ function App() {
   }
   function provinceTask(index: number) {
     if (!o?.areas[index] || past || (o.mode === 'exam' && !ended)) return
+    open('library')
     setLibraryDesk(places[o.areas[index].name].model)
-    setReplaying(false)
     setMobile(false)
-    setPanel('library')
   }
   function select(raw: string, focus = true) {
     if (!o) return

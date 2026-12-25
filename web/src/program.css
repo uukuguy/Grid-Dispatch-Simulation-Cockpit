@@ -1,12 +1,7 @@
-.programLink,
 .programPlus button {
   color: var(--mint);
   font-size: 13px;
   gap: 6px;
-}
-.programLink {
-  margin: 4px 0 0;
-  padding: 7px 0;
 }
 .programName,
 .programPlus,
@@ -127,15 +122,6 @@
 .programPlus button {
   padding: 5px 0;
 }
-.composer .modalFoot {
-  position: sticky;
-  bottom: 0;
-  background: #0e1e2c;
-  z-index: 2;
-}
-.composer .modalFoot small {
-  margin-left: auto;
-}
 @media (max-width: 820px) {
   .programRow {
     grid-template-columns: 24px repeat(3, minmax(0, 1fr)) 36px;
@@ -159,17 +145,6 @@
   }
   .programName {
     gap: 4px;
-  }
-  .composer .modalFoot small {
-    display: none;
-  }
-  .composer .modalFoot {
-    gap: 6px;
-    justify-content: space-between;
-  }
-  .composer .modalFoot button {
-    font-size: 12px;
-    padding: 8px;
   }
   .programRow {
     gap: 6px;
