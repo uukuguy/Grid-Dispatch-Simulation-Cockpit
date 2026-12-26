@@ -411,10 +411,10 @@ export function Oscillations({ o, open, area, view, motion, selected }: DialogPr
               <label>
                 <Activity />
                 <select aria-label="振荡观测范围" value={scope} onChange={(e) => setScope(e.target.value)}>
-                  <option value="national">国调 · 八省互联</option>
+                  <option value="national">总调度席 · 八区互联</option>
                   {snapshot.areas.map((a) => (
                     <option value={a.id} key={a.id}>
-                      {a.name}省调
+                      {a.name}区域调度席
                     </option>
                   ))}
                 </select>

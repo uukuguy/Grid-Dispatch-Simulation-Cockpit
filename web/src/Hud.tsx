@@ -170,18 +170,18 @@ export function Stats({ o, open, province }: { o: Live; open: (p: Panel) => void
   const stats = local
     ? [
         [Zap, scope + '负荷', local.demand, 'cyan', 'MW'],
-        [Activity, '省内出力', local.generation, 'mint', 'MW'],
-        [CircleGauge, '省内备用', local.reserve, 'violet', 'MW'],
+        [Activity, '区内出力', local.generation, 'mint', 'MW'],
+        [CircleGauge, '区内备用', local.reserve, 'violet', 'MW'],
         [
           PowerOff,
-          local.unknown ? '失供待核' : '省内失供',
+          local.unknown ? '失供待核' : '区内失供',
           local.unserved,
           local.unknown ? 'amber' : local.unserved ? 'red' : 'pale',
           'MW',
         ],
         [
           Radio,
-          flow == null || flow === 0 ? '省侧交换' : flow < 0 ? '省侧受入' : '省侧送出',
+          flow == null || flow === 0 ? '本区交换' : flow < 0 ? '本区受入' : '本区送出',
           flow == null ? null : Math.abs(flow),
           'cyan',
           'MW',
@@ -201,13 +201,13 @@ export function Stats({ o, open, province }: { o: Live; open: (p: Panel) => void
         [ChartNoAxesCombined, '最高负载率', m.peak, toneFor(m.peak), '%'],
       ]
   return (
-    <div className="stats" aria-label={scope ? scope + '省网量测' : '系统量测'}>
+    <div className="stats" aria-label={scope ? scope + '电网量测' : '系统量测'}>
       {stats.map(([I, label, value, tone, unit]) => {
         const Icon = I as typeof Activity
         return (
           <button
             key={String(label)}
-            title={local ? '查看' + scope + '省网量测与相邻通道' : '查看全网趋势'}
+            title={local ? '查看' + scope + '电网量测与相邻通道' : '查看全网趋势'}
             onClick={() => open(local ? 'territory' : 'chart')}
             className={'stat ' + tone}
           >

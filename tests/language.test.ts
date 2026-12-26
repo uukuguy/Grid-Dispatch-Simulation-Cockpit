@@ -24,6 +24,23 @@ test('all mission copy and synthetic network names have offline English equivale
   }
 })
 
+test('seat levels follow the authored grid and the English name preserves the scope', () => {
+  for (const lesson of lessons) {
+    const system = lesson.model === 'union'
+    const local = lesson.model === 'county'
+    assert.equal(lesson.area, system ? '总调度席' : local ? '片区调度席' : '区域调度席', lesson.id)
+    assert.equal(
+      english(lesson.area),
+      system ? 'System Dispatch' : local ? 'Local Dispatch' : 'Regional Dispatch',
+      lesson.id
+    )
+  }
+  assert.equal(english('临海片区调度席'), 'Linhai Local Dispatch')
+  assert.equal(english('云港区域调度席'), 'Yungang Regional Dispatch')
+  assert.equal(english('云港电网'), 'Yungang grid')
+  assert.equal(english('总调度席 · 瀚海互联经营区'), 'System Dispatch · Hanhai Operating Area')
+})
+
 test('composed names, command controls and objectives preserve meaning and numbers', () => {
   assert.equal(english('雪原朔原交流线'), 'Snowfield–Shuoyuan AC')
   assert.equal(english('雪原 · 冰河水电站 3区 8号'), 'Snowfield · Glacier Hydro Zone 3 Bus 8')
@@ -40,7 +57,7 @@ test('composed names, command controls and objectives preserve meaning and numbe
 
 test('presentation changes only labels, keeps original values, events and free text', () => {
   const props = Object.freeze({
-    title: '云港省调',
+    title: '云港区域调度席',
     value: '云港',
     'data-kind': '共训',
     onClick: () => true,
@@ -56,7 +73,7 @@ test('presentation changes only labels, keeps original values, events and free t
   assert.equal(present('span', note, 'en'), note)
   assert.deepEqual(present('button', props, 'en'), {
     ...props,
-    title: 'Yungang desk',
+    title: 'Yungang Regional Dispatch',
     'aria-label': 'Plan B',
     children: ['Risk cap 90 s', null, null],
   })

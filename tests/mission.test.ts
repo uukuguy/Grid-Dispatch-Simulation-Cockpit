@@ -107,7 +107,7 @@ for (const course of courses.filter((k) => modelForCourse(k) !== 'union'))
 test('provincial desk controls only its area, also through AGC, while the rest of the national grid stays coupled', () => {
   const ep = Episode.reset(CreateSchema.parse({ model: 'union', course: 'peak-plains' }))
   const start = ep.observe()
-  assert.equal(start.authority.label, '朔原省调')
+  assert.equal(start.authority.label, '朔原区域调度席')
   let i = 0
   function send(intent: import('../engine/commands').Intent) {
     return ep.command({ id: 's' + ++i, version: ep.s.v, ticket: 'S-01', reason: '测试', intent })

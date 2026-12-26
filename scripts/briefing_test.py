@@ -180,8 +180,8 @@ with sync_playwright() as pw:
             groups = page.locator(".subjectSwitch button").all()
             if groups:
                 assert [button.inner_text().splitlines()[0].split(" ")[0] for button in groups] == [
-                    copy_for_language("本省专属", "Local"),
-                    copy_for_language("八省共训", "Shared"),
+                    copy_for_language("本区专属", "Regional"),
+                    copy_for_language("八区共训", "Shared"),
                     copy_for_language("综合处置", "Combined"),
                 ]
             for idx, group in enumerate(groups or [None]):
@@ -203,12 +203,12 @@ with sync_playwright() as pw:
         expect(page.locator(".crisisCards button")).to_have_count(9)
         print("Checked nine emergency previews", flush=True)
         tap("席位任务", "Desk missions")
-        tap("雪原省调", "Snowfield desk")
+        tap("雪原区域调度席", "Snowfield Regional Dispatch")
         page.locator('.subjectSwitch [data-kind="进阶"]').tap()
         select(page.locator('[data-course="whiteout"]'), "data-course")
-        tap("南屿省调", "Nanyu desk")
+        tap("南屿区域调度席", "Nanyu Regional Dispatch")
         expect(page.locator(".course.pick")).to_have_attribute("data-course", "lifeline")
-        tap("雪原省调", "Snowfield desk")
+        tap("雪原区域调度席", "Snowfield Regional Dispatch")
         solo = goals("solo")
         tap("极限", "Expert")
         expert = goals("expert")

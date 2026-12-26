@@ -420,7 +420,7 @@ export function SourceHunt({ o, scope, motion, leave }: Props) {
             </small>
             {next && (
               <button disabled={busy} onClick={() => request(() => visit(next))}>
-                {kind === 'national' ? '查省网' : kind === 'province' ? '查片区' : '查馈线'}
+                {kind === 'national' ? '查区域' : kind === 'province' ? '查片区' : '查馈线'}
                 <ChevronRight />
               </button>
             )}

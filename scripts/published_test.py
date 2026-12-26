@@ -154,6 +154,11 @@ with sync_playwright() as pw:
     try:
         desktop = fresh(1440, 900)
         p = home(desktop, "cold")
+        expect(p.locator(".gridIdentity")).to_contain_text("总调度席")
+        expect(p.locator(".missionRibbon")).to_contain_text("三星")
+        p.locator(".missionRibbon").click()
+        expect(p.locator(".winRule")).to_contain_text("集齐三星才通关")
+        p.keyboard.press("Escape")
         button(p, "单步 +5s").click()
         expect(p.locator(".simClock strong")).to_have_text("19:30:05")
         p.close()
@@ -162,12 +167,14 @@ with sync_playwright() as pw:
         button(p, "全网拓扑").click()
         expect(p.locator(".all:not(.syncing) .networkCanvas")).to_have_attribute("data-buses", "50000")
         expect(p.locator(".networkCanvas")).to_have_attribute("data-links", "59996")
-        button(p, "国调").click()
+        button(p, "经营区总览").click()
         button(p, "演练中心").click()
         button(p, "应急挑战").click()
         incident_cards(p)
         button(p, "席位任务").click()
-        button(p, "云港省调").click()
+        expect(p.locator(".deskCaption")).to_contain_text("区域调度席")
+        expect(p.locator('[data-model="county"]')).to_contain_text("临海片区调度席")
+        button(p, "云港区域调度席").click()
         p.locator('[data-course="outage"]').click()
         goals = stages(p)
         p.locator("dialog.stageGuide .primary").click()
@@ -222,7 +229,8 @@ with sync_playwright() as pw:
             "challenge link preserves the current shift",
             "nine unique previews",
             "snow incident at 390 and 1280 px",
-            "national and provincial HD maps",
+            "system and regional HD maps",
+            "three dispatch levels and visible three-star rules",
             "no JavaScript errors, API, WebSocket or third-party requests",
         ]
         if args.match:

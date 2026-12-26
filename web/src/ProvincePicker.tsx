@@ -12,8 +12,8 @@ export function ProvincePicker({ o, open, catalog, showProvince, provinceTask, r
   const national = o.authority.lead === 'N'
   return (
     <Modal
-      title="选择省网"
-      kicker="瀚海互联经营区  /  八省联算"
+      title="选择区域"
+      kicker="瀚海互联经营区  /  八区联算"
       wide
       cls="provincePicker"
       close={() => open(null)}
@@ -32,12 +32,12 @@ export function ProvincePicker({ o, open, catalog, showProvince, provinceTask, r
       </div>
       <div className="dutyExplanation">
         <p>
-          <Eye /> <b>查看省网</b>保留当前任务、进度和调度权限。
+          <Eye /> <b>查看电网</b>保留当前任务、进度和调度权限。
         </p>
         {!locked && (
           <p>
             <Gamepad2 />
-            <b>省调任务</b>选择该省的课程，载入后另开一班。
+            <b>区域任务</b>选择该区的课程，载入后另开一班。
           </p>
         )}
       </div>
@@ -54,7 +54,7 @@ export function ProvincePicker({ o, open, catalog, showProvince, provinceTask, r
               {image && <img draggable={false} alt="" src={image} />}
               <div className="provinceCardBody">
                 <div className="cardHeading">
-                  <b>{a.name}省</b>
+                  <b>{a.name}</b>
                   <span>
                     {control ? <SlidersHorizontal /> : <Eye />}
                     {role}
@@ -69,19 +69,19 @@ export function ProvincePicker({ o, open, catalog, showProvince, provinceTask, r
                 </div>
                 <p title={purpose}>{purpose}</p>
                 <div className="provinceActions">
-                  <button aria-label={'查看' + a.name + '省网'} onClick={() => showProvince(i)}>
+                  <button aria-label={'查看' + a.name + '电网'} onClick={() => showProvince(i)}>
                     <Eye />
-                    查看省网
+                    查看电网
                     <ArrowUpRight />
                   </button>
                   {!locked && (
                     <button
-                      aria-label={a.name + '省调任务'}
-                      title={a.name + '省调任务 · ' + lesson?.title}
+                      aria-label={a.name + '区域任务'}
+                      title={a.name + '区域任务 · ' + lesson?.title}
                       onClick={() => provinceTask(i)}
                     >
                       <Gamepad2 />
-                      省调任务 <strong>{lesson?.title}</strong>
+                      区域任务 <strong>{lesson?.title}</strong>
                       <ChevronRight />
                     </button>
                   )}
@@ -95,8 +95,8 @@ export function ProvincePicker({ o, open, catalog, showProvince, provinceTask, r
         {locked
           ? '当前只提供视图切换'
           : national
-            ? '仅监视的省网可查看站点、供电和交换，不能操作省内设备。'
-            : '当前使用省调席。查看其他省网不会获得对方的操作权限。'}
+            ? '仅监视的区域电网可查看站点、供电和交换，不能操作区内设备。'
+            : '当前使用区域调度席。查看其他区域电网不会获得对方的操作权限。'}
       </footer>
     </Modal>
   )

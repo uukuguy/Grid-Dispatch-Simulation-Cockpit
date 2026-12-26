@@ -469,7 +469,7 @@ export function paint(
         (feed && density > 24 && (feed.terminal === i || selection?.[2] === i || selection?.[3] === i)) ||
         density > 90)
     ) {
-      const name = hub ? o.areas[geo.owner[i]].name + '省' : core ? bus[1].split(' · ').at(-1)! : bus[0]
+      const name = hub ? o.areas[geo.owner[i]].name : core ? bus[1].split(' · ').at(-1)! : bus[0]
       const priority =
         feed?.root === i ? 5 : sel === i ? 4 : hub ? 3 : core && (bad || dead || bus[5]) ? 2.5 : core ? 2 : 1
       labels.push([u, v, display(name), color, priority])

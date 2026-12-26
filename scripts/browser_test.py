@@ -167,10 +167,10 @@ with sync_playwright() as pw:
             )
             expect(page.locator(".networkCanvas")).to_have_attribute("data-links", "59996")
             snap("11-whole-network")
-            btn("国调")
+            btn("经营区总览")
             expect(page.locator(".province")).to_have_count(8)
             snap("11-national")
-            btn("查看岚川省网")
+            btn("查看岚川电网")
             expect(page.locator(".mapNode").first).to_be_visible()
             snap("12-area")
         assert not errors, errors

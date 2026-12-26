@@ -150,7 +150,7 @@ export function Library(p: DialogProps) {
     provinceIndex >= 0 ? ['专属', '共训', '进阶'].filter((kind) => choices.some((a) => a.kind === kind)) : []
   const visible = groups.length ? choices.filter((a) => a.kind === c.kind) : choices
   const mastered = c.topic ? directory.filter((a) => a.topic === c.topic && best[a.id] === 3).length : 0
-  const scope = head ? '国调' : lab ? '校核' : county ? '临海地调' : m.short + '省调'
+  const scope = head ? '总调度席' : lab ? '校核' : county ? '临海片区调度席' : m.short + '区域调度席'
   const list = useRef<HTMLDivElement>(null)
   const [atSeats, setAtSeats] = useState(true)
   function showCourses() {
@@ -211,19 +211,19 @@ export function Library(p: DialogProps) {
         snapshot: snap,
         tier,
         context:
-          scope + ' · ' + (joint ? '八省互联 · ' : '') + catalog.snapshots.find((s) => s.id === snap)!.name,
+          scope + ' · ' + (joint ? '八区互联 · ' : '') + catalog.snapshots.find((s) => s.id === snap)!.name,
         launch,
       }}
     >
       {head && (
         <div className="dutyPath">
-          <b>国调席</b>
+          <b>总调度席</b>
           <ChevronRight />
           {c.id === 'loop'
-            ? '省间交流与直流控制'
+            ? '跨区交流与直流控制'
             : c.id === 'northbound'
-              ? '星岚省调协同 · 受端增发'
-              : '云港省调协同 · 受端支援'}
+              ? '星岚协同席 · 受端增发'
+              : '云港协同席 · 受端支援'}
         </div>
       )}
       {provinceIndex >= 0 && (
@@ -231,8 +231,8 @@ export function Library(p: DialogProps) {
           {c.kind === '共训' ? (
             <>
               <Activity />
-              八省共训 · {c.topic}
-              <small>三星 {mastered}/8 省</small>
+              八区共训 · {c.topic}
+              <small>三星 {mastered}/8 区</small>
             </>
           ) : (
             <>
@@ -253,19 +253,19 @@ export function Library(p: DialogProps) {
               className={'nationalRoute ' + (head ? 'active' : '')}
               onClick={() => nav('union')}
               aria-pressed={head}
-              aria-label="国调 · 瀚海互联经营区"
+              aria-label="总调度席 · 瀚海互联经营区"
             >
               <img draggable={false} alt="" src={sceneCard('union')} />
               <span>
                 <Earth size={15} />
-                国调 · 跨省协同 <ChevronRight size={14} />
+                总调度席 · 跨区协同 <ChevronRight size={14} />
               </span>
               <b>{national.name}</b>
-              <small>8 个省网 · {num(national.buses, 0)} 母线</small>
+              <small>8 个区域 · {num(national.buses, 0)} 母线</small>
             </button>
             <div className="deskCaption">
-              <span>辖区省调</span>
-              <small>{c.topic ? '跨省切换 · 保留共训科目' : '每省 3 项专属 · 5 项共训 · 3 项综合'}</small>
+              <span>区域调度席</span>
+              <small>{c.topic ? '跨区切换 · 保留共训科目' : '每区 3 项专属 · 5 项共训 · 3 项综合'}</small>
             </div>
             <div className="deskGrid">
               {profiles.map((m, i) => {
@@ -274,14 +274,14 @@ export function Library(p: DialogProps) {
                   <button
                     key={m.id}
                     className="desk"
-                    aria-label={m.short + '省调'}
+                    aria-label={m.short + '区域调度席'}
                     data-model={m.id}
                     aria-pressed={desk === m.id}
                     onClick={() => nav(m.id)}
                   >
                     <Icon />
                     <div>
-                      <b>{m.short}省</b>
+                      <b>{m.short}</b>
                       <small>{provinces[i].type}</small>
                     </div>
                     <img alt="" draggable={false} src={sceneCard(m.id)} />
@@ -293,7 +293,7 @@ export function Library(p: DialogProps) {
             <div className="substation">
               <button onClick={() => nav('county')} aria-pressed={county} data-model="county">
                 <RadioTower />
-                临海地调 <small>180</small>
+                临海片区调度席 <small>180</small>
               </button>
               <button onClick={() => nav('lab')} aria-pressed={lab} data-model="lab">
                 <Network />
@@ -305,10 +305,10 @@ export function Library(p: DialogProps) {
             <div className="deskPath">
               <button onClick={() => nav('union')}>瀚海互联经营区</button>
               <ChevronRight />
-              {head ? '国调' : lab ? '教学实验室' : county ? '云港省 · 临海地调' : scope}
+              {head ? '总调度席' : lab ? '教学实验室' : county ? '云港 · 临海片区调度席' : scope}
             </div>
             <div className="between">
-              <h3>{head ? '国调协同任务' : m.name}</h3>
+              <h3>{head ? '总调度席协同任务' : m.name}</h3>
               <small>{choices.length} 项任务</small>
               <button
                 className="seatJump"
@@ -335,7 +335,7 @@ export function Library(p: DialogProps) {
                       aria-pressed={c.kind === g}
                       onClick={() => choose(set[0].id)}
                     >
-                      {g === '专属' ? '本省专属' : g === '共训' ? '八省共训' : '综合处置'} <b>{set.length}</b>
+                      {g === '专属' ? '本区专属' : g === '共训' ? '八区共训' : '综合处置'} <b>{set.length}</b>
                     </button>
                   )
                 })}
@@ -386,7 +386,7 @@ export function Library(p: DialogProps) {
                       setView('scene')
                     }}
                   >
-                    省网专项 <small>{num(m.buses, 0)} 母线</small>
+                    区域专项 <small>{num(m.buses, 0)} 母线</small>
                   </button>
                   <button
                     aria-pressed={joint}
@@ -395,12 +395,12 @@ export function Library(p: DialogProps) {
                       setView('scene')
                     }}
                   >
-                    八省互联 <small>50,000 母线</small>
+                    八区互联 <small>50,000 母线</small>
                   </button>
                 </div>
               )}
               {joint && (
-                <small className="deskNote">八省联合计算，限{scope}辖区操作。可查看国调和其他七省。</small>
+                <small className="deskNote">八区联合计算，限{scope}辖区操作。可查看总览和其他七区。</small>
               )}
               <Difficulty course={c} tier={tier} choose={pickTier} />
               <div className="trainingOptions">
@@ -425,10 +425,10 @@ export function Library(p: DialogProps) {
                 <Field name="进入视图">
                   <select value={first} onChange={(e) => setView(e.target.value as View)}>
                     <option value="all">全网拓扑</option>
-                    {(head || joint) && <option value="national">国调总览</option>}
+                    {(head || joint) && <option value="national">经营区总览</option>}
                     {!head && (
                       <>
-                        <option value="scene">{joint ? m.short + '省网沙盘' : '沙盘'}</option>
+                        <option value="scene">{joint ? m.short + '电网沙盘' : '沙盘'}</option>
                         <option value="wiring">骨干单线图</option>
                       </>
                     )}
@@ -442,7 +442,7 @@ export function Library(p: DialogProps) {
       {docked && preview}
       <NewShift
         p={p}
-        title={scope + ' · ' + c.title}
+        title={c.title + ' · ' + (head ? '总控席' : m.short)}
         detail={tierNames[tier] + ' · ' + num(model.buses, 0) + ' 母线'}
       >
         {launch}

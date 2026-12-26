@@ -2,7 +2,9 @@ import { Earth, Map as MapIcon, Workflow, Share2, ChevronDown } from 'lucide-rea
 import { Location, localName } from './Territory'
 import type { MapProps } from './Map'
 import { num } from './ui'
+import { useLocale } from './i18n/locale'
 export function Modes({ o, view, setView, area, open }: MapProps) {
+  const language = useLocale()
   const joint = o.areas.length > 0,
     local = view === 'scene' || view === 'wiring'
   return (
@@ -25,22 +27,22 @@ export function Modes({ o, view, setView, area, open }: MapProps) {
       {joint && (
         <>
           <button
-            aria-label="国调"
-            title="查看经营区八省交换，保留当前演练"
+            aria-label="经营区总览"
+            title="查看八个区域之间的交换，保留当前演练"
             className={view === 'national' ? 'selected' : ''}
             onClick={() => setView('national')}
           >
             <Earth />
-            国调<span>总览</span>
+            {language === 'zh-CN' && <span>经营区</span>}总览
           </button>
           <button
             className={'chooseProvince ' + (local ? 'selected' : '')}
             onClick={() => open('provinces')}
-            aria-label="选择省网"
-            title="选择省网查看本班量测，或切换到省调任务"
+            aria-label="选择区域"
+            title="选择区域查看本班量测，或切换到区域任务"
           >
             <MapIcon />
-            {local ? localName(o, area) + '省网' : '选择省网'}
+            {local ? localName(o, area) + '电网' : '选择区域'}
             <ChevronDown />
           </button>
         </>

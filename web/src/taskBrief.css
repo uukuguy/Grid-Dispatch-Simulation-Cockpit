@@ -659,7 +659,7 @@
     display: none;
   }
   .stageGuide .modalHead h2,
-  .quickSwitch .modalHead h2 {
+  .modal.quickSwitch .modalHead h2 {
     font-size: 16px;
     margin: 0;
   }

@@ -57,7 +57,7 @@ function common({ model, maintenance, restore, support, agc }: (typeof drills)[n
     if (!asset) throw Error('未知共训设备 ' + model + ' / ' + id)
     return asset.name
   }
-  const meta = { model, area: '省调', kind: '共训' }
+  const meta = { model, area: '区域调度席', kind: '共训' }
   const primary = title(maintenance.line),
     tie = title(maintenance.tie),
     fault = title(restore.line)
@@ -183,7 +183,7 @@ export const lessons: Sheet[] = [
     .parse(specials)
     .map(({ label, requirements, ...sheet }): Sheet => ({
       ...sheet,
-      area: '省调',
+      area: '区域调度席',
       kind: '专属',
       rubric: { kind: 'regional', label, requirements },
     })),
@@ -193,7 +193,7 @@ export const lessons: Sheet[] = [
     .parse(combined)
     .map(({ label, requirements, ...sheet }): Sheet => ({
       ...sheet,
-      area: '省调',
+      area: '区域调度席',
       kind: '进阶',
       tag: label,
       rubric: { kind: 'regional', label, requirements, followUp: true },
@@ -204,7 +204,7 @@ export const lessons: Sheet[] = [
     .map(({ orders, metric, limit, riskSeconds, ...item }): Sheet => ({
       ...item,
       kind: '挑战',
-      area: item.model === 'union' ? '国调' : '省调',
+      area: item.model === 'union' ? '总调度席' : '区域调度席',
       rubric: { kind: 'incident', orders, metric, limit, riskSeconds },
       hint: '从供电方向和潮流余量判断风险。比较不同处置顺序，留意方案生效前的风险时间和交班时的余度。',
     })),

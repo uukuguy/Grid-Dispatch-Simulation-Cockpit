@@ -476,9 +476,9 @@ function ChannelKey({ active, total, expanded }: { active: Path[]; total: number
           <strong>
             {expanded ? '全部潮流' : '重点高亮'} · {active.length - dc} 条交流 + {dc} 条直流
           </strong>
-          <p>重点跟随任务、选中的省份和断面。直流、负载率达 80%、断开或量测异常的通道始终高亮。</p>
-          <p>点击细线可将它点亮。切到全部可比较 {total} 条省间通道的潮流方向和读数。</p>
-          <small>两档都计算全网，省内线路请在「全网拓扑」查看。</small>
+          <p>重点跟随任务、选中的区域和断面。直流、负载率达 80%、断开或量测异常的通道始终高亮。</p>
+          <p>点击细线可将它点亮。切到全部可比较 {total} 条跨区通道的潮流方向和读数。</p>
+          <small>两档都计算全网，区内线路请在「全网拓扑」查看。</small>
         </aside>
       )}
     </div>
@@ -1041,9 +1041,9 @@ function LocalMap(props: MapProps) {
                     }
                     style={{ left: x, top: y }}
                   >
-                    <button onClick={() => select(e.id)} aria-label={a.name + '省交换详情'}>
+                    <button onClick={() => select(e.id)} aria-label={a.name + '交换详情'}>
                       <b>
-                        {a.name}省{' '}
+                        {a.name}{' '}
                         {alerts.length > 0 ? (
                           <TriangleAlert size={13} />
                         ) : (
@@ -1057,8 +1057,8 @@ function LocalMap(props: MapProps) {
                       </small>
                     </button>
                     <button
-                      title={'查看' + a.name + '省网 · ' + (duty ? '可调度' : '仅监视') + ' · 保留当前任务'}
-                      aria-label={'查看' + a.name + '省网'}
+                      title={'查看' + a.name + '电网 · ' + (duty ? '可调度' : '仅监视') + ' · 保留当前任务'}
+                      aria-label={'查看' + a.name + '电网'}
                       onClick={() => showProvince(i)}
                     >
                       <ArrowUpRight size={15} />
@@ -1270,10 +1270,10 @@ function LocalMap(props: MapProps) {
       <div className="mapBottom">
         <Modes {...props} />
         {national && (
-          <div className="mapModes nationalDensity" role="group" aria-label="省间通道显示范围">
+          <div className="mapModes nationalDensity" role="group" aria-label="跨区通道显示范围">
             <button
               aria-label="重点潮流"
-              title="高亮任务与选中省份的联络线、直流、重载、断开及异常通道。点细线可查看详情。"
+              title="高亮任务与选中区域的联络线、直流、重载、断开及异常通道。点细线可查看详情。"
               className={!expanded ? 'selected' : ''}
               aria-pressed={!expanded}
               onClick={() => {
@@ -1292,7 +1292,7 @@ function LocalMap(props: MapProps) {
             </button>
             <button
               aria-label="全部潮流"
-              title="展开八省间全部交流联络线和直流通道。省内线路请在全网拓扑查看。"
+              title="展开八区之间的全部交流联络线和直流通道。区内线路请在全网拓扑查看。"
               className={expanded ? 'selected' : ''}
               aria-pressed={expanded}
               onClick={() => {

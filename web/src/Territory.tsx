@@ -20,9 +20,9 @@ export function Location({ name, open }: { name: string; open: () => void }) {
   return (
     <button
       className="location"
-      aria-label="省网区位"
+      aria-label="区域位置"
       onClick={open}
-      title={name + '省 · ' + place.zone + ' · 查看互联关系'}
+      title={name + ' · ' + place.zone + ' · 查看互联关系'}
     >
       <Compass />
       <span>{place.zone}</span>
@@ -91,7 +91,7 @@ export function Locator({
           <button
             className="landmark"
             key={a.id}
-            aria-label={'定位' + a.name + '省'}
+            aria-label={'定位' + a.name}
             aria-pressed={a.name === name}
             style={style}
             onClick={() => navigate(a.name)}
@@ -175,7 +175,7 @@ export function Territory({ o, area, showGeography, showProvince, provinceTask, 
       wide
       cls="territory"
       title="瀚海互联经营区"
-      kicker="省网区位  /  八省互联"
+      kicker="区域位置  /  八区互联"
       close={() => open(null)}
     >
       <div className="territoryGrid">
@@ -183,13 +183,13 @@ export function Territory({ o, area, showGeography, showProvince, provinceTask, 
           <Locator name={name} navigate={locate} />
           <div className="mapNote">
             <Globe2 size={15} />
-            点选省名查看地形与相邻通道
+            点选区域名称查看地形与相邻通道
             <span>实线交流　虚线直流</span>
           </div>
         </section>
         <section>
           <div className="between">
-            <h3>{name}省</h3>
+            <h3>{name}</h3>
             <small>{region.type}</small>
           </div>
           <strong>
@@ -204,10 +204,10 @@ export function Territory({ o, area, showGeography, showProvince, provinceTask, 
           {measurements && (
             <div className="provinceReadings">
               <span>
-                省内负荷<b>{num(measurements.demand)} MW</b>
+                区内负荷<b>{num(measurements.demand)} MW</b>
               </span>
               <span>
-                省内出力<b>{num(measurements.generation)} MW</b>
+                区内出力<b>{num(measurements.generation)} MW</b>
               </span>
               <span>
                 上调备用<b>{num(measurements.reserve)} MW</b>
@@ -221,7 +221,7 @@ export function Territory({ o, area, showGeography, showProvince, provinceTask, 
           </div>
           <h4>
             <Network size={15} />
-            {joint ? '省间交换 · 本省端' : '省间通道 · 区位示意'}
+            {joint ? '跨区交换 · 本区端' : '跨区通道 · 区位示意'}
           </h4>
           <div className="routeRows">
             {links.map(({ id, name, peer, open: out, value, available }) => {
@@ -233,7 +233,7 @@ export function Territory({ o, area, showGeography, showProvince, provinceTask, 
                     : (value > 0 ? '送出 ' : '受入 ') + num(Math.abs(value), 1) + ' MW'
               const row = (
                 <>
-                  <b>{peer}省</b>
+                  <b>{peer}</b>
                   <span>{name}</span>
                   {joint ? <em>{out ? '断开' : direction}</em> : <small>{id}</small>}
                 </>
@@ -254,7 +254,7 @@ export function Territory({ o, area, showGeography, showProvince, provinceTask, 
         {joint ? (
           <small>当前量测 v{o.meterVersion} · 切换视图保留调度权限</small>
         ) : (
-          <small>当前独立计算{original}省网。选择八省互联可查看跨省潮流。</small>
+          <small>当前独立计算{original}电网。选择八区互联可查看跨区潮流。</small>
         )}
         <button className="secondary" onClick={() => open(null)}>
           返回
@@ -263,11 +263,11 @@ export function Territory({ o, area, showGeography, showProvince, provinceTask, 
           <>
             {!replay && o.mode !== 'exam' && (
               <button className="secondary" onClick={() => provinceTask(current)}>
-                {name}省调任务
+                {name}区域任务
               </button>
             )}
             <button className="primary" onClick={() => showProvince(current)}>
-              查看{name}省网 <ArrowRight />
+              查看{name}电网 <ArrowRight />
             </button>
           </>
         ) : (

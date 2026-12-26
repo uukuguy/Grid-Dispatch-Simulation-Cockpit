@@ -152,7 +152,7 @@ def capture(browser, args):
     def harbor(single=False):
         btn("演练中心")
         btn("席位任务")
-        btn("云港省调")
+        btn("云港区域调度席")
         if not locate('[data-course="outage"]').count():
             locate('.subjectSwitch [data-kind="专属"]').click()
         locate('[data-course="outage"]').click()
@@ -191,7 +191,7 @@ def capture(browser, args):
     btn("全网拓扑")
     expect(locate(".networkCanvas")).to_have_attribute("data-buses", "50000")
     paired("grid")
-    btn("国调")
+    btn("经营区总览")
     waves()
     page.get_by_label("振荡回放时刻").fill("215")
     paired("wave-still")
@@ -249,7 +249,7 @@ def capture(browser, args):
     paired("evidence")
     page.keyboard.press("Escape")
     btn("演练中心")
-    btn("南屿省调")
+    btn("南屿区域调度席")
     locate('[data-course="island"]').click()
     btn("载入演练")
     expect(locate(".missionMain h2")).to_have_text("孤岛灯塔")

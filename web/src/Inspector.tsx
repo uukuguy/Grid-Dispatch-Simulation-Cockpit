@@ -373,21 +373,21 @@ function Province({
       <button
         className="areaTitle"
         onClick={() => showProvince(index)}
-        title={'查看' + area.name + '省网 · 保留当前任务'}
+        title={'查看' + area.name + '电网 · 保留当前任务'}
       >
-        <b>{area.name}省</b>
+        <b>{area.name}</b>
         <span>{deskContext(o, index).role}</span>
-        <span className="areaArrow">查看省网</span>
+        <span className="areaArrow">查看电网</span>
         <ArrowUpRight size={17} />
       </button>
       <div className="metrics">
-        <Metric label="省内负荷" value={num(demand, 0)} unit="MW" />
-        <Metric label="省内出力" value={num(production, 0)} unit="MW" />
+        <Metric label="区内负荷" value={num(demand, 0)} unit="MW" />
+        <Metric label="区内出力" value={num(production, 0)} unit="MW" />
         <Metric label="上调备用" value={num(reserve, 0)} unit="MW" />
       </div>
       <div className="miniGrid">
         <span>
-          省侧{imported == null ? '交换' : imported <= 0 ? '受入' : '送出'}{' '}
+          本区{imported == null ? '交换' : imported <= 0 ? '受入' : '送出'}{' '}
           <b>{num(imported == null ? null : Math.abs(imported))} MW</b>
         </span>
         <span>
@@ -620,7 +620,7 @@ export function Inspector({
               {drillDown
                 ? parent + '任务 · ' + local.region.name + local.role
                 : o.authority?.lead === 'N'
-                  ? '国调任务 · ' + (assist ? assist.name + '协同' : '跨省通道')
+                  ? '总调度席任务 · ' + (assist ? assist.name + '协同' : '跨区通道')
                   : parent + '任务'}
             </span>
             {o.mission && (
@@ -635,10 +635,10 @@ export function Inspector({
             {allowTask ? (
               <button
                 className="changeDesk"
-                title={'另开' + local.region.name + '省调演练'}
+                title={'另开' + local.region.name + '区域演练'}
                 onClick={() => provinceTask(localIndex)}
               >
-                {local.region.name}省调任务 <ChevronRight />
+                {local.region.name}区域任务 <ChevronRight />
               </button>
             ) : !replay && o.mode === 'practice' ? (
               <button
@@ -852,7 +852,7 @@ export function Inspector({
                 </span>
                 {prov !== undefined ? (
                   <button onClick={() => showProvince(Number(prov))}>
-                    查看{o.areas[Number(prov)]?.name}省网 <ChevronRight />
+                    查看{o.areas[Number(prov)]?.name}电网 <ChevronRight />
                   </button>
                 ) : (
                   (section
@@ -936,7 +936,7 @@ export function Inspector({
                           ? b.kv + ' kV 母线'
                           : idPic === 'B9'
                             ? o.areas.length
-                              ? '省间联络'
+                              ? '区域联络'
                               : '外部联络'
                             : b.kv + ' kV · ' + (nodeTitle[idPic] ?? '变电站')
                     : section
@@ -1043,7 +1043,8 @@ export function Inspector({
                   <div className="terminalNames hvdc">
                     {[dc.from, dc.to].map((k) => (
                       <button key={k} onClick={() => select('T' + k)}>
-                        {o.areas[Number(k[1])].name}省<small>{k}</small>
+                        {o.areas[Number(k[1])].name}
+                        <small>{k}</small>
                       </button>
                     ))}
                     <ArrowRight />

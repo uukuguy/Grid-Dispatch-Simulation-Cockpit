@@ -17,8 +17,8 @@ def offline_url(page, port):
 def open_harbor(page):
     page.get_by_role("button", name="演练中心", exact=True).click()
     page.get_by_role("button", name="席位任务", exact=True).click()
-    page.get_by_role("button", name="云港省调", exact=True).click()
-    # A province-to-province switch preserves the selected shared topic or
+    page.locator('.organization [data-model="harbor"]').click()
+    # A region-to-region switch preserves the selected shared topic or
     # combined category. Older trial builds already show the local course.
     outage = page.locator('[data-course="outage"]')
     if not outage.count():

@@ -25,7 +25,8 @@ export function Emergency(p: DialogProps) {
   const c = alerts.find((a) => a.id === key) ?? alerts[0]
   const model = (key: string) => catalog.models.find((m) => m.id === key)!
   const current = model(c.model)
-  const label = (id: string) => (id === 'union' ? '国调' : model(id).short + '省调')
+  const label = (id: string) => (id === 'union' ? '总调度席' : model(id).short + '区域调度席')
+  const location = (id: string) => (id === 'union' ? '总控席' : model(id).short)
   const duty = difficulty(c, tier)
   const docked = useDockedBrief()
   const launch = (
@@ -57,7 +58,7 @@ export function Emergency(p: DialogProps) {
     <>
       <div className="centerScroll">
         <div className="crisisTop">
-          <span>国调与八省 · 直接接管首个故障，分档记录星级</span>
+          <span>总调度席与八区 · 直接接管首个故障，分档记录星级</span>
           <b>
             三星 {mastered} / {alerts.length}
           </b>
@@ -72,8 +73,8 @@ export function Emergency(p: DialogProps) {
                 onClick={() => choose(a.id)}
               >
                 <div>
-                  <span>
-                    <b>{String(i + 1).padStart(2, '0')}</b> {label(a.model)}
+                  <span title={label(a.model)}>
+                    <b>{String(i + 1).padStart(2, '0')}</b> {location(a.model)}
                   </span>
                   {a === c ? <Check /> : <small>Lv.{a.level}</small>}
                 </div>
@@ -135,7 +136,7 @@ export function Emergency(p: DialogProps) {
       {docked && preview}
       <NewShift
         p={p}
-        title={label(c.model) + ' · ' + c.title}
+        title={c.title + ' · ' + location(c.model)}
         detail={tierNames[tier] + ' · ' + num(current.buses, 0) + ' 母线'}
       >
         {launch}

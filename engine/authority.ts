@@ -20,5 +20,5 @@ export function canDispatch(authority: Authority | undefined, id: string) {
 export function blocked(authority: Authority | undefined, id: string) {
   return canDispatch(authority, id)
     ? ''
-    : '超出本席调度范围 · ' + (ownerOf(id) === 'N' ? '国调管辖' : '其他省调管辖')
+    : '超出本席调度范围 · ' + (ownerOf(id) === 'N' ? '总调度席管辖' : '其他区域调度席管辖')
 }

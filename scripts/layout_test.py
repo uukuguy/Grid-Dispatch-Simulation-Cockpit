@@ -91,7 +91,7 @@ with sync_playwright() as pw:
             shot(model + str(w))
         resize(1440, 900)
         if model == "union":
-            btn("云港省交换详情")
+            btn("云港交换详情")
             shot("prov")
             page.locator(".skip").click()
             btn("单步 +5s")
@@ -100,7 +100,7 @@ with sync_playwright() as pw:
             expect(page.locator(".deviceHero h2")).to_have_text("云港交流受入断面")
             expect(page.locator(".deviceHero .state")).to_contain_text("超限")
             shot("transfer")
-            btn("查看岚川省网")
+            btn("查看岚川电网")
             expect(page.locator(".deviceHero h2")).to_have_text("高坝水电站")
             shot("area1")
     assert not failed, failed

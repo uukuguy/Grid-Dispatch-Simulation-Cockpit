@@ -36,7 +36,7 @@ export function ProgramEditor(p: DialogProps) {
     ],
     derate: units,
     telemetry: filtered(o.network.buses),
-    load: [{ id: 'SYSTEM', name: o.areas.length && o.authority?.lead !== 'N' ? '本省总负荷' : '全网总负荷' }],
+    load: [{ id: 'SYSTEM', name: o.areas.length && o.authority?.lead !== 'N' ? '本区总负荷' : '全网总负荷' }],
     lock: [...lines, ...couplers, ...units, ...links],
     open: couplers,
   }

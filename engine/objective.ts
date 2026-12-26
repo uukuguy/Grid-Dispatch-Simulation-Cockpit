@@ -147,7 +147,7 @@ export function objective(ep: Pick<Episode, 'scenario' | 'frames' | 'grid'>) {
     const goal = Math.round(gain * scale)
     return result(
       '接替出力',
-      '除' + asset(unit) + '外，本省其余机组合计增发至少 ' + goal + ' MW',
+      '除' + asset(unit) + '外，本区其余机组合计增发至少 ' + goal + ' MW',
       unit,
       (f) => replacement(f) + 1e-6 >= goal,
       (f) => '已接替 ' + mw(replacement(f)) + ' / ' + goal + ' MW'

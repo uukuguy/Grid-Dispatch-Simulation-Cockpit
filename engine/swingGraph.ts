@@ -12,9 +12,9 @@ const unitH: Record<string, number> = settings.unitH
 export function swingGraph(o: Observation, scope: string): SwingNetwork {
   const national = scope === 'national'
   if (!o.summary.valid) throw Error('该帧未得到有效潮流，无法构建振荡示例')
-  if (national && o.areas.length === 0) throw Error('当前模型没有省间通道')
+  if (national && o.areas.length === 0) throw Error('当前模型没有跨区通道')
   const index = o.areas.findIndex((a) => a.id === scope)
-  if (!national && o.areas.length && index < 0) throw Error('请先选择观测省网')
+  if (!national && o.areas.length && index < 0) throw Error('请先选择观测区域电网')
   const pre = index > 0 ? scope + '-' : ''
   const buses = o.network.buses.filter((b) =>
     national ? /^U\d+$/.test(b.id) : b.id.startsWith(pre) && /^B\d+$/.test(b.id.slice(pre.length))
@@ -38,10 +38,10 @@ export function swingGraph(o: Observation, scope: string): SwingNetwork {
     const m = (2 * (hs + (boundary ? settings.externalMVA * settings.externalH : 0))) / omega
     return {
       id: b.id,
-      name: region ? region.name + '省' : b.name.replace(/^[^·]+ · /, ''),
+      name: region ? region.name : b.name.replace(/^[^·]+ · /, ''),
       mass: available ? m : 0,
       available,
-      role: region ? '省网等值' : boundary ? '外网等值' : gens.length ? '电源等值' : '观测站',
+      role: region ? '区域等值' : boundary ? '外网等值' : gens.length ? '电源等值' : '观测站',
     }
   })
   const mapping = new Map(nodes.map((n, i) => [n.id, i]))
@@ -74,7 +74,7 @@ export function swingGraph(o: Observation, scope: string): SwingNetwork {
   }
   return {
     scope,
-    name: national ? '瀚海互联经营区' : index < 0 ? o.profile.name : o.areas[index].name + '省网',
+    name: national ? '瀚海互联经营区' : index < 0 ? o.profile.name : o.areas[index].name + '电网',
     version: o.meterVersion,
     nodes,
     edges,

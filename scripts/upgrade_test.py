@@ -143,6 +143,8 @@ with sync_playwright() as pw:
         root = current
         page.goto(url + "?view=emergency")
         expect(page.locator("dialog.emergency")).to_be_visible()
+        expect(page.locator(".gridIdentity")).to_contain_text("云港区域调度席")
+        expect(page.locator(".missionRibbon")).to_have_count(1)
         expect(page.locator("[data-incident=alert-isles] .lit")).to_have_count(3)
         page.keyboard.press("Escape")
         check_branch()

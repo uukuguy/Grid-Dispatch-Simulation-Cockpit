@@ -138,7 +138,7 @@ with sync_playwright() as pw:
             assert "NaN" not in page.locator(".waves").inner_text()
         btn("关闭")
         expect(page.locator(".simClock strong")).to_have_text("19:30:00")
-        btn("查看雪原省网")
+        btn("查看雪原电网")
         btn("振荡传播")
         expect(page.get_by_label("振荡观测范围")).to_have_value("A6")
         btn("山口备用线振荡功率")

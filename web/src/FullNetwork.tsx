@@ -465,8 +465,8 @@ export function FullNetwork(props: MapProps) {
       </div>
       <div className="atlasFocus">
         {o.areas.length > 0 && graph && (
-          <select aria-label="按省聚焦" value={filter.region} onChange={(e) => chooseRegion(e.target.value)}>
-            <option value="">{language === 'en' ? 'Focus' : '按省聚焦'}</option>
+          <select aria-label="按区聚焦" value={filter.region} onChange={(e) => chooseRegion(e.target.value)}>
+            <option value="">{language === 'en' ? 'Focus' : '按区聚焦'}</option>
             {o.areas.map((a, i) => (
               <option key={a.id} value={a.name}>
                 {a.name} · {num(graph.geo.size[i], 0)} 母线
@@ -484,7 +484,7 @@ export function FullNetwork(props: MapProps) {
       </div>
       {province && (
         <button className="atlasDrill" onClick={() => showProvince(o.areas.indexOf(province))}>
-          查看{province.name}省网 <ArrowUpRight />
+          查看{province.name}电网 <ArrowUpRight />
         </button>
       )}
       <div className="mapBottom">

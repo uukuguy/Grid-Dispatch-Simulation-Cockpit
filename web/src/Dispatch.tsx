@@ -144,7 +144,7 @@ export function Dispatch(p: DialogProps) {
     choices.agc.length
   const disabled = readOnly || !!choice?.restriction
   const scope = o.authority?.desks.map((d) =>
-    d === 'N' ? '国调' : o.areas.find((a) => a.id === d)?.name + '省调'
+    d === 'N' ? '总调度席' : o.areas.find((a) => a.id === d)?.name + '区域调度席'
   )
   return (
     <Modal title="调度指令" wide cls="dispatch" kicker="DISPATCH ORDERS" close={() => open(null)}>
@@ -217,7 +217,7 @@ export function Dispatch(p: DialogProps) {
                   {term
                     ? '未找到匹配设备'
                     : tab === 'dc' && !o.areas.length
-                      ? '当前省网专项未建模直流。进入国调协同任务可以调节直流计划。'
+                      ? '当前区域专项未建模直流。进入总调度席协同任务可以调节直流计划。'
                       : tab === 'alert'
                         ? '当前没有待确认告警。'
                         : '本席没有这类可控设备。'}

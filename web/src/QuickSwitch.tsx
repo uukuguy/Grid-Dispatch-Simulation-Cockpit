@@ -6,7 +6,7 @@ import type { DialogProps } from './Dialogs'
 import { Modal, num, time } from './ui'
 import { deskCourses } from './Library'
 import { Stars } from './Milestones'
-import { TaskBrief } from './TaskBrief'
+import { TaskBrief, useDockedBrief } from './TaskBrief'
 import { NewShift } from './NewShift'
 
 const categories = ['专属', '共训', '进阶', '挑战']
@@ -32,6 +32,11 @@ export function QuickSwitch(p: DialogProps) {
     (!c?.challenge && catalog.snapshots.find((s) => s.name === o.snapshot)) ||
     catalog.snapshots.find((s) => s.id === 'evening')!
   const label = model === 'lab' ? '校核网' : o.authority.label
+  const compact = useDockedBrief()
+  const short = label
+    .replace('总调度席', '总控席')
+    .replace('区域调度席', '区域席')
+    .replace('片区调度席', '片区席')
   const initial = view === 'all' ? view : desk === 'union' ? 'national' : view === 'national' ? 'scene' : view
   const launch = (
     <button
@@ -59,7 +64,7 @@ export function QuickSwitch(p: DialogProps) {
   )
   return (
     <Modal
-      title={label + ' · 切换任务'}
+      title={(compact ? short : label) + ' · 切换任务'}
       kicker={'当前 · ' + o.course.title + ' · ' + time(o.t)}
       cls="quickSwitch"
       close={() => open(null)}

@@ -66,7 +66,7 @@ with TemporaryDirectory(prefix="tide-reopen-") as profile, sync_playwright() as 
         ctx, page = reopen()
         expect(page.locator(".simClock strong")).to_have_text("19:30:30")
         expect(btn("全部潮流")).to_have_attribute("aria-pressed", "true")
-        btn("查看云港省网").click()
+        btn("查看云港电网").click()
         btn("单线图").click()
         btn("放大").click()
         setpoint(895)

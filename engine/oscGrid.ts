@@ -28,7 +28,7 @@ export function equippedGrid(o: Observation, scope: string) {
     const offset = grid.nodes.length
     for (const node of part.nodes) {
       const n = { ...node }
-      if (national && (n.role === '省网等值' || n.role === '外网等值')) {
+      if (national && (n.role === '区域等值' || n.role === '外网等值')) {
         // The full model has one actual external equivalent. Standalone
         // provincial boundary equivalents must not be counted eight times.
         n.mass =

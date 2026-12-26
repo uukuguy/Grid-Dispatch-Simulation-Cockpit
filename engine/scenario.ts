@@ -194,22 +194,23 @@ export function generate(opts: Create, director: Director = {}, grid = demoGrid(
     !lesson ||
     !entry ||
     !entry.models.includes(opts.model) ||
-    (lesson.area === '国调' && !grid.model.areas.length)
+    (lesson.model === 'union' && !grid.model.areas.length)
   )
     throw Error('课程与电网不匹配')
   const joint = !!grid.model.areas.length
   const local = portfolio.find((p) => p.id === lesson.model)!
   const area = grid.model.areas.find((a) => a.name === local.short)
-  const national = joint && lesson.area === '国调'
+  // The authored model owns dispatch rights. A localized seat caption must never grant access.
+  const national = joint && lesson.model === 'union'
   const lead = national ? 'N' : (area?.id ?? grid.profile.id)
   const pre = area && area.id !== 'A0' ? area.id + '-' : ''
   const authority: Authority = {
     lead,
     joint,
     label: national
-      ? '国调'
+      ? '总调度席'
       : (area?.name ?? grid.profile.short) +
-        (lesson.area === '地调' || opts.model === 'county' ? '地调' : '省调'),
+        (lesson.model === 'county' || opts.model === 'county' ? '片区调度席' : '区域调度席'),
     desks: national
       ? lesson.id === 'intertie' || lesson.id === 'alert-union'
         ? ['N', 'A0']

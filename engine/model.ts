@@ -315,7 +315,7 @@ export function modelFor(p: Profile): Model {
           })
       large.transformers.push({
         id: 'TU' + i,
-        name: a.name + '省间主变',
+        name: a.name + '联络主变',
         from: 'U' + i,
         to: key('B9'),
         mva: 3200,
@@ -549,7 +549,7 @@ function stationSnapshot(name: string, base: Initial) {
   const local = regions[name]
   if (!local) return base
   const output = (local.output as Record<string, Record<string, number>>)[base.id]
-  if (!output) throw Error('缺少省网初态 ' + name)
+  if (!output) throw Error('缺少区域电网初态 ' + name)
   const id = local.lines[0].id
   return {
     ...base,

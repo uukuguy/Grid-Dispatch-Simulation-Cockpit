@@ -8,7 +8,7 @@ import type { DirectoryNode } from '../engine/directory'
 export const version = { model_id: 'synthetic-national', version: 'hierarchy-1' }
 export function fixture(db: DatabaseSync, counts = [6, 6, 12, 40, 64]) {
   const kinds: DirectoryNode['kind'][] = ['national', 'region', 'province', 'city', 'station', 'bus']
-  const levels = ['经营区', '区域', '省网', '地市', '厂站', '母线']
+  const levels = ['全网', '经营区', '区域电网', '片区', '厂站', '母线']
   assert.equal(counts.length, kinds.length - 1)
   assert.ok(counts.every((v) => Number.isInteger(v) && v > 0))
   db.exec(`CREATE TABLE grid_directory(

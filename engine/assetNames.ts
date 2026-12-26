@@ -11,7 +11,7 @@ assetNames.set('中枢受入断面', 'Hub Imports')
 for (const { name } of regions) {
   const area = assetNames.get(name)!
   assetNames.set(name + '换流枢纽', area + ' Converter')
-  assetNames.set(name + '省间主变', area + ' Intertie Transformer')
+  assetNames.set(name + '联络主变', area + ' Intertie Transformer')
   for (const b of regions) {
     if (b.name !== name) assetNames.set(name + b.name + '交流线', area + '–' + assetNames.get(b.name) + ' AC')
   }

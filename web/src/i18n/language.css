@@ -362,6 +362,19 @@
   }
 }
 @container picker (max-width: 330px) {
+  .library .organization .substation button {
+    min-width: 0;
+    padding-inline: 5px;
+    gap: 4px;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .library .organization .substation button:first-child {
+    flex-grow: 1.65;
+  }
+  .library .organization .substation button svg {
+    display: none;
+  }
   :root[lang='en'] .library .organization .nationalRoute {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;

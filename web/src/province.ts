@@ -14,14 +14,14 @@ export function deskContext(o: Live, index: number) {
   const id = region.id
   const own = o.authority?.lead === id
   const control = o.authority?.desks.includes(id) ?? false
-  const role = own ? '本省调度' : control ? '协同调度' : '仅监视'
+  const role = own ? '本区调度' : control ? '协同调度' : '仅监视'
   const prefix = index === 0 ? '' : id + '-'
   const purpose = own
     ? o.course.goal
     : control
-      ? (o.mission?.detail?.description ?? '核对省内出力与受入，协同当前任务')
+      ? (o.mission?.detail?.description ?? '核对区内出力与受入，协同当前任务')
       : o.authority?.lead !== 'N'
-        ? '查看邻省交换和备用，省内设备由对方调度'
+        ? '查看邻区交换和备用，区内设备由对方调度'
         : ((
             {
               云港: '核对港城负荷和受端备用',
@@ -33,7 +33,7 @@ export function deskContext(o: Live, index: number) {
               雪原: '核对北环西侧的送出压力',
               北辰: '核对双库出力与北部备用',
             } as Record<string, string>
-          )[region.name] ?? '查看省内供电和交换')
+          )[region.name] ?? '查看区内供电和交换')
   const local = o.mission?.detail?.focus
   const target =
     own && local && local !== 'AGC' && provinceIndex(o, local) === index

@@ -117,7 +117,7 @@ with sync_playwright() as pw:
             expect(page.locator(".atlasBar>b")).to_have_text("In view" if english else "视野内")
             tap("复位视角", "Reset view")
             expect(page.locator(".atlasBar>b")).to_have_text("Full grid" if english else "全网")
-            tap("国调", "National")
+            tap("经营区总览", "Overview")
             expect(page.locator(".province")).to_have_count(8)
             tap("全网拓扑", "Full topology")
             expect(page.locator(".networkCanvas")).to_have_attribute("data-buses", "50000")
