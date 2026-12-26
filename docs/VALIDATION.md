@@ -8,6 +8,8 @@
 
 2026-12-25 至 26 日在 Linux、Node.js 24.22.3、Python 3.12、Chromium 与 Firefox 上执行。`npm run build`、`npm run build:vercel` 均通过，`npm test` 182 项通过，跳过 0 项。`npm run import -- demo lab` 导入 9 母线、12 交流支路快照，初始有功平衡残差绝对值低于 1e-9 MW。
 
+另取公测源码的干净归档，在同平台上使用预先填充的 npm 缓存执行 `npm ci --offline`。设置 `npm_config_offline=true`，重新构建服务版、单页版和静态版，逐文件比较 `dist/`、`release/index.html` 和 `dist-vercel/`，与原构建的内容一致。同一归档用预先准备的 uv 缓存执行 `uv sync --offline --frozen --extra planning`，安装 67 个包，核对过 pandapower 3.5.6、PyPSA 1.2.4、HiGHS 1.16.1 和 Playwright 1.66.1。目标内网仍需按现场安装条件复验。
+
 1. 从默认国调切换至云港省调，推进至 45 秒线路故障，检查两端跳闸、潮流和告警，确认告警。
 2. 对港城备用线末端拟票、预演、签发。核对 2 秒延时后实际位置和负载变化。调低 G2 目标，确认实际值按爬坡变化。
 3. 55 秒结束，浏览器核对三条回执、10 秒热越限、操作前后差异、规则证据、导出的 JSON 和回放定位。安全 94、合规 100、效率 98。因未发生失供，恢复项为空。
@@ -35,12 +37,14 @@
 
 - [标准班](validation/courses.json)覆盖 93 个席位任务和 9 个应急挑战。[八省互联](validation/joint.json)另对 88 个省调专属、共训和综合处置任务逐项跑完。脚本使用允许的命令、真实延时和相同的公开状态机。逐项检查回执、全程电气覆盖、已确认违规和交班结果。
 - 固定晚高峰，种子 20261224。[跟班](validation/training/guided.json)、[标准](validation/training/standard.json)、[极限](validation/training/expert.json)各 102 项。另跑[极限种子 9099](validation/training/expert-9099.json)。四组共 408 局，每局都达到三星并逐项核验步骤、指令预算、风险和追加扰动。标准与跟班每题 7 至 11 项阶段目标，极限每题 9 至 13 项。
-- 同一局号可以在两种模型上产生不同的潮流约束。以“雷暴过境”为例，云港在八省互联中须同时守住本地设备和 340 MW 受入断面。极限档局号 20261224 和 9099 对应不同的故障组合，联算参考操作均使用 10 令完成 9 个阶段，分别累计风险 61 秒和 42 秒，上限 75 秒。
+- 八省互联极限档[局号 20261224](validation/training/joint-expert.json)另有 88 局，每局包含 9 至 13 项阶段目标。逐题记录追加跳闸的线路、复稳时长、用令数、风险累计与轨迹安全评分。
+- 同一局号可以在两种模型上产生不同的潮流约束。以“雷暴过境”为例，云港在八省互联中须同时守住本地设备和 340 MW 受入断面。极限档局号 20261224 和 9099 对应不同的故障组合。最初直接套用省网出力分配，前一局累计风险达 89 秒，超出 75 秒的上限。保持原评分与故障脚本，重新分配本地水电、火电出力，两局均使用 10 令完成 9 个阶段，分别累计风险 61 秒和 42 秒。
 - 例如云港省网单独运行的极限档局号 9099，“雷暴过境”完成了所有练习目标，轨迹安全得分仍只有 23。请结合越限时长、失供电量、未验证区间和人工复核项阅读，不能仅按星数判断处置质量。
 - 上述结果只能证明在已测工况和种子下存在可行路径。脚本能读场景以便构造复现实验，未随学员页面分发。三星为练习成就，安全分按轨迹单独计算。未逐一证明其他随机种子、所有工况或自由编排场景可恢复。
 
 ## 试玩界面专项
 
+- 对 24 个实际渲染状态检查浮标、设备节点、告警与视图控件的遮挡，覆盖八省、国调、送受断面和下钻。手机另对总览和全网各测 19 种视口，核对控件触达和视图切换。
 - 用触控 Chromium 依次选择 93 项席位任务和 9 项应急挑战，打开每个阶段目标窗口。按 12 种尺寸复核任务列表、应急卡片和左下角的切换任务。窗口可滚到最后一个阶段和第三颗星，保留操作按钮。白障封关标准档展示 11 项，极限档 13 项。标准档从窗口直接开局后，与局内简报的顺序和文字逐项一致。
 - 南屿开局核对 2,816 条母线、2,949 条支路和 130 条进线。只看骨干时有 13 条母线。选中下级母线和支路都能跟踪至主变，单电压筛选时跨电压进线消失。推进到 40 秒见 L107 跳闸，离岛医院下级母线失电。
 - 云港 G1 在机端目标 1.025 pu 时改发 1.032 pu，2 秒后核对回执与实测。分别在 6 种尺寸点击测试主控区，另从调度指令面板拟定 1.028 pu 的草案并在刷新后核对。所有移动端结论来自桌面浏览器模拟的视口与触控，未覆盖实体 iOS 和 Android 设备。
@@ -92,12 +96,12 @@ do
   node_modules/.bin/tsx scripts/tier_check.ts "$tier" > "var/$tier.json"
 done
 node_modules/.bin/tsx scripts/tier_check.ts expert 9099 > var/expert-9099.json
-JOINT=1 node_modules/.bin/tsx scripts/tier_check.ts expert 20261224 storm > var/storm-joint.json
+JOINT=1 node_modules/.bin/tsx scripts/tier_check.ts expert 20261224 > var/joint-expert.json
 JOINT=1 node_modules/.bin/tsx scripts/tier_check.ts expert 9099 storm > var/storm-joint-9099.json
 node_modules/.bin/tsx scripts/region_benchmark.ts > var/directory.json
 ```
 
-两条联算命令末尾的 `storm` 是要核验的课程 ID，可以追加多个 ID，也可以省略以核验全部 88 题。`npm run --silent drill -- --joint whiteout glacier` 单独复核雪原的两项综合处置。5 万母线的批量计算建议顺序执行，CPU 争用可能触发求解器超时。
+联算命令可以在局号后追加一个或多个课程 ID，例如 `storm`。省略课程 ID 时核验全部 88 题。`npm run --silent drill -- --joint whiteout glacier` 单独复核雪原的两项综合处置。5 万母线的批量计算建议顺序执行，CPU 争用可能触发求解器超时。
 
 校核工具使用锁定的 Python 3.12 环境。设置 `CHROMIUM` 可选择已安装的 Chromium，默认 `/usr/bin/chromium`。Firefox 使用对应 Playwright 发行版。浏览器和 Python 依赖可在外网准备后随离线包转运。
 
