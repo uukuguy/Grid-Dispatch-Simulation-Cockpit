@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -16,7 +17,10 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("url", help="Root of a published static trial or its loopback preview.")
 parser.add_argument("--out", default=Path("var/published"), type=Path)
 parser.add_argument("--match", type=Path, help="Check each deployed file against a local static build.")
+parser.add_argument("--files-only", action="store_true", help="Compare assets without opening Chromium.")
 args = parser.parse_args()
+if args.files_only and not args.match:
+    parser.error("--files-only requires --match")
 url = args.url.rstrip("/") + "/"
 parts = urlsplit(url)
 if (
@@ -33,7 +37,7 @@ errors = []
 report = {}
 
 
-def check_release(ctx, dist):
+def check_release(dist):
     assert (dist / "index.html").is_file()
     results = []
     for file in sorted(dist.rglob("*")):
@@ -43,10 +47,11 @@ def check_release(ctx, dist):
         name = file.relative_to(dist).as_posix()
         routes = [name] if name != "index.html" else ["", "index.html", "?view=emergency"]
         for route in routes:
-            res = ctx.request.get(url + route, max_redirects=0)
-            assert res.status == 200, (route, res.status)
-            assert res.body() == data, f"Deployment mismatch at {route or '/'}"
-            res.dispose()
+            # Honor the host's HTTPS proxy and CA configuration. Playwright's
+            # separate API request client does not inherit Chromium networking.
+            with urlopen(url + route, timeout=60) as res:
+                assert res.status == 200 and res.url == url + route, (route, res.status)
+                assert res.read(len(data) + 1) == data, f"Deployment mismatch at {route or '/'}"
         results.append({"path": name, "bytes": len(data)})
     return results
 
@@ -115,6 +120,12 @@ def incident_cards(page):
         return new Set(a.map(i=>i.currentSrc)).size===9 &&
           a.every(i=>i.naturalWidth===576 && i.naturalHeight===384)}""")
 
+
+if args.files_only:
+    files = check_release(args.match)
+    (args.out / "assets.json").write_text(json.dumps(files, indent=2) + "\n")
+    print("PASS", len(files), "matched files")
+    raise SystemExit(0)
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"))
@@ -215,9 +226,7 @@ with sync_playwright() as pw:
             "no JavaScript errors, API, WebSocket or third-party requests",
         ]
         if args.match:
-            ctx = fresh(1440, 900)
-            report["matched"] = check_release(ctx, args.match)
-            ctx.close()
+            report["matched"] = check_release(args.match)
         (args.out / "browser.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
         print("PASS", len(report.get("matched", [])), "matched files")
     except Exception:

@@ -6,13 +6,17 @@
 
 ## 核对线上版本
 
-正式地址为 [grid-dispatch-simulation-cockpit.vercel.app](https://grid-dispatch-simulation-cockpit.vercel.app/)。2026-12-25 的首次拆包版本通过 Vercel CLI 构建并提升到原生产域名。之后推送 Git 并不会自动替代该次发布，除非为项目配置 Git 集成。应以域名当前提供的 HTML 和带哈希的资源为准。
+正式地址为 [grid-dispatch-simulation-cockpit.vercel.app](https://grid-dispatch-simulation-cockpit.vercel.app/)。[应急挑战直达](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency)会打开选题窗，保留原有演练，随后从地址栏移除打开面板的参数。取消选题可回原局。
 
-[演练中心顶部](images/challenge-entry.webp)有席位任务、应急挑战和故障编排。打开[应急挑战](images/challenges.webp)能看到 9 个独立场景。在 1440、1280 和 390 像素视口分别通过公网点击并接管「极夜山口」，核对了雪原地图。左下角的切换仅列当前席位。长期开着页面时可先暂停并等待存档，再强制刷新。保留站点存储。
+首次公开测试版于 2026-12-26 用 Vercel CLI 构建，应用提交为 [`03bff4f`](https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/commit/03bff4f6e341e727e3cabe290ffa5f7e4c0778ed)。先暂缓分配域名，核对入口、计算线程、主脚本、样式和三组地图，再切换原生产域名。切换后，匿名访问 `/`、`/index.html` 和 `/?view=emergency` 都返回 200，三个响应解压后相同。[42 个公开文件](validation/public-assets.json)均与该提交的本地构建逐字节相同。首屏 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 384,859 B，另按需下载 WebP 和字体。离线 HTML 为 24,523,937 B。
+
+核对版本可查看 HTML 引用的 `index-BnIATif0.js` 和 `style-nF9L3P-Z.css`。Worker 为 `local.worker-PUKJdr9J.js`。后续版本的文件名会改变。Git 推送是否自动发布取决于项目的 Git 集成和生产分支设置。
+
+[演练中心顶部](images/challenge-entry.webp)有席位任务、应急挑战和故障编排。打开[应急挑战](images/challenges.webp)能看到 9 个独立场景。公开地址的 1440 像素视口核对了 5 万母线、回到原局、云港阶段目标与存档导出。1280 和 390 像素视口从简介接管「极夜山口」，核对了雪原地图。左下角的切换仅列当前席位。长期开着页面时可先暂停并等待存档，再强制刷新。保留站点存储。
 
 ## 从 GitHub 部署
 
-1. 在 Vercel 导入 `uukuguy/Grid-Dispatch-Simulation-Cockpit`。选择包含 [vercel.json](../vercel.json) 的 `work` 分支。若已合并到 `main`，可选择合并后的分支。若项目默认跟踪 `main`，请在项目生产环境的分支跟踪设置中确认或改为 `work`，再部署该提交。
+1. 在 Vercel 导入 `uukuguy/Grid-Dispatch-Simulation-Cockpit`。选择含 [vercel.json](../vercel.json) 的 `main` 分支作为生产分支。发布前可用 `work` 预览。
 2. 根目录选仓库根目录 `./`，框架用 Vite，Node.js 选 24.x。保留仓库中的命令和输出目录。项目若有原先的手动覆盖，先对照下表。
 3. 部署后打开站点根路径 `/`。首次进入应显示“潮境 · 试玩版”的线路动画，然后进入“瀚海互联经营区 · 跨区驰援”，时钟暂停在 19∶30∶00。检查省网、单步、复盘档案和重新打开后的进度。
 4. 为长期游玩保留同一个生产域名。预览地址、生产地址、独立域名和本地文件各有自己的存档空间。换地址前请在旧地址的 **复盘档案 → 导出备份** 下载 JSON，再在新地址 **导入备份**。重复的班次会保留原记录。
@@ -38,6 +42,18 @@
 | 启动 | 等待高清地形 |
 | --- | --- |
 | ![启动时的电网动画](images/startup.webp) | ![预览和高清图切换](images/progressive.webp) |
+
+## 发布核对与旧档迁移
+
+可在已构建 `dist-vercel` 的目录中运行[匿名验收](../scripts/published_test.py)。脚本用全新的浏览器环境，访问原站公开文件，无需管理员身份。另见下文 Python 环境安装命令。
+
+```sh
+.venv/bin/python scripts/published_test.py https://grid-dispatch-simulation-cockpit.vercel.app/ --match dist-vercel
+```
+
+- 添加 `--files-only` 跳过浏览器，仅核对文件。若只需验证交互即可去掉 `--match dist-vercel`。本机预览可将网址替换为 `npm run preview:vercel` 打印的回环地址。
+- 原地升级验证使用此前发布的 `f1f9ca2` 静态目录作为旧站。执行 `.venv/bin/python scripts/upgrade_test.py 旧版目录/dist-vercel`，在同一回环地址先保存 4 局，再切换到新构建。检查记录、三星、回放分支、方案 B 草案、视角和时标。独立窗口还检查了重复导入跳过已有班次，以及新旧 6 局一起导出。旧局沿用旧规则，另开练习启用当前版本。
+- [南屿进线](../scripts/feeder_test.py)和[手机工具栏](../scripts/mobile_map_test.py)也接受生产地址作为首个参数。模拟触屏包括 19 种视口。实体设备性能须在对应设备上测试。
 
 ## 原生产站与拆包版对照
 
