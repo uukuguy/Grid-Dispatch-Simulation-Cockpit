@@ -8,9 +8,9 @@
 
 正式地址为 [grid-dispatch-simulation-cockpit.vercel.app](https://grid-dispatch-simulation-cockpit.vercel.app/)。[应急挑战直达](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency)会打开选题窗，保留原有演练，随后从地址栏移除打开面板的参数。取消选题可回原局。
 
-首次公开测试版于 2026-12-26 用 Vercel CLI 构建，应用提交为 [`03bff4f`](https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/commit/03bff4f6e341e727e3cabe290ffa5f7e4c0778ed)。先暂缓分配域名，核对入口、计算线程、主脚本、样式和三组地图，再切换原生产域名。切换后，匿名访问 `/`、`/index.html` 和 `/?view=emergency` 都返回 200，三个响应解压后相同。[42 个公开文件](validation/public-assets.json)均与该提交的本地构建逐字节相同。首屏 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 384,859 B，另按需下载 WebP 和字体。离线 HTML 为 24,523,937 B。
+首个公开测试版于 2026-12-26 用 Vercel CLI 构建，含弹窗稳定性修复的应用提交为 [`51ea6b6`](https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/commit/51ea6b6f6aa574a329511840e072d8ee190b6703)。先暂缓分配域名，核对入口、计算线程、主脚本、样式和三组地图，再切换原生产域名。切换后，匿名访问 `/`、`/index.html` 和 `/?view=emergency` 都返回 200，三个响应解压后相同。[42 个公开文件](validation/public-assets.json)均与该提交的本地构建逐字节相同。首屏 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 385,143 B，另按需下载 WebP 和字体。离线 HTML 为 24,524,761 B。
 
-核对版本可查看 HTML 引用的 `index-BnIATif0.js` 和 `style-nF9L3P-Z.css`。Worker 为 `local.worker-PUKJdr9J.js`。后续版本的文件名会改变。Git 推送是否自动发布取决于项目的 Git 集成和生产分支设置。
+核对版本可查看 HTML 引用的 `index-DnOGGBMw.js` 和 `style-DG0BO1cm.css`。Worker 为 `local.worker-PUKJdr9J.js`。后续版本的文件名会改变。Git 推送是否自动发布取决于项目的 Git 集成和生产分支设置。
 
 [演练中心顶部](images/challenge-entry.webp)有席位任务、应急挑战和故障编排。打开[应急挑战](images/challenges.webp)能看到 9 个独立场景。公开地址的 1440 像素视口核对了 5 万母线、回到原局、云港阶段目标与存档导出。1280 和 390 像素视口从简介接管「极夜山口」，核对了雪原地图。左下角的切换仅列当前席位。长期开着页面时可先暂停并等待存档，再强制刷新。保留站点存储。
 
@@ -53,6 +53,7 @@
 
 - 添加 `--files-only` 跳过浏览器，仅核对文件。若只需验证交互即可去掉 `--match dist-vercel`。本机预览可将网址替换为 `npm run preview:vercel` 打印的回环地址。
 - 原地升级验证使用此前发布的 `f1f9ca2` 静态目录作为旧站。执行 `.venv/bin/python scripts/upgrade_test.py 旧版目录/dist-vercel`，在同一回环地址先保存 4 局，再切换到新构建。检查记录、三星、回放分支、方案 B 草案、视角和时标。独立窗口还检查了重复导入跳过已有班次，以及新旧 6 局一起导出。旧局沿用旧规则，另开练习启用当前版本。
+- [弹窗静置检查](../scripts/dialog_test.py)也在生产站执行。云港跳闸后依次打开演练中心、阶段目标和调度指令，每个窗口分别核对 4 张相同的静置画面。继续运行时另核对时钟更新、报告和档案的切换。只在独立测试档案中执行，避免影响已有进度。
 - [南屿进线](../scripts/feeder_test.py)和[手机工具栏](../scripts/mobile_map_test.py)也接受生产地址作为首个参数。模拟触屏包括 19 种视口。实体设备性能须在对应设备上测试。
 
 ## 原生产站与拆包版对照
