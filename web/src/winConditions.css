@@ -1,0 +1,527 @@
+/* The rule strip is a sibling of .board, including on touch devices. */
+.missionRibbon {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.1vw, 38px);
+  padding: 0 clamp(12px, 1.6vw, 28px);
+  height: 40px;
+  border-top: 1px solid #385266;
+  color: #d7e8f3;
+  background: linear-gradient(100deg, #15313e, #0d202f 66%);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  position: relative;
+  z-index: 2;
+}
+.missionRibbon:hover,
+.missionRibbon:focus-visible {
+  background: linear-gradient(100deg, #224554, #162e40 66%);
+}
+.missionRibbon strong,
+.starStep,
+.winRule > div,
+.ruleHeader,
+.starCriteria > div,
+.missReasons li,
+.missReasons button,
+.resultBanner,
+.resultBanner button,
+.scoreDetails summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.missionRibbon strong {
+  font-weight: 600;
+  color: #ffcf84;
+  border-right: 1px solid #3a5667;
+  padding-right: clamp(8px, 1.6vw, 26px);
+}
+.missionRibbon .shortLabel {
+  display: none;
+}
+.starStep,
+.ribbonLimit {
+  font-weight: 500;
+}
+.starStep svg,
+.starCriteria svg {
+  color: #8ca7bc;
+  flex-shrink: 0;
+}
+.missionRibbon .starStep[data-state='earned'],
+.starCriteria [data-state='earned'],
+.missionRibbon:is([data-state='ready'], [data-state='cleared']) strong {
+  color: var(--mint);
+}
+:is(.starStep, .starCriteria > div)[data-state='earned'] svg {
+  fill: #ffd18e;
+  color: #ffd18e;
+}
+.missionRibbon [data-state='missed'],
+.starCriteria [data-state='missed'],
+.missionRibbon:is([data-state='incomplete'], [data-state='locked']) strong {
+  color: #ffb296;
+}
+:is(.starStep, .starCriteria > div)[data-state='missed'] svg {
+  color: #ffaf91;
+  stroke-dasharray: 4 3;
+}
+.ribbonLimit {
+  margin-left: auto;
+  color: #a2baca;
+}
+.missionRibbon .ribbonLimit.amber {
+  color: var(--amber);
+}
+.winTag {
+  border-left: 1px solid #49646f;
+  padding-left: 6px;
+  color: #ffd18d;
+  font-size: 12px;
+  font-weight: 500;
+}
+.guideColumns > .winRule {
+  grid-column: 1/-1;
+  margin-bottom: -8px;
+}
+.winRule {
+  background: linear-gradient(114deg, #233137, #142c3d);
+  border: 1px solid #47514c;
+  border-left: 3px solid #dba963;
+  border-radius: 7px;
+  padding: 10px 13px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #e4eef6;
+}
+.winRule > div {
+  color: #ffcf89;
+  font-size: 14px;
+  margin-bottom: 1px;
+}
+.winRule small,
+.missionReview > small {
+  display: block;
+  color: #b2c8da;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.missionReview {
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.ruleHeader {
+  color: var(--mint);
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+.ruleHeader small {
+  margin-left: auto;
+  color: #ffd18f;
+  font: 600 16px var(--num);
+  white-space: nowrap;
+}
+.missionReview:is([data-state='locked'], [data-state='incomplete']) .ruleHeader {
+  color: #ffb495;
+}
+.goalNow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+.goalNow b {
+  flex-shrink: 0;
+  color: #abd7ec;
+}
+.starCriteria {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.starCriteria > div {
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 9px;
+  background: #132a39;
+  border: 1px solid #284253;
+  border-radius: 6px;
+  min-width: 0;
+}
+.starCriteria [data-state='earned'] {
+  border-color: #326058;
+  background: #113136;
+}
+.starCriteria [data-state='missed'] {
+  border-color: #584844;
+  background: #29262a;
+}
+.starCriteria span {
+  width: 100%;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.starCriteria b {
+  font-weight: 500;
+}
+.missReasons {
+  padding: 0;
+  margin: 7px 0;
+}
+.missReasons li {
+  justify-content: space-between;
+  background: #312a29;
+  color: #ffd9b3;
+  margin: 3px 0;
+  padding: 7px 10px;
+  line-height: 1.5;
+  border-radius: 6px;
+}
+.missReasons time,
+.missReasons button {
+  font: 600 14px var(--num);
+  color: #ffcf87;
+  flex-shrink: 0;
+}
+.missReasons button:hover {
+  text-decoration: underline;
+}
+.resultBanner {
+  color: #ffbf8a;
+  border-radius: 9px;
+  border: 1px solid #795542;
+  background: linear-gradient(113deg, #3e302a, #172430);
+  padding: 14px 18px;
+  gap: 13px;
+  margin-bottom: 12px;
+}
+.resultBanner[data-state='cleared'] {
+  background: linear-gradient(113deg, #103a39, #102733);
+  border-color: #28625a;
+  color: var(--mint);
+}
+.resultBanner > svg {
+  flex: none;
+}
+.resultBanner > div {
+  flex: 1;
+  min-width: 0;
+}
+.resultBanner strong {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.resultBanner strong span {
+  display: inline-block;
+  font: 600 17px var(--num);
+  color: #ffcf84;
+  margin-left: 9px;
+}
+.modal .resultBanner p {
+  margin: 3px 0 0;
+  color: #e1edf6;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.resultBanner button {
+  padding: 8px 11px;
+  font-size: 13px;
+  border: 1px solid #ffffff35;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.resultBanner button:hover {
+  background: #ffffff11;
+}
+.reportBody:focus {
+  outline: none;
+}
+.scoreDetails summary {
+  color: #bbd0df;
+  cursor: pointer;
+  padding: 5px 0 12px;
+  font-size: 13px;
+  list-style: none;
+}
+.scoreDetails summary::-webkit-details-marker {
+  display: none;
+}
+.scoreDetails summary b,
+.scoreDetails summary svg {
+  color: var(--mint);
+  flex: none;
+}
+.scoreDetails summary::after {
+  content: '+';
+  margin-left: auto;
+  font-size: 17px;
+  color: var(--mint);
+}
+.scoreDetails[open] summary::after {
+  content: '−';
+}
+.scoreDetails > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.scoreDetails section {
+  padding: 11px 13px;
+  background: #0b1e2c;
+  border: 1px solid #283d4b;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.scoreDetails section:first-child {
+  grid-row: span 3;
+}
+.scoreDetails ul {
+  list-style: none;
+  margin: 5px 0 0;
+  padding: 0;
+}
+.scoreDetails li {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+  color: #c0d6e8;
+}
+.scoreDetails li strong {
+  font: 600 15px var(--num);
+}
+.modal .scoreDetails p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 5px 0;
+  color: #c0d6e8;
+}
+.scoreDetails small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #a5c1d5;
+}
+.scoreDetails > small {
+  margin: 8px 0 16px;
+}
+.report .modalFoot {
+  flex-wrap: wrap;
+}
+@media (max-width: 1240px), (max-height: 760px) {
+  .missionRibbon {
+    height: 34px;
+    font-size: 12px;
+    gap: 14px;
+    padding-inline: 12px;
+  }
+  .missionRibbon strong {
+    padding-right: 10px;
+  }
+}
+@media (min-width: 980px) and (max-width: 1100px), (max-width: 760px) {
+  .missionRibbon .ribbonLimit {
+    display: none;
+  }
+}
+@media (max-width: 680px), (max-height: 539px) {
+  .missionRibbon {
+    height: 32px;
+    padding: 0 10px;
+    gap: 4px;
+    font-size: 11px;
+    justify-content: space-between;
+  }
+  .missionRibbon .longLabel,
+  .missionRibbon strong > svg:first-child {
+    display: none;
+  }
+  .missionRibbon .shortLabel {
+    display: inline;
+  }
+  .missionRibbon strong,
+  .missionRibbon .starStep {
+    gap: 3px;
+  }
+  .missionRibbon strong {
+    padding: 0;
+    border: 0;
+  }
+  .missionRibbon svg {
+    width: 12px;
+    height: 12px;
+  }
+  .resultBanner {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  .resultBanner > svg {
+    display: none;
+  }
+  .resultBanner strong {
+    font-size: 16px;
+  }
+  .resultBanner button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .resultBanner strong span {
+    font-size: 15px;
+    margin-left: 4px;
+  }
+  .scoreDetails > div {
+    grid-template-columns: 1fr;
+  }
+  .scoreDetails section:first-child {
+    grid-row: auto;
+  }
+  .scoreDetails summary {
+    font-size: 12px;
+  }
+  .starCriteria {
+    grid-template-columns: 1fr;
+  }
+  .starCriteria > div {
+    padding: 7px 10px;
+  }
+  .starCriteria span {
+    width: auto;
+    margin-left: auto;
+  }
+  .guideColumns > .winRule {
+    margin-bottom: -10px;
+  }
+  .winRule {
+    padding: 8px 10px;
+  }
+  .goalNow {
+    display: block;
+  }
+  .goalNow b {
+    display: block;
+  }
+}
+@media (max-height: 539px) {
+  .missionRibbon {
+    height: 26px;
+    justify-content: center;
+    gap: 4vw;
+  }
+}
+@media (max-width: 380px) {
+  .missionRibbon {
+    font-size: 10px;
+    padding-inline: 6px;
+  }
+  .missionRibbon strong > svg {
+    display: none;
+  }
+}
+@media (max-width: 400px), (max-height: 520px) {
+  .winTag {
+    font-size: 10px;
+    padding-left: 4px;
+  }
+  .taskBrief .stageLink {
+    gap: 3px;
+  }
+}
+@media print {
+  .resultBanner button,
+  .scoreDetails summary {
+    display: none;
+  }
+}
+
+/* Keep quantitative targets readable when a translation needs a second line.
+   At 320px landscape height the rule link uses the existing title slot. */
+.controlDeck .missionTitle .compactRules,
+.missionRibbon .touchObjective {
+  display: none;
+}
+@media (min-width: 791px) and (min-height: 801px) {
+  .controlDeck .mission:not(.timed) .taskPrompt .promptText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.35;
+  }
+}
+@media (max-width: 790px) and (min-height: 540px) {
+  .missionRibbon:has(.touchObjective) {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 6px 8px;
+    row-gap: 5px;
+  }
+  .missionRibbon .touchObjective {
+    display: block;
+    width: 100%;
+    color: #ffcf89;
+    text-align: left;
+    font-size: 12px;
+    white-space: normal;
+  }
+}
+@media (max-height: 359px) {
+  .missionRibbon,
+  .controlDeck .missionTitle:has(.compactRules) > span {
+    display: none;
+  }
+  .controlDeck .missionTitle .compactRules {
+    display: flex;
+    align-items: center;
+    color: #ffcf89;
+    font-size: 10px;
+    height: 16px;
+  }
+  .controlDeck .compactRules svg {
+    display: block;
+  }
+}
+
+.ruleNotes summary {
+  color: #96e8d9;
+  cursor: pointer;
+  margin-top: 5px;
+  font-weight: 500;
+}
+.winRule .ruleNotes p,
+.ruleNotes ul,
+.ruleNotes b {
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 6px 0;
+  color: #d6e4ee;
+}
+.ruleNotes ul {
+  padding: 0;
+  list-style: none;
+}
+.ruleNotes li {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0;
+}
+.ruleNotes li span {
+  flex: none;
+  color: #a8cee3;
+  font-family: var(--num);
+}
+.winRule .ruleNotes b {
+  color: #ffcf89;
+  font-weight: 500;
+}
+.ruleNotes[open] summary {
+  border-bottom: 1px solid #36505d;
+  padding-bottom: 5px;
+}

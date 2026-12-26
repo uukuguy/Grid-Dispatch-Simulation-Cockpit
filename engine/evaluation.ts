@@ -1,4 +1,5 @@
 import { mission, changed } from './mission'
+import { safetyPenalties } from './scoring'
 import { publicProfile } from './model'
 import type { Episode, Frame } from './episode'
 import type { Scenario } from './scenario'
@@ -250,12 +251,8 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
   })
   const confirmed = conditions.filter((f) => ['符合', '不符合'].includes(f.verdict))
   const violations = confirmed.filter((f) => f.verdict === '不符合')
-  const safetyPenalty =
-    heatPenalty / cfg.thermalSeconds +
-    voltagePenalty / cfg.voltageSeconds +
-    exchange / cfg.exchangeSeconds +
-    reserve / cfg.reserveSeconds +
-    outage / cfg.outageSeconds
+  const penalties = safetyPenalties({ heatPenalty, voltagePenalty, exchange, reserve, outage }, cfg)
+  const safetyPenalty = Object.values(penalties).reduce((sum, n) => sum + n, 0)
   const coverage = ep.s.t ? 1 - unknownSeconds / ep.s.t : 0
   const safety = !coverage || unknownFrames ? null : score(100 * (1 - safetyPenalty))
   const compliance = confirmed.length ? score(100 - violations.length * cfg.rulePoints) : null

@@ -30,7 +30,7 @@ export function changed(f: Frame, prev: Frame) {
 export type MissionInput = Pick<Episode, 'scenario' | 'frames' | 's' | 'exam' | 'grid'>
 type Violation = Stamp & { rule: { id: string; title: string } }
 
-export function mission(ep: MissionInput, v = ep.s.v, violation?: Violation) {
+export function mission(ep: MissionInput, v = ep.s.v, violation?: Violation | boolean) {
   const ruleViolation = !!violation
   if (ep.exam || ep.scenario.source === '教员编排' || ep.scenario.source === '自主编排') return undefined
   const { frames } = ep
@@ -407,12 +407,17 @@ export function mission(ep: MissionInput, v = ep.s.v, violation?: Violation) {
       riskExceeded: overBudget ?? riskExceeded,
       ordersExceeded,
       unknown,
-      violation: violation && {
-        t: violation.t,
-        v: violation.v,
-        id: violation.rule.id,
-        title: violation.rule.title,
-      },
+      ruleViolation,
+      violation:
+        typeof violation === 'object'
+          ? {
+              t: violation.t,
+              v: violation.v,
+              id: violation.rule.id,
+              title: violation.rule.title,
+            }
+          : undefined,
+      rules: ep.scenario.rules.filter((r) => r.condition !== 'manual').map(({ id, text }) => ({ id, text })),
       noRules: !ep.scenario.rules.length,
     },
     training,

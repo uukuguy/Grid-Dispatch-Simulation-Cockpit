@@ -1,6 +1,8 @@
 import { locale } from './i18n/locale'
 import { display, matches } from './i18n/english'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ResultBanner } from './WinConditions'
+import { ScoreDetails, safetyHint } from './ScoreDetails'
 import {
   Activity,
   ArrowRight,
@@ -386,7 +388,8 @@ function Effects({ actions, seek }: { actions: Report['actions']; seek: (version
 }
 export function Results(p: DialogProps & { report: Report }) {
   const { report: r, seek, open } = p
-  const [tab, choose] = useState(0)
+  const [tab, choose] = useState(r.mission ? 5 : 0)
+  const body = useRef<HTMLDivElement>(null)
   const m = r.metrics,
     known = r.coverage > 0
   const labels: [string, string] = ['00:00', time(r.elapsed)]
@@ -394,7 +397,7 @@ export function Results(p: DialogProps & { report: Report }) {
   const first = incidents[0]
   const unseen = r.conditions.filter((f) => f.verdict === '无法判定').length
   const cards = [
-    ['已建模安全', r.scores.safety, '过载 ' + m.thermal + ' s · 电压越限 ' + m.voltage + ' s'],
+    ['已建模安全', r.scores.safety, safetyHint(r)],
     [
       '教学合规',
       r.scores.compliance,
@@ -404,7 +407,11 @@ export function Results(p: DialogProps & { report: Report }) {
     [
       '处置效率',
       r.scores.efficiency,
-      m.response == null ? '无有效响应样本' : '首次响应 ' + m.response + ' s',
+      m.response == null
+        ? r.scores.efficiency === 0
+          ? '计分时限内无有效响应'
+          : '无有效响应样本'
+        : '首次响应 ' + m.response + ' s',
     ],
   ] as const
   return (
@@ -415,12 +422,24 @@ export function Results(p: DialogProps & { report: Report }) {
       wide
       cls="report"
     >
+      {r.mission && (
+        <ResultBanner
+          goal={r.mission}
+          details={() => {
+            choose(5)
+            requestAnimationFrame(() => {
+              body.current?.focus({ preventScroll: true })
+              body.current?.scrollIntoView({ block: 'start' })
+            })
+          }}
+        />
+      )}
       <div className="between reportMeta">
         <span>
           {r.model.name} · {r.snapshot.name} · {time(r.elapsed)} {r.parent ? ' · 分支练习' : ''}
         </span>
         <span>
-          {r.status} · 覆盖 {num(100 * r.coverage)}%
+          {r.status} · 电气数据覆盖 {num(100 * r.coverage)}%
         </span>
       </div>
       <div className="scores">
@@ -435,21 +454,20 @@ export function Results(p: DialogProps & { report: Report }) {
           </div>
         ))}
       </div>
+      <ScoreDetails report={r} />
       <div className="tabRow">
-        {[
-          '运行指标',
-          '关键时间线',
-          '规则证据',
-          '改进与说明',
-          '操作影响',
-          ...(r.mission ? ['练习成果'] : []),
-        ].map((s, i) => (
-          <button key={s} className={tab === i ? 'active' : ''} onClick={() => choose(i)}>
-            {s}
+        {(r.mission ? [5, 0, 1, 2, 3, 4] : [0, 1, 2, 3, 4]).map((i) => (
+          <button
+            key={i}
+            aria-pressed={tab === i}
+            className={tab === i ? 'active' : ''}
+            onClick={() => choose(i)}
+          >
+            {['运行指标', '关键时间线', '规则证据', '改进与说明', '操作影响', '练习成果'][i]}
           </button>
         ))}
       </div>
-      <div className="reportBody">
+      <div className="reportBody" ref={body} tabIndex={-1}>
         <section hidden={tab !== 0}>
           <div className="metrics four">
             <Metric
@@ -563,6 +581,11 @@ export function Results(p: DialogProps & { report: Report }) {
           <button className="secondary" onClick={() => seek(first.v)}>
             <MapPin />
             首个事件
+          </button>
+        )}
+        {r.mission && (
+          <button className="secondary" disabled={p.busy} onClick={() => p.branch(0)}>
+            同题再练
           </button>
         )}
         <button className="primary" onClick={() => seek(0)}>

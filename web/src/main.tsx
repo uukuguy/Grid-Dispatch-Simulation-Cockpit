@@ -34,6 +34,8 @@ import { places } from './Territory'
 import { Inspector } from './Inspector'
 import { Header, Footer, Stats, type Notice } from './Hud'
 import { time, num } from './ui'
+import { MissionRibbon } from './WinConditions'
+import { resultTitle, statusFor } from './missionStatus'
 import './deck.css'
 import './i18n/language.css'
 import { display } from './i18n/english'
@@ -109,9 +111,18 @@ function App() {
       if (next.phase === 'truncated' && prior.phase !== next.phase) {
         if (audioEnabled.current) sound('end')
         notify(
-          '本班到时 · ' + (next.mission ? next.mission.stars + ' 星练习成果 · ' : '') + '可查看演练报告',
-          'ok'
+          next.mission
+            ? resultTitle(next.mission) + ' · ' + next.mission.stars + ' / 3 ★'
+            : '本班到时 · 可查看演练报告',
+          next.mission && next.mission.stars < 3 ? 'normal' : 'ok'
         )
+      } else if (
+        next.mission &&
+        prior.mission &&
+        statusFor(next.mission).locked &&
+        !statusFor(prior.mission).locked
+      ) {
+        notify('本局已无法通关 · ' + statusFor(next.mission).reasons[0].text)
       } else if (next.mission?.items[1].done && !prior.mission?.items[1].done) {
         if (audioEnabled.current) sound('start')
         notify('已连续复稳 ' + next.mission.required + ' 秒 · 继续监视至交班', 'ok')
@@ -320,7 +331,12 @@ function App() {
   }, [])
   function open(p: Panel) {
     if (
-      (p === 'waves' || p === 'library' || p === 'quick' || p === 'guide' || p === 'archive') &&
+      (p === 'waves' ||
+        p === 'library' ||
+        p === 'quick' ||
+        p === 'guide' ||
+        p === 'archive' ||
+        p === 'finish') &&
       !past &&
       live?.phase === 'running' &&
       live.canPause
@@ -652,12 +668,13 @@ function App() {
     setAudio(!audio)
     save('tide-audio', audio ? 'off' : 'on')
   }
-  const notice = toast && (
-    <div className={'toast ' + toast.type} role="status">
-      {toast.type === 'error' ? <AlertTriangle /> : toast.type === 'ok' ? <Check /> : <Info />}
-      {toast.msg}
-    </div>
-  )
+  const notice = toast &&
+    (toast.type === 'error' || !['report', 'guide', 'finish'].includes(panel ?? '')) && (
+      <div className={'toast ' + toast.type} role="status">
+        {toast.type === 'error' ? <AlertTriangle /> : toast.type === 'ok' ? <Check /> : <Info />}
+        {toast.msg}
+      </div>
+    )
   const modal = panel && document.querySelector('dialog[open]')
   const covered = !!panel || plans.reviewing
   return (
@@ -745,6 +762,7 @@ function App() {
               </button>
             )}
           </div>
+          {o.mission && <MissionRibbon goal={o.mission} open={open} objective={o.course.goal} />}
         </div>
         {mobile && (
           <button aria-label="关闭设备栏" className="mobileCover" onClick={() => setMobile(false)} />

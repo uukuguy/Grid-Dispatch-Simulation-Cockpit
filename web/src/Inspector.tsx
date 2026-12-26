@@ -623,6 +623,15 @@ export function Inspector({
                   ? '国调任务 · ' + (assist ? assist.name + '协同' : '跨省通道')
                   : parent + '任务'}
             </span>
+            {o.mission && (
+              <button
+                className="compactRules"
+                onClick={() => open(o.mission?.complete || o.mission?.handover.early ? 'report' : 'guide')}
+              >
+                {o.mission.complete || o.mission.handover.early ? '演练报告' : '三星通关条件'}{' '}
+                <ChevronRight size={12} />
+              </button>
+            )}
             {allowTask ? (
               <button
                 className="changeDesk"
@@ -655,7 +664,7 @@ export function Inspector({
             {o.mission ? (
               <button className="starsButton" onClick={() => open('guide')} title="查看练习进度">
                 <StageCount goal={o.mission} />
-                <Stars value={o.mission.stars} />
+                <Stars value={o.mission.stars} items={o.mission.items} />
               </button>
             ) : (
               <div className={'difficulty l' + o.course.level} title={'难度 ' + o.course.level + ' / 5'}>

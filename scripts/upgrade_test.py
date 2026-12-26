@@ -3,9 +3,9 @@
 Pass an earlier dist-vercel directory. No personal profile or website is accessed.
 """
 
+import argparse
 import json
 import os
-import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -13,7 +13,11 @@ from threading import Thread
 from play_trial import open_harbor
 from playwright.sync_api import expect, sync_playwright
 
-previous = Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("previous", type=Path)
+parser.add_argument("--current-rules", action="store_true", help="Expect practice-tier-2 on both sides.")
+args = parser.parse_args()
+previous = args.previous.resolve()
 current = Path("dist-vercel").resolve()
 assert previous != current and all((p / "index.html").is_file() for p in (previous, current))
 root = previous
@@ -70,6 +74,7 @@ with sync_playwright() as pw:
         page.locator(".archive button").filter(has_text="灯塔熄灭").first.click()
         btn("练习成果")
         expect(page.locator(".milestones.mastered")).to_be_visible()
+        expect(page.locator(".resultBanner")).to_have_attribute("data-state", "cleared")
         btn("操作影响")
         expect(page.locator(".effects article")).to_have_count(2)
         btn("关闭")
@@ -83,7 +88,10 @@ with sync_playwright() as pw:
         )
         btn("任务简报")
         expect(page.locator(".milestones")).to_be_visible()
-        expect(page.locator(".milestones")).not_to_contain_text("整班风险")
+        if args.current_rules:
+            expect(page.locator(".milestones")).to_contain_text("整班风险")
+        else:
+            expect(page.locator(".milestones")).not_to_contain_text("整班风险")
         btn("关闭")
 
     page = start()
@@ -130,7 +138,8 @@ with sync_playwright() as pw:
         expect(page.locator(".archive button")).to_have_count(4)
         original = export()
         before = json.loads(original)
-        assert all("trainingVersion" not in x for x in before["record"]["shifts"])
+        expected = "practice-tier-2" if args.current_rules else None
+        assert all(x.get("trainingVersion") == expected for x in before["record"]["shifts"])
         root = current
         page.goto(url + "?view=emergency")
         expect(page.locator("dialog.emergency")).to_be_visible()
@@ -174,11 +183,12 @@ with sync_playwright() as pw:
         btn("关闭")
         btn("复盘档案")
         mixed = json.loads(export())["record"]["shifts"]
-        assert len(mixed) == 6 and sum("trainingVersion" in x for x in mixed) == 2
-        assert not errors, errors
-        print(
-            "OK prior backup, duplicate import, stars, history, branch and mixed-version export", flush=True
+        assert len(mixed) == 6
+        assert sum(x.get("trainingVersion") == "practice-tier-2" for x in mixed) == (
+            6 if args.current_rules else 2
         )
+        assert not errors, errors
+        print("OK prior backup, duplicate import, stars, history, branch and six-shift export", flush=True)
     except Exception:
         print(page.locator("body").inner_text()[-540:], errors)
         page.screenshot(path=out / "failure.png")

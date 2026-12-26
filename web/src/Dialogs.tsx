@@ -499,9 +499,10 @@ export function Dialogs(p: DialogProps) {
           </div>
           {!reset && o.mission && (
             <div className="shiftWarning">
-              <Stars value={o.mission.stars} />
+              <Stars value={o.mission.stars} items={o.mission.items} />
               <span>
-                距交班还有 {time(Math.max(0, o.duration - o.t))}。现在结束将保留当前进度，无法取得交班星。
+                <strong>现在结束，本关未通关。</strong> 已得星会保留。距自动交班还有{' '}
+                {time(Math.max(0, o.duration - o.t))}，取消后可继续值守。
               </span>
             </div>
           )}

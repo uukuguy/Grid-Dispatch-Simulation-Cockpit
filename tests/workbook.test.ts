@@ -1,4 +1,5 @@
 import { english } from '../web/src/i18n/english'
+import { specific, statusFor } from '../web/src/missionStatus'
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { courses, CreateSchema, generate } from '../engine/scenario'
@@ -112,7 +113,7 @@ test('pre-launch stages and star criteria match the in-game mission at the selec
           const labels = rows.map((i) => book.phrases[i][0])
           assert.equal(labels.at(-1), 'handover')
           assert.equal(labels.includes('repeat-service'), tier === 'expert')
-          assert.ok(labels.some((id) => id.startsWith('criterion-') || id === 'first-end'))
+          assert.ok(labels.some(specific))
           count++
         }
   assert.equal(Object.keys(book.choices).length, count)
@@ -134,6 +135,21 @@ test('pre-launch stages and star criteria match the in-game mission at the selec
     const ep = Episode.reset(CreateSchema.parse({ model, snapshot, course, tier, seed: 9099 }))
     const m = mission(ep)!
     const [rows, stars] = book.choices[key]
+    const status = statusFor(m)
+    assert.equal(status.state, 'active', key)
+    assert.equal(status.remaining, ep.scenario.config.duration, key)
+    assert.equal(status.short, ep.scenario.training!.hold, key)
+    assert.equal(status.firstDue, undefined, key)
+    assert.equal(m.handover.missedRepeat, undefined, key)
+    assert.equal(m.handover.missedFollow, undefined, key)
+    assert.deepEqual(
+      status.relevant.map((p) => p.title),
+      rows
+        .map((i) => book.phrases[i])
+        .filter(([id]) => specific(id))
+        .map(([, title]) => title),
+      key + ' cockpit targets'
+    )
     assert.deepEqual(
       rows.map((i) => book.phrases[i]),
       m.progress.list.map((p) => [p.id, p.title]),

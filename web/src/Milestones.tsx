@@ -1,4 +1,5 @@
 import './progress.css'
+import { display } from './i18n/english'
 import { tierNames } from '../../engine/difficulty'
 import {
   Check,
@@ -6,7 +7,6 @@ import {
   Circle,
   Minus,
   Star,
-  Flag,
   ArrowUpRight,
   Timer,
   BadgeCheck,
@@ -16,7 +16,9 @@ import {
 import type { Mission } from '../../engine/mission'
 import { time, num, type Panel } from './ui'
 import type { Live } from '../../engine/runtime'
-export function Stars({ value }: { value: number }) {
+import { MissionReview } from './WinConditions'
+import { nextTarget, statusFor } from './missionStatus'
+export function Stars({ value, items }: { value: number; items?: Mission['items'] }) {
   return (
     <span
       className="practiceStars"
@@ -24,7 +26,7 @@ export function Stars({ value }: { value: number }) {
       title={'练习进度 ' + value + ' / 3'}
     >
       {[1, 2, 3].map((n) => (
-        <Star key={n} className={value >= n ? 'lit' : ''} strokeWidth={1.8} />
+        <Star key={n} className={(items ? items[n - 1].done : value >= n) ? 'lit' : ''} strokeWidth={1.8} />
       ))}
     </span>
   )
@@ -36,9 +38,9 @@ export function StageCount({ goal }: { goal: Mission }) {
     <span
       className={'stageCount' + (lost ? ' slipped' : '')}
       aria-label={
-        '已达成 ' + reached + ' / ' + list.length + ' 项' + (lost ? '，其中 ' + lost + ' 项待恢复' : '')
+        '累计达成 ' + reached + ' / ' + list.length + ' 项' + (lost ? '，其中 ' + lost + ' 项待恢复' : '')
       }
-      title={lost ? lost + ' 项已达成后回落' : '阶段目标'}
+      title={lost ? lost + ' 项已达成后回落' : '阶段目标 · 记录首次达成'}
     >
       {lost > 0 && <RotateCcw size={12} />}
       <b>{reached}</b>/{list.length}
@@ -48,6 +50,7 @@ export function StageCount({ goal }: { goal: Mission }) {
 
 function Checkpoints({ goal, seek }: { goal: Mission; seek?: (v: number) => void }) {
   const { list, lost, gap } = goal.progress
+  const ended = goal.complete || goal.handover.early
   return (
     <section className="objectives" aria-label="阶段目标">
       <div className="phaseHead">
@@ -77,7 +80,7 @@ function Checkpoints({ goal, seek }: { goal: Mission; seek?: (v: number) => void
           const label = p.live ? '达成' : p.anchor ? lapse : p.missed ? '错过' : '未完成'
           return (
             <li key={p.id} data-state={state}>
-              <Icon size={15} aria-label={label} />
+              <Icon size={15} aria-label={display(label)} />
               <span>
                 {p.title}
                 {p.reading && p.reading !== p.title && !p.reading.startsWith(p.title + ' ') ? (
@@ -97,28 +100,23 @@ function Checkpoints({ goal, seek }: { goal: Mission; seek?: (v: number) => void
                   )}
                 </>
               ) : (
-                <em>{p.missed ? '已错过' : seek ? '未达成' : '待核实'}</em>
+                <em>{p.missed ? '已错过' : ended ? '未达成' : '待核实'}</em>
               )}
             </li>
           )
         })}
       </ol>
-      <small>按实际回报记录。首次达成会保留，交班星以交班时状态为准。</small>
+      <small>计数保留首次达成的目标。回落后要重新满足，通关看交班时的三颗星。</small>
     </section>
   )
 }
 
 export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) => void }) {
   const icons = [Timer, BadgeCheck, Trophy]
+  const ended = goal.complete || goal.handover.early
   return (
     <section className={'milestones ' + (goal.stars === 3 ? 'mastered' : '')}>
-      <div className="between">
-        <strong>
-          <Flag size={15} />
-          {goal.stars === 3 ? '交班完成 · 三星达成' : seek ? '本次练习成果' : '本班挑战'}
-        </strong>
-        <Stars value={goal.stars} />
-      </div>
+      <MissionReview goal={goal} seek={seek} />
       <div className="stageRules">
         <strong>{tierNames[goal.training.tier]}档</strong> · 连续复稳 {goal.required} 秒
         {goal.training.tier === 'expert' && (
@@ -159,7 +157,9 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
           <p>
             失供、热过载、电压或交换越限、备用不足和调节缺额按仿真秒累计，同时发生只计一次。仅缺测会中断复稳计时。
           </p>
-          {goal.dutyRisk.overBudget && <p className="amber">超过时限，无法获得交班星。其余目标仍可继续。</p>}
+          {!ended && goal.dutyRisk.overBudget && (
+            <p className="amber">超过时限，无法获得交班星。其余目标仍可继续。</p>
+          )}
           {seek && goal.dutyRisk.riskBegan && (
             <button className="secondary" onClick={() => seek(goal.dutyRisk!.riskBegan!.v)}>
               回放首次风险
@@ -181,7 +181,7 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
           <p>
             失供、已建模越限、目标未达或调节饱和时累计风险，多项同时发生只计一次。缺测会打断复稳计时。已执行和执行失败的设备指令都计数，确认告警和推演不计入。
           </p>
-          {goal.budget.spent && <p className="amber">本局已超出三星限额，仍可继续恢复供电。</p>}
+          {!ended && goal.budget.spent && <p className="amber">本局已超出三星限额，仍可继续恢复供电。</p>}
         </div>
       )}
       <Checkpoints goal={goal} seek={seek} />
@@ -212,7 +212,7 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
                 <Play size={12} />
               </button>
             ) : (
-              <small>{item.done ? '已达成' : item.missed ? '未达成' : seek ? '未完成' : '进行中'}</small>
+              <small>{item.done ? '已达成' : item.missed || ended ? '未达成' : '进行中'}</small>
             )}
           </div>
         )
@@ -256,27 +256,29 @@ export function TaskPrompt({ o, open }: { o: Live; open: (panel: Panel) => void 
     s.reserveLow && '备用不足',
     s.exchangeExceeded && '交换越限',
   ].filter(Boolean)
-  const line = goal.complete
-    ? '已交班 · 查看复盘'
-    : risks.length
-      ? risks.join(' · ')
-      : goal.progress.gap
-        ? '遥测缺失 · 复稳计时中断'
-        : goal.progress.lost && !goal.hold
-          ? '目标回落 · ' + goal.progress.list.find((p) => p.anchor && !p.live)?.title
-          : (goal.budget || goal.dispatched) && goal.detail && !goal.detail.met
-            ? goal.detail.reading
-            : goal.hold > 0
-              ? '连续复稳 ' + Math.min(goal.hold, goal.required) + ' / ' + goal.required + ' 秒'
-              : o.course.goal
+  const status = statusFor(goal)
+  const targets = status.relevant.map((p) => p.title).join(' · ')
+  const firstView = !goal.first && !goal.dispatched
+  const line = status.end
+    ? nextTarget(goal, status)
+    : status.locked &&
+        !goal.aftershock?.missed &&
+        !goal.followUp?.missed &&
+        !(goal.aftershock && !goal.aftershock.inService)
+      ? status.reasons[0].text
+      : risks.length
+        ? risks.join(' · ')
+        : firstView
+          ? targets || o.course.goal
+          : nextTarget(goal, status)
   return (
     <button
-      className={'taskPrompt ' + (risks.length ? 'amber' : goal.hold > 0 ? 'mint' : '')}
+      className={'taskPrompt ' + (risks.length || status.locked ? 'amber' : goal.hold > 0 ? 'mint' : '')}
       title={line}
-      onClick={() => open(goal.complete ? 'report' : 'guide')}
+      onClick={() => open(status.end ? 'report' : 'guide')}
     >
       <StageCount goal={goal} />
-      <span>{line}</span>
+      <span className="promptText">{line}</span>
       <ArrowUpRight />
     </button>
   )

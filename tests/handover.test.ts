@@ -101,6 +101,7 @@ test('a rejected order can breach a training rule without consuming an executed 
   assert.equal(result.status, 'rejected')
   assert.equal(view(ep).used, 0)
   assert.equal(view(ep).handover.violation?.id, 'TR-04')
+  assert.ok(mission(ep, ep.s.v, true)!.items[2].missed)
   assert.equal(view(ep, previous).handover.violation, undefined)
   assert.equal(view(ep).handover.ordersExceeded, undefined)
 })

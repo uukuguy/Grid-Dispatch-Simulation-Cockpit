@@ -6,6 +6,8 @@ import book from 'virtual:briefings'
 import { difficulty, tierNames, type Tier } from '../../engine/difficulty'
 import type { Course } from '../../engine/scenario'
 import { Modal, time } from './ui'
+import { specific } from './missionStatus'
+import { WinRule } from './WinConditions'
 import './taskBrief.css'
 
 // Render one live preview. On smaller screens it sits outside the scrolling choices.
@@ -25,8 +27,6 @@ type Preset = {
   context: string
   launch: ReactNode
 }
-const specific = (id: string) =>
-  id.startsWith('criterion-') || ['first-end', 'both-ends', 'alternate'].includes(id)
 function StageGuide({ course, preset }: { course: Course; preset: Preset }) {
   const [open, expand] = useState(false)
   const { model, snapshot, tier, context, launch } = preset
@@ -47,6 +47,7 @@ function StageGuide({ course, preset }: { course: Course; preset: Preset }) {
         <span className="stageLink">
           <Flag size={14} />
           <strong>阶段目标</strong>
+          <b className="winTag">三星通关</b>
           <span>{locale() === 'en' ? 'See all ' + list.length : '查看全部 ' + list.length + ' 项'}</span>
           <ArrowUpRight size={16} />
         </span>
@@ -69,6 +70,7 @@ function StageGuide({ course, preset }: { course: Course; preset: Preset }) {
               </span>
             </div>
             <div className="guideColumns">
+              <WinRule />
               <section aria-label="阶段目标">
                 <h3>
                   <Flag size={16} />
