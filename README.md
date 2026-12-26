@@ -205,6 +205,10 @@ The discrete-event engine recomputes topology and quasi-static AC power flow aft
 - **102 missions** have [reference runs](docs/validation/courses.json). All **88 provincial assignments** also have [interconnected runs](docs/validation/joint.json). These establish feasible paths for the recorded settings. Different seeds and custom events can change the outcome.
 - The public beta uses synthetic data and teaching rules. Frequency stability, transients, protection coordination and N−1 security remain unassessed. The million-bus experiment covers directory lookup only. There is no control path to a live grid. Real data and procedures require independent validation.
 
+### The Longest Night
+
+The wind has dropped in the mountains. Can the port wait half an hour? [Explore the full-game concept](docs/vision/README.md) through five posters, a story and a design proposal in Chinese. The proposed campaign is separate from the playable public beta.
+
 ### Technical documentation
 
 The detailed engineering notes are in Chinese.
