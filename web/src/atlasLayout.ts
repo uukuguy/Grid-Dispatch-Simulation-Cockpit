@@ -229,7 +229,14 @@ export function positionAtlas(graph: Atlas, areas: Area[]) {
     if (!points[i]?.every(Number.isFinite)) throw Error('缺少母线图形位置 ' + id)
     ids.set(id, i)
   })
-  graph.links.forEach(([id], i) => ids.set(id, graph.buses.length + i))
-  return { points, ids, regions, hubs, owner, size, zones }
+  // A feeder's entry is a physical transformer to its parent bus. Never
+  // connect the closest ring, or infer an entry from the shape of its name.
+  const inlets = new Int32Array(graph.groups.length).fill(-1)
+  graph.links.forEach(([id, , a, b, kind, group], i) => {
+    ids.set(id, graph.buses.length + i)
+    if (kind === 'transformer' && group && (graph.groups[group][1] === a || graph.groups[group][1] === b))
+      inlets[group] = i
+  })
+  return { points, ids, regions, hubs, owner, size, zones, inlets }
 }
 export type Geometry = ReturnType<typeof positionAtlas>

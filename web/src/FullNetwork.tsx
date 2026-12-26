@@ -17,6 +17,7 @@ import {
   home,
   frame,
   fitAsset,
+  feederAt,
   fitRegion,
   constrain,
   paint,
@@ -40,6 +41,8 @@ function Caption({ g, i, p }: { g: Graph; i: number; p: Float32Array }) {
   const mask = p[k + 2],
     v = p[k],
     a = p[k + 1]
+  const feed = feederAt(g, i)
+  const parent = feed && <small>上级接入 · {buses[feed.root][1]}</small>
   if (i < buses.length) {
     const [id, label, kv] = buses[i]
     return (
@@ -48,6 +51,7 @@ function Caption({ g, i, p }: { g: Graph; i: number; p: Float32Array }) {
         <small>
           {id} · {kv} kV
         </small>
+        {parent}
         <span>
           {mask & 4
             ? '量测缺失'
@@ -70,17 +74,20 @@ function Caption({ g, i, p }: { g: Graph; i: number; p: Float32Array }) {
         ? '分闸'
         : (mask & 3) !== 3
           ? '单端断开'
-          : kind === 'coupler'
-            ? '合位'
-            : !Number.isFinite(v)
-              ? '潮流未知'
-              : num(v, 2) + ' MW · ' + num(a) + '%'
+          : (p[HEADER + from * STRIDE + 2] & 3) === 0 || (p[HEADER + to * STRIDE + 2] & 3) === 0
+            ? '失电'
+            : kind === 'coupler'
+              ? '合位'
+              : !Number.isFinite(v)
+                ? '潮流未知'
+                : num(v, 2) + ' MW · ' + num(a) + '%'
   return (
     <>
       <strong>{label}</strong>
       <small>
         {id} · {buses[from][0]} → {buses[to][0]}
       </small>
+      {parent}
       <span>{state}</span>
     </>
   )
@@ -111,6 +118,7 @@ export function FullNetwork(props: MapProps) {
     zoomTimer = useRef<number>(0)
   const target = o.units.find((u) => u.id === selected)?.bus ?? selected
   const sel = graph?.geo.ids.get(target) ?? -1
+  const feed = graph && feederAt(graph, sel)
   const active = graph && data && data[1] === o.version && data[2] === o.meterVersion ? data : undefined
   const power = useMemo(() => {
     const totals: Record<number, number> = {}
@@ -428,7 +436,14 @@ export function FullNetwork(props: MapProps) {
         <IconButton title="缩小" onClick={() => zoom(1 / 1.8)}>
           <ZoomOut />
         </IconButton>
-        <IconButton title="定位当前设备" onClick={() => graph && sel >= 0 && fit(fitAsset(graph, sel))}>
+        <IconButton
+          title={feed ? '定位馈线及上级接入' : '定位当前设备'}
+          onClick={() => {
+            if (!graph || sel < 0) return
+            if (feed && filter.kv) setFilter({ ...filter, kv: '' })
+            fit(fitAsset(graph, sel))
+          }}
+        >
           <LocateFixed />
         </IconButton>
         <IconButton title="复位视角" onClick={clearView}>

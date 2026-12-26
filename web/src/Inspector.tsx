@@ -492,6 +492,10 @@ export function Inspector({
       ? district
       : undefined
   const page = detail ?? o.network
+  const feed =
+    detail &&
+    detail.edges.find((e) => e.kind === 'transformer' && (e.from === detail.zone || e.to === detail.zone))
+  const upstream = detail && nameOf(o, detail.zone).split(' · ').at(-1)
   const b = page.buses.find((x) => x.id === bus)
   const e = page.edges.find((x) => x.id === selected)
   const dc = o.dc.find((d) => d.id === selected)
@@ -534,6 +538,13 @@ export function Inspector({
           : pending
             ? '指令待执行'
             : '')
+  // Both breakers can be closed on a feeder whose parent has lost supply.
+  const supplyEnds =
+    e && !e.unavailable && e.positions.every(Boolean)
+      ? [e.from, e.to].map(
+          (id) => (page.buses.find((b) => b.id === id) ?? o.network.buses.find((b) => b.id === id))?.supply
+        )
+      : []
   const quality =
     o.measuredAt !== o.t
       ? '延迟 ' + (o.t - o.measuredAt) + ' s'
@@ -549,9 +560,9 @@ export function Inspector({
                 : '限额内'
             : !b && e?.unavailable
               ? '故障退出'
-              : b?.supply === 0
+              : b?.supply === 0 || supplyEnds.includes(0)
                 ? '失电'
-                : b?.supply === 2
+                : b?.supply === 2 || supplyEnds.includes(2)
                   ? '孤岛未验证'
                   : asset && !asset.online
                     ? '已退出'
@@ -746,6 +757,10 @@ export function Inspector({
                   <Clock3 />
                   已受理 · {time(pending.due!)} 生效
                 </span>
+              ) : voltage && unit?.voltageControl ? (
+                <span className="compactVoltage" aria-label="实测机端电压">
+                  实测 {num(o.network.buses.find((item) => item.id === unit.bus)?.vm, 3)} pu
+                </span>
               ) : latest ? (
                 <button
                   className={'controlResult ' + (latest.status === 'executed' ? 'mint' : 'amber')}
@@ -831,11 +846,23 @@ export function Inspector({
                     查看{o.areas[Number(prov)]?.name}省网 <ChevronRight />
                   </button>
                 ) : (
-                  (section ? section.terms.map((t) => t.edge) : related.map((q) => q.id))
+                  (section
+                    ? section.terms.map((t) => t.edge)
+                    : feed && detail
+                      ? [
+                          feed.id === selected ? detail.zone : feed.id,
+                          ...related.filter((q) => q.id !== feed.id).map((q) => q.id),
+                        ]
+                      : related.map((q) => q.id)
+                  )
                     .slice(0, 3)
                     .map((id) => (
                       <button key={id} onClick={() => select(id)}>
-                        {nameOf(o, id).split(' · ').at(-1)}
+                        {feed && (id === feed.id || id === detail?.zone)
+                          ? id === feed.id
+                            ? '查看进线'
+                            : '上级站'
+                          : nameOf(o, id).split(' · ').at(-1)}
                         <ChevronRight />
                       </button>
                     ))
@@ -937,6 +964,16 @@ export function Inspector({
               {!b && <RadioTower className="heroIcon" strokeWidth={1} />}
             </div>
             {gid && !detail && <div className="note">{problem || '正在同步区域设备量测'}</div>}
+            {detail && feed && (
+              <button
+                className="agcLink more upstream"
+                onClick={() => select(feed.id === selected ? detail.zone : feed.id)}
+              >
+                <Waypoints />
+                上级接入<span>{upstream}</span>
+                <ChevronRight />
+              </button>
+            )}
             {detail && (
               <button className="agcLink more" onClick={() => net(detail.zone, detail.id, selected)}>
                 <Waypoints />

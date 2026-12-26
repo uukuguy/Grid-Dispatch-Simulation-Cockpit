@@ -953,3 +953,71 @@
     min-height: 24px;
   }
 }
+
+.directControl {
+  container: dispatchDeck / inline-size;
+}
+.targetTitle .compactVoltage {
+  display: none;
+}
+@media (max-height: 539px), (max-width: 620px) {
+  .targetTitle .compactVoltage {
+    display: block;
+    margin-left: auto;
+    flex: none;
+    color: #9edbf5;
+    font-size: 11px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .targetTitle .compactVoltage + .showDevice {
+    margin-left: 0;
+  }
+}
+@container dispatchDeck (max-width: 360px) {
+  .powerControl .range {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+  .powerControl .range input[type='range'],
+  .powerControl .ends,
+  .targetTitle > small,
+  .targetTitle .unitMode ~ .controlResult {
+    display: none;
+  }
+  .powerControl .send {
+    min-width: 80px;
+  }
+  .directControl .targetTitle {
+    gap: 6px;
+  }
+  .directControl .targetTitle .backToPlan {
+    font-size: 0;
+    gap: 0;
+    min-height: 26px;
+    min-width: 26px;
+  }
+  .directControl .targetTitle .backToPlan svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+@container dispatchDeck (max-width: 315px) {
+  .powerControl .rangeSteps input {
+    font-size: 17px;
+    width: 3.6em;
+  }
+  .directControl .rangeSteps .iconBtn {
+    width: 26px;
+  }
+  .targetTitle .showDevice {
+    font-size: 0;
+    gap: 0;
+  }
+  .targetTitle .unitMode button {
+    padding-inline: 5px;
+  }
+  .targetTitle .compactVoltage {
+    font-size: 10px;
+  }
+}

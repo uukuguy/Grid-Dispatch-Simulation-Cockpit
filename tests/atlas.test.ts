@@ -4,7 +4,7 @@ import { demoGrid, portfolio } from '../engine/model'
 import { Episode } from '../engine/episode'
 import { generate, CreateSchema } from '../engine/scenario'
 import { topology, atlasState, openAtlas, STRIDE, HEADER } from '../engine/atlas'
-import { fitRegion, frame } from '../web/src/atlasDraw'
+import { feederAt, fitAsset, fitRegion, frame } from '../web/src/atlasDraw'
 import { positionAtlas, WIDTH, HEIGHT } from '../web/src/atlasLayout'
 
 test('full-network geometry covers every individual bus and connecting asset on every grid', () => {
@@ -98,4 +98,53 @@ test('national graph contains measured DC terminals in addition to the AC solver
     field[HEADER + STRIDE * ep.grid.busIndex.get(detail.buses[0].id)!],
     Math.fround(detail.buses[0].vm!)
   )
+})
+
+test('all 130 Nanyu rings are energized through real transformer links and fit with their parent', () => {
+  const ep = Episode.reset(CreateSchema.parse({ model: 'isles', course: 'island' }))
+  const table = topology(ep.grid),
+    geo = positionAtlas(table, ep.grid.model.areas)
+  const g = { table, geo },
+    field = openAtlas(atlasState(ep, 0), table, 0, 0)
+  const connected = table.buses.map(() => [] as number[]),
+    { length: n } = table.buses
+  const terminals = (i: number) => field[HEADER + (n + i) * STRIDE + 2] & 3
+  assert.equal(n, 2816)
+  assert.equal(table.groups.filter((a) => a[2] === 'ring').length, 130)
+  assert.equal(feederAt(g, -1), undefined)
+  assert.equal(feederAt(g, 0), undefined)
+  assert.equal(terminals(ep.grid.edgeIndex.get('L57')!), 1)
+  table.links.forEach(([, , a, b, kind], i) => {
+    if (kind === 'dc' || terminals(i) !== 3) return
+    connected[a].push(b)
+    connected[b].push(a)
+  })
+  const seen = new Set([0])
+  for (const i of seen) for (const adjacent of connected[i]) seen.add(adjacent)
+  assert.equal(seen.size, n)
+  assert.ok(ep.result.supply.every((s) => s === 1))
+  for (const [group, [, root, pattern, members]] of table.groups.entries()) {
+    if (pattern !== 'ring') continue
+    const focus = members.at(-1)!
+    const feed = feederAt(g, focus)!
+    assert.equal(feed.root, root)
+    assert.equal(feed.group, group)
+    assert.equal(table.links[feed.inlet][4], 'transformer')
+    assert.equal(terminals(feed.inlet), 3)
+    assert.equal(feed.terminal, members[0])
+    assert.deepEqual(feederAt(g, n + feed.inlet), feed)
+    for (const [w, h] of [
+      [320, 175],
+      [390, 416],
+      [932, 185],
+      [1300, 700],
+    ]) {
+      const view = frame(fitAsset(g, focus), w, h)
+      for (const i of [root, ...members]) {
+        const x = geo.points[i][0] * view.k + view.x,
+          y = geo.points[i][1] * view.k + view.y
+        assert.ok(x >= 9 && x < w - 9 && y >= 9 && y < h - 9)
+      }
+    }
+  }
 })
