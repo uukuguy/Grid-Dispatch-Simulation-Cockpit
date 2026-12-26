@@ -13,6 +13,9 @@
       "hold": 40,
       "used": 6,
       "orders": 8,
+      "safety": 39,
+      "exposure": 51,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -26,6 +29,9 @@
       "hold": 40,
       "used": 3,
       "orders": 4,
+      "safety": 79,
+      "exposure": 36,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -39,6 +45,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 49,
+      "exposure": 39,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -52,6 +61,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 58,
+      "exposure": 120,
+      "riskSeconds": 165,
       "coverage": 1
     },
     {
@@ -65,6 +77,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 57,
+      "exposure": 34,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -78,6 +93,9 @@
       "hold": 45,
       "used": 6,
       "orders": 7,
+      "safety": 46,
+      "exposure": 46,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -91,6 +109,9 @@
       "hold": 45,
       "used": 10,
       "orders": 10,
+      "safety": 63,
+      "exposure": 61,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -104,6 +125,9 @@
       "hold": 50,
       "used": 6,
       "orders": 7,
+      "safety": 93,
+      "exposure": 10,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -117,6 +141,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -130,6 +157,9 @@
       "hold": 45,
       "used": 4,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -143,6 +173,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -156,6 +189,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -169,6 +205,9 @@
       "hold": 45,
       "used": 3,
       "orders": 8,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -182,6 +221,9 @@
       "hold": 45,
       "used": 5,
       "orders": 8,
+      "safety": 94,
+      "exposure": 10,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -195,6 +237,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -208,6 +253,9 @@
       "hold": 45,
       "used": 4,
       "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -221,6 +269,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -234,6 +285,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -247,6 +301,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -260,6 +317,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -273,6 +333,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -286,6 +349,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -299,6 +365,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 78,
+      "exposure": 36,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -312,6 +381,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -325,6 +397,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -338,6 +413,9 @@
       "hold": 45,
       "used": 4,
       "orders": 7,
+      "safety": 83,
+      "exposure": 31,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -351,6 +429,9 @@
       "hold": 45,
       "used": 4,
       "orders": 7,
+      "safety": 97,
+      "exposure": 5,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -364,6 +445,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -377,6 +461,9 @@
       "hold": 45,
       "used": 4,
       "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -390,6 +477,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -403,6 +493,9 @@
       "hold": 45,
       "used": 4,
       "orders": 7,
+      "safety": 96,
+      "exposure": 5,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -416,6 +509,9 @@
       "hold": 45,
       "used": 4,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -429,6 +525,9 @@
       "hold": 45,
       "used": 4,
       "orders": 8,
+      "safety": 95,
+      "exposure": 6,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -442,6 +541,9 @@
       "hold": 45,
       "used": 4,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -455,6 +557,9 @@
       "hold": 45,
       "used": 5,
       "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -468,6 +573,9 @@
       "hold": 45,
       "used": 4,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -481,6 +589,9 @@
       "hold": 45,
       "used": 4,
       "orders": 8,
+      "safety": 82,
+      "exposure": 31,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -494,6 +605,9 @@
       "hold": 45,
       "used": 7,
       "orders": 8,
+      "safety": 61,
+      "exposure": 54,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -507,6 +621,9 @@
       "hold": 45,
       "used": 4,
       "orders": 7,
+      "safety": 82,
+      "exposure": 31,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -520,6 +637,9 @@
       "hold": 45,
       "used": 5,
       "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -533,6 +653,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -546,6 +669,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -559,6 +685,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -572,6 +701,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -585,6 +717,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -598,6 +733,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -611,6 +749,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -624,6 +765,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -637,6 +781,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -650,6 +797,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -663,6 +813,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -676,6 +829,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -689,6 +845,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -702,6 +861,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -715,6 +877,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -728,6 +893,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -741,6 +909,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -754,6 +925,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -767,6 +941,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -780,6 +957,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -793,6 +973,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -806,6 +989,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -819,6 +1005,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -832,6 +1021,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -845,6 +1037,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 79,
+      "exposure": 36,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -858,6 +1053,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 76,
+      "exposure": 36,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -871,6 +1069,9 @@
       "hold": 45,
       "used": 7,
       "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -884,6 +1085,9 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 82,
+      "exposure": 31,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -897,6 +1101,9 @@
       "hold": 40,
       "used": 3,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -910,6 +1117,9 @@
       "hold": 40,
       "used": 4,
       "orders": 6,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -923,6 +1133,9 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -936,6 +1149,345 @@
       "hold": 45,
       "used": 3,
       "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "gorge",
+      "model": "valley",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L25",
+      "hold": 45,
+      "used": 6,
+      "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "reservoir",
+      "model": "valley",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 1,
+      "extra": "L25",
+      "hold": 45,
+      "used": 4,
+      "orders": 7,
+      "safety": 88,
+      "exposure": 36,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "mist",
+      "model": "valley",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L34",
+      "hold": 45,
+      "used": 6,
+      "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "ramp",
+      "model": "plains",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 1,
+      "extra": "L59",
+      "hold": 45,
+      "used": 4,
+      "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "sands",
+      "model": "plains",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L59",
+      "hold": 45,
+      "used": 6,
+      "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "hydrogen",
+      "model": "plains",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L59",
+      "hold": 45,
+      "used": 6,
+      "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "runway",
+      "model": "metro",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L118",
+      "hold": 45,
+      "used": 6,
+      "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "triage",
+      "model": "metro",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L118",
+      "hold": 45,
+      "used": 5,
+      "orders": 8,
+      "safety": 96,
+      "exposure": 5,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "nightshift",
+      "model": "metro",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L1012",
+      "hold": 45,
+      "used": 6,
+      "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "furnace",
+      "model": "works",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L14",
+      "hold": 45,
+      "used": 5,
+      "orders": 8,
+      "safety": 95,
+      "exposure": 6,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "compressor",
+      "model": "works",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L14",
+      "hold": 45,
+      "used": 6,
+      "orders": 8,
+      "safety": 75,
+      "exposure": 35,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "kiln",
+      "model": "works",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L14",
+      "hold": 45,
+      "used": 6,
+      "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "lifeline",
+      "model": "isles",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L94",
+      "hold": 50,
+      "used": 6,
+      "orders": 7,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "coldchain",
+      "model": "isles",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L94",
+      "hold": 45,
+      "used": 6,
+      "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "crossing",
+      "model": "isles",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L94",
+      "hold": 45,
+      "used": 6,
+      "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "whiteout",
+      "model": "ridge",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L35",
+      "hold": 45,
+      "used": 6,
+      "orders": 8,
+      "safety": 82,
+      "exposure": 31,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "glacier",
+      "model": "ridge",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L35",
+      "hold": 50,
+      "used": 7,
+      "orders": 7,
+      "safety": 74,
+      "exposure": 44,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "dusk",
+      "model": "ridge",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 1,
+      "extra": "L35",
+      "hold": 45,
+      "used": 5,
+      "orders": 7,
+      "safety": 69,
+      "exposure": 70,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "midnight",
+      "model": "flex",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L105",
+      "hold": 45,
+      "used": 5,
+      "orders": 8,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "headwater",
+      "model": "flex",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L105",
+      "hold": 45,
+      "used": 6,
+      "orders": 7,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
+      "coverage": 1
+    },
+    {
+      "id": "comeback",
+      "model": "flex",
+      "stars": 3,
+      "steps": 13,
+      "total": 13,
+      "faults": 2,
+      "extra": "L105",
+      "hold": 45,
+      "used": 6,
+      "orders": 8,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 75,
       "coverage": 1
     },
     {
@@ -949,6 +1501,7 @@
       "hold": 40,
       "used": 3,
       "orders": 5,
+      "safety": 98,
       "exposure": 2,
       "riskSeconds": 24,
       "coverage": 1
@@ -964,6 +1517,7 @@
       "hold": 45,
       "used": 4,
       "orders": 6,
+      "safety": 97,
       "exposure": 4,
       "riskSeconds": 20,
       "coverage": 1
@@ -979,6 +1533,7 @@
       "hold": 45,
       "used": 6,
       "orders": 8,
+      "safety": 46,
       "exposure": 51,
       "riskSeconds": 60,
       "coverage": 1
@@ -994,6 +1549,7 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 94,
       "exposure": 51,
       "riskSeconds": 60,
       "coverage": 1
@@ -1009,6 +1565,7 @@
       "hold": 45,
       "used": 4,
       "orders": 6,
+      "safety": 96,
       "exposure": 9,
       "riskSeconds": 21,
       "coverage": 1
@@ -1024,6 +1581,7 @@
       "hold": 45,
       "used": 4,
       "orders": 7,
+      "safety": 100,
       "exposure": 42,
       "riskSeconds": 72,
       "coverage": 1
@@ -1039,6 +1597,7 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
       "exposure": 2,
       "riskSeconds": 65,
       "coverage": 1
@@ -1054,6 +1613,7 @@
       "hold": 45,
       "used": 5,
       "orders": 7,
+      "safety": 100,
       "exposure": 20,
       "riskSeconds": 85,
       "coverage": 1
@@ -1069,6 +1629,7 @@
       "hold": 50,
       "used": 6,
       "orders": 9,
+      "safety": 93,
       "exposure": 10,
       "riskSeconds": 80,
       "coverage": 1

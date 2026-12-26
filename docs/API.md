@@ -118,6 +118,7 @@ JS
 | --- | --- | --- |
 | switch | target、closed | 线路 ID 加 `:F` 或 `:T` 标明首末端，母联用自身 ID |
 | generator | target、mw | 在线机组的有功目标，受上限、爬坡和 AGC 归属约束 |
+| voltage | target、pu | 具有 `voltageControl` 的在线机组，目标步长 0.001 pu。受理与执行时都校验范围、供电和调度权限。到期后重算无功和端电压 |
 | dc | target、mw | 直流送端目标，非负，受容量、状态和爬坡约束 |
 | agc | target 固定为 AGC、enabled、mw、weights | 参与组总出力目标，各机组正权重表示参与 |
 | ack | target | 指定尚未确认的告警 ID，例如 `trip:L24` |
@@ -128,9 +129,20 @@ JS
 | `network.buses` | id、name、region、zone、group、kv、demand、critical、vm、angle、supply、missing。功角单位为度，supply 取 0 失电、1 有参考、2 有源岛待核 |
 | `network.edges` | kind、from、to、positions、locks、unavailable、p/q、pt/qt、loading。两端分别以流入支路为正，MW/Mvar，loading 为百分数。未知值为 null |
 | `units/dc/agc` | p 为实际出力或送端功率，target 为目标，cap 为可用上限，ramp 为 MW/s。AGC 的 tracking 为跟踪残差，shortfall 为分配不足 |
+| `units[].voltageControl` | 可选的 `{min,max}` 机端调压范围，单位 pu。用 `voltageTarget ?? vm` 读取设定值，实际电压取对应母线 `vm`，实际无功为机组 `q`，单位 Mvar |
 | `sections/zones` | 断面是带方向系数的支路功率和。分区给出需求、失供、未知和最低电压等汇总 |
 | `alarms/pending/receipts/logs` | 活动告警、待执行队列、最近回执和事件。告警按 id 和 origin 版本区分每次发生 |
-| `mission` | 练习星、首次达成证据、当前是否保持、复稳秒数和限令。考试和自编脚本无此字段 |
+| `mission` | `progress.list` 给出阶段目标、读数、首次达成证据和当前状态。`items` 给出三项练习星条件。`dutyRisk` 记录普通练习整班风险，`budget` 记录应急题风险和用令。`followUp` 与 `aftershock` 仅在相应扰动出现后有值。考试和自编脚本无此字段 |
+
+### 机端调压示例
+
+云港省网晚高峰初态中，G1 的调压范围是 0.990 至 1.040 pu。取得本局最新版本后，可向命令端点提交如下意图。示例中的 `version` 仅适用于仍在初始版本的会话。
+
+```json
+{"id":"regulate-01","version":0,"intent":{"kind":"voltage","target":"G1","pu":1.032},"ticket":"","reason":"核对水电站无功余量"}
+```
+
+查看回执的 `due` 和 `effective`。在机组的 2 秒延时结束后，比较目标、B1 实测电压和机组无功。达到无功上下限后，实测值可以偏离目标。未声明调压范围的机组会拒绝这类命令。
 
 ## 大网图层
 
@@ -190,3 +202,5 @@ npm run import -- intranet "$MODEL_ID" "$MODEL_VERSION" "$SNAPSHOT_AT"
 ## 单机存档
 
 本地 Worker 通过 `backup-local` 和 `merge-local` 处理个人练习备份。这两项没有 HTTP 路由。导出文件的 `record.format` 为 `tidal-grid/local-1`，`last` 指向最近班次，`shifts` 记录局号、模型与配置版本、父分支、时间轴输入和终止状态。`desks` 按班次分开保存视角、图层和未发指令。恢复时从内置模型复算，不从文件装载可执行逻辑、外部网架或评分结论。适用于版本兼容的离线单文件和 Vercel 在线试玩版。两者可通过 JSON 互相迁移。不能迁移考试或代替服务器备份。
+
+`trainingVersion` 是可选的逐局版本。缺省或 `practice-tier-1` 使用旧计星条件与原机组能力，`practice-tier-2` 才启用新版普通任务风险累计和已配置的调压功能。分支继承父局规则。旧题 ID 和 `kind=进阶` 继续有效，界面把这一组显示为“综合处置”。备份格式与 IndexedDB 名称均未改变。导入时校验版本、完整动作序列和父子关系，冲突或未知版本不会覆盖本机记录。

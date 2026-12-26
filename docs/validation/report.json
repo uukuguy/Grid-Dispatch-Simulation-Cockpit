@@ -66,10 +66,20 @@
     "efficiency": 69
   },
   "mission": {
-    "version": "practice-3",
+    "version": "practice-4",
+    "dutyRisk": {
+      "exposure": 3,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 11,
+        "t": 45
+      }
+    },
     "training": {
       "tier": "standard",
-      "version": "practice-tier-1",
+      "version": "practice-tier-2",
+      "riskSeconds": 90,
       "response": 60,
       "hold": 30
     },
@@ -79,7 +89,7 @@
       "list": [
         {
           "id": "response",
-          "title": "及时确认首个扰动",
+          "title": "首个扰动 60 秒内确认",
           "anchor": {
             "v": 6,
             "t": 20
@@ -173,7 +183,7 @@
       },
       {
         "title": "守到交班",
-        "description": "值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。",
+        "description": "整班风险累计不超过 90 秒。值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。",
         "done": true,
         "missed": false,
         "anchor": {
@@ -2664,7 +2674,7 @@
         "ticket": ""
       },
       "actor": "示例学员",
-      "wall": "2026-12-25T22:37:14.461Z",
+      "wall": "2026-12-26T00:24:45.452Z",
       "at": 20,
       "due": 20,
       "effective": 20,
@@ -2743,7 +2753,7 @@
         "ticket": "TG-002"
       },
       "actor": "示例学员",
-      "wall": "2026-12-25T22:37:14.519Z",
+      "wall": "2026-12-26T00:24:45.718Z",
       "at": 45,
       "due": 48,
       "effective": 48,
@@ -2855,7 +2865,7 @@
           "ticket": ""
         },
         "actor": "示例学员",
-        "wall": "2026-12-25T22:37:14.461Z",
+        "wall": "2026-12-26T00:24:45.452Z",
         "at": 20,
         "due": 20,
         "effective": 20,
@@ -2920,7 +2930,7 @@
           "ticket": "TG-002"
         },
         "actor": "示例学员",
-        "wall": "2026-12-25T22:37:14.519Z",
+        "wall": "2026-12-26T00:24:45.718Z",
         "at": 45,
         "due": 48,
         "effective": null,
@@ -2951,7 +2961,7 @@
           "ticket": "TG-002"
         },
         "actor": "示例学员",
-        "wall": "2026-12-25T22:37:14.519Z",
+        "wall": "2026-12-26T00:24:45.718Z",
         "at": 45,
         "due": 48,
         "effective": 48,

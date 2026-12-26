@@ -11,6 +11,9 @@
       "faults": 1,
       "hold": 15,
       "used": 4,
+      "safety": 91,
+      "exposure": 15,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -22,6 +25,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -33,6 +39,9 @@
       "faults": 1,
       "hold": 15,
       "used": 1,
+      "safety": 96,
+      "exposure": 3,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -44,6 +53,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 58,
+      "exposure": 120,
+      "riskSeconds": 210,
       "coverage": 1
     },
     {
@@ -55,6 +67,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 57,
+      "exposure": 34,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -66,6 +81,9 @@
       "faults": 1,
       "hold": 15,
       "used": 4,
+      "safety": 91,
+      "exposure": 15,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -77,6 +95,9 @@
       "faults": 2,
       "hold": 15,
       "used": 8,
+      "safety": 81,
+      "exposure": 30,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -88,6 +109,9 @@
       "faults": 2,
       "hold": 15,
       "used": 4,
+      "safety": 93,
+      "exposure": 10,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -99,6 +123,9 @@
       "faults": 1,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -110,6 +137,9 @@
       "faults": 0,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -121,6 +151,9 @@
       "faults": 1,
       "hold": 15,
       "used": 1,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -132,6 +165,9 @@
       "faults": 1,
       "hold": 15,
       "used": 1,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -143,6 +179,9 @@
       "faults": 1,
       "hold": 15,
       "used": 1,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -154,6 +193,9 @@
       "faults": 1,
       "hold": 15,
       "used": 3,
+      "safety": 94,
+      "exposure": 10,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -165,6 +207,9 @@
       "faults": 0,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -176,6 +221,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -187,6 +235,9 @@
       "faults": 1,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -198,6 +249,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -209,6 +263,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -220,6 +277,9 @@
       "faults": 0,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -231,6 +291,9 @@
       "faults": 0,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -242,6 +305,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -253,6 +319,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -264,6 +333,9 @@
       "faults": 0,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -275,6 +347,9 @@
       "faults": 1,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -286,6 +361,9 @@
       "faults": 0,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -297,6 +375,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 97,
+      "exposure": 5,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -308,6 +389,9 @@
       "faults": 0,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -319,6 +403,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -330,6 +417,9 @@
       "faults": 1,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -341,6 +431,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 96,
+      "exposure": 5,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -352,6 +445,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -363,6 +459,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 95,
+      "exposure": 6,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -374,6 +473,9 @@
       "faults": 0,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -385,6 +487,9 @@
       "faults": 1,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -396,6 +501,9 @@
       "faults": 0,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -407,6 +515,9 @@
       "faults": 0,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -418,6 +529,9 @@
       "faults": 1,
       "hold": 15,
       "used": 5,
+      "safety": 84,
+      "exposure": 23,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -429,6 +543,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -440,6 +557,9 @@
       "faults": 1,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -451,6 +571,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -462,6 +585,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -473,6 +599,9 @@
       "faults": 0,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -484,6 +613,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -495,6 +627,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -506,6 +641,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -517,6 +655,9 @@
       "faults": 0,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -528,6 +669,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -539,6 +683,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -550,6 +697,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -561,6 +711,9 @@
       "faults": 0,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -572,6 +725,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -583,6 +739,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -594,6 +753,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -605,6 +767,9 @@
       "faults": 0,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -616,6 +781,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -627,6 +795,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -638,6 +809,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -649,6 +823,9 @@
       "faults": 0,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -660,6 +837,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -671,6 +851,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -682,6 +865,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -693,6 +879,9 @@
       "faults": 0,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -704,6 +893,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -715,6 +907,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -726,6 +921,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -737,6 +935,9 @@
       "faults": 0,
       "hold": 15,
       "used": 5,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -748,6 +949,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -759,6 +963,9 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -770,6 +977,9 @@
       "faults": 1,
       "hold": 15,
       "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -781,6 +991,9 @@
       "faults": 0,
       "hold": 15,
       "used": 3,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -792,6 +1005,303 @@
       "faults": 0,
       "hold": 15,
       "used": 1,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "gorge",
+      "model": "valley",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "reservoir",
+      "model": "valley",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 0,
+      "hold": 15,
+      "used": 2,
+      "safety": 88,
+      "exposure": 36,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "mist",
+      "model": "valley",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "ramp",
+      "model": "plains",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 0,
+      "hold": 15,
+      "used": 2,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "sands",
+      "model": "plains",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "hydrogen",
+      "model": "plains",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "runway",
+      "model": "metro",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "triage",
+      "model": "metro",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 3,
+      "safety": 96,
+      "exposure": 5,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "nightshift",
+      "model": "metro",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "furnace",
+      "model": "works",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 3,
+      "safety": 95,
+      "exposure": 6,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "compressor",
+      "model": "works",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 75,
+      "exposure": 35,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "kiln",
+      "model": "works",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "lifeline",
+      "model": "isles",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "coldchain",
+      "model": "isles",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "crossing",
+      "model": "isles",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "whiteout",
+      "model": "ridge",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "glacier",
+      "model": "ridge",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 5,
+      "safety": 90,
+      "exposure": 16,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "dusk",
+      "model": "ridge",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 0,
+      "hold": 15,
+      "used": 3,
+      "safety": 87,
+      "exposure": 39,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "midnight",
+      "model": "flex",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 3,
+      "safety": 98,
+      "exposure": 2,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "headwater",
+      "model": "flex",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
+      "coverage": 1
+    },
+    {
+      "id": "comeback",
+      "model": "flex",
+      "stars": 3,
+      "steps": 11,
+      "total": 11,
+      "faults": 1,
+      "hold": 15,
+      "used": 4,
+      "safety": 100,
+      "exposure": 0,
+      "riskSeconds": 120,
       "coverage": 1
     },
     {
@@ -804,6 +1314,7 @@
       "hold": 15,
       "used": 1,
       "orders": 7,
+      "safety": 98,
       "exposure": 2,
       "riskSeconds": 48,
       "coverage": 1
@@ -818,6 +1329,7 @@
       "hold": 15,
       "used": 2,
       "orders": 8,
+      "safety": 97,
       "exposure": 4,
       "riskSeconds": 40,
       "coverage": 1
@@ -832,6 +1344,7 @@
       "hold": 15,
       "used": 4,
       "orders": 10,
+      "safety": 91,
       "exposure": 20,
       "riskSeconds": 80,
       "coverage": 1
@@ -846,6 +1359,7 @@
       "hold": 15,
       "used": 3,
       "orders": 9,
+      "safety": 94,
       "exposure": 20,
       "riskSeconds": 70,
       "coverage": 1
@@ -860,6 +1374,7 @@
       "hold": 15,
       "used": 2,
       "orders": 8,
+      "safety": 96,
       "exposure": 5,
       "riskSeconds": 42,
       "coverage": 1
@@ -874,6 +1389,7 @@
       "hold": 15,
       "used": 2,
       "orders": 9,
+      "safety": 100,
       "exposure": 42,
       "riskSeconds": 144,
       "coverage": 1
@@ -888,6 +1404,7 @@
       "hold": 15,
       "used": 3,
       "orders": 9,
+      "safety": 100,
       "exposure": 2,
       "riskSeconds": 130,
       "coverage": 1
@@ -902,6 +1419,7 @@
       "hold": 15,
       "used": 3,
       "orders": 9,
+      "safety": 100,
       "exposure": 20,
       "riskSeconds": 170,
       "coverage": 1
@@ -916,6 +1434,7 @@
       "hold": 15,
       "used": 4,
       "orders": 11,
+      "safety": 93,
       "exposure": 10,
       "riskSeconds": 160,
       "coverage": 1

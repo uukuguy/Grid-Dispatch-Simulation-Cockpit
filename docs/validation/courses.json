@@ -13,6 +13,16 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 15,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 15,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 9,
+        "t": 45
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -37,6 +47,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -61,6 +77,16 @@
     "coverage": 1,
     "ens": 0.17610833333333328,
     "thermalSeconds": 3,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 3,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 11,
+        "t": 45
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -85,6 +111,16 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 120,
+      "limit": 180,
+      "exposed": false,
+      "riskBegan": {
+        "v": 8,
+        "t": 40
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -109,6 +145,16 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 34,
+    "voltageSeconds": 34,
+    "dutyRisk": {
+      "exposure": 34,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 4,
+        "t": 20
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -133,6 +179,16 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 15,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 15,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 12,
+        "t": 60
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -156,12 +212,22 @@
     "stars": 3,
     "coverage": 1,
     "ens": 0,
-    "thermalSeconds": 169,
+    "thermalSeconds": 30,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 30,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 22,
+        "t": 110
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
     "scores": {
-      "safety": 0,
+      "safety": 81,
       "compliance": 100,
       "recovery": null,
       "efficiency": 98
@@ -181,6 +247,16 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 10,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 7,
+        "t": 35
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -205,6 +281,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -229,6 +311,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -253,6 +341,16 @@
     "coverage": 1,
     "ens": 0.0497191358024691,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 2,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 8,
+        "t": 40
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -277,6 +375,16 @@
     "coverage": 1,
     "ens": 0.08000938271604933,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 2,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 10,
+        "t": 50
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -301,6 +409,16 @@
     "coverage": 1,
     "ens": 0.12960493827160485,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 2,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 8,
+        "t": 40
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -325,6 +443,16 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 10,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 10,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 9,
+        "t": 45
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -349,6 +477,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -373,6 +507,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -397,6 +537,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -421,6 +567,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -445,6 +597,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -469,6 +627,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -493,6 +657,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -517,6 +687,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -541,6 +717,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -565,6 +747,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -589,6 +777,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -613,6 +807,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -637,6 +837,16 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 5,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 5,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 7,
+        "t": 35
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -661,6 +871,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -685,6 +901,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -709,6 +931,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -733,6 +961,16 @@
     "coverage": 1,
     "ens": 0.1450581728395062,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 5,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 6,
+        "t": 30
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -757,6 +995,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -781,6 +1025,16 @@
     "coverage": 1,
     "ens": 0.2628015246913581,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 6,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 6,
+        "t": 30
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -805,6 +1059,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -829,6 +1089,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -853,6 +1119,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -877,6 +1149,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -901,6 +1179,16 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 23,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 23,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 9,
+        "t": 42
+      }
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -925,6 +1213,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -949,6 +1243,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -973,6 +1273,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -997,6 +1303,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1021,6 +1333,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1045,6 +1363,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1069,6 +1393,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1093,6 +1423,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1117,6 +1453,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1141,6 +1483,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1165,6 +1513,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1189,6 +1543,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1213,6 +1573,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1237,6 +1603,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1261,6 +1633,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1285,6 +1663,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1309,6 +1693,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1333,6 +1723,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1357,6 +1753,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1381,6 +1783,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1405,6 +1813,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1429,6 +1843,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1453,6 +1873,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1477,6 +1903,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1501,6 +1933,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1525,6 +1963,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1549,6 +1993,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1573,6 +2023,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1597,6 +2053,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1621,6 +2083,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1645,6 +2113,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1669,6 +2143,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1693,6 +2173,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1717,6 +2203,12 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
     "unassessedRules": [
       "TR-05"
     ],
@@ -1725,6 +2217,668 @@
       "compliance": null,
       "recovery": null,
       "efficiency": null
+    }
+  },
+  {
+    "id": "gorge",
+    "course": "峡谷双险",
+    "model": "valley",
+    "version": "SYN-A1-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 315,
+    "versions": 86,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "reservoir",
+    "course": "两库错峰",
+    "model": "valley",
+    "version": "SYN-A1-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 79,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 36,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 44,
+        "t": 155
+      }
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 88,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "mist",
+    "course": "雾锁南峡",
+    "model": "valley",
+    "version": "SYN-A1-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 340,
+    "versions": 93,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "ramp",
+    "course": "风带东移",
+    "model": "plains",
+    "version": "SYN-A2-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 310,
+    "versions": 80,
+    "commands": 4,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": null,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "sands",
+    "course": "金沙断面",
+    "model": "plains",
+    "version": "SYN-A2-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 335,
+    "versions": 93,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "hydrogen",
+    "course": "制氢夜班",
+    "model": "plains",
+    "version": "SYN-A2-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 350,
+    "versions": 96,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "runway",
+    "course": "航站灯火",
+    "model": "metro",
+    "version": "SYN-A3-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 335,
+    "versions": 88,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "triage",
+    "course": "西城保电",
+    "model": "metro",
+    "version": "SYN-A3-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 350,
+    "versions": 93,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.14519748148148154,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 5,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 8,
+        "t": 36
+      }
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 96,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "nightshift",
+    "course": "云端迁移",
+    "model": "metro",
+    "version": "SYN-A3-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 300,
+    "versions": 82,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "furnace",
+    "course": "连铸不停",
+    "model": "works",
+    "version": "SYN-A4-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 320,
+    "versions": 84,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.2628693641975308,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 6,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 7,
+        "t": 32
+      }
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 95,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "compressor",
+    "course": "低温空分",
+    "model": "works",
+    "version": "SYN-A4-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 340,
+    "versions": 90,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 35,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 35,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 8,
+        "t": 37
+      }
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 75,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 63
+    }
+  },
+  {
+    "id": "kiln",
+    "course": "错峰复产",
+    "model": "works",
+    "version": "SYN-A4-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 305,
+    "versions": 85,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "lifeline",
+    "course": "潮汐孤城",
+    "model": "isles",
+    "version": "SYN-A5-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 365,
+    "versions": 99,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.1294244938271605,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 2,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 7,
+        "t": 31
+      }
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 98,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "coldchain",
+    "course": "冷链靠港",
+    "model": "isles",
+    "version": "SYN-A5-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 310,
+    "versions": 85,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "crossing",
+    "course": "海雾绕航",
+    "model": "isles",
+    "version": "SYN-A5-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 330,
+    "versions": 90,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "whiteout",
+    "course": "白障封关",
+    "model": "ridge",
+    "version": "SYN-A6-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 360,
+    "versions": 95,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 93
+    }
+  },
+  {
+    "id": "glacier",
+    "course": "融冰窗口",
+    "model": "ridge",
+    "version": "SYN-A6-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 380,
+    "versions": 103,
+    "commands": 7,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 16,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 16,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 8,
+        "t": 39
+      }
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 90,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "dusk",
+    "course": "雪线落日",
+    "model": "ridge",
+    "version": "SYN-A6-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 325,
+    "versions": 88,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 39,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 37,
+        "t": 142
+      }
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 87,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 93
+    }
+  },
+  {
+    "id": "midnight",
+    "course": "双城换班",
+    "model": "flex",
+    "version": "SYN-A7-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 320,
+    "versions": 85,
+    "commands": 5,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0.03851350000000002,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 2,
+      "limit": 90,
+      "exposed": false,
+      "riskBegan": {
+        "v": 7,
+        "t": 34
+      }
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 98,
+      "compliance": 100,
+      "recovery": 100,
+      "efficiency": 98
+    }
+  },
+  {
+    "id": "headwater",
+    "course": "库间接棒",
+    "model": "flex",
+    "version": "SYN-A7-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 330,
+    "versions": 88,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 97
+    }
+  },
+  {
+    "id": "comeback",
+    "course": "长风回潮",
+    "model": "flex",
+    "version": "SYN-A7-2.0",
+    "snapshot": "晚高峰",
+    "seed": 20261224,
+    "elapsed": 350,
+    "versions": 94,
+    "commands": 6,
+    "stars": 3,
+    "coverage": 1,
+    "ens": 0,
+    "thermalSeconds": 0,
+    "voltageSeconds": 0,
+    "dutyRisk": {
+      "exposure": 0,
+      "limit": 90,
+      "exposed": false
+    },
+    "unassessedRules": [
+      "TR-05"
+    ],
+    "scores": {
+      "safety": 100,
+      "compliance": 100,
+      "recovery": null,
+      "efficiency": 93
     }
   },
   {
@@ -1741,6 +2895,7 @@
     "coverage": 1,
     "ens": 0.12960493827160485,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
     "decision": {
       "exposure": 2,
       "used": 1,
@@ -1773,6 +2928,7 @@
     "coverage": 1,
     "ens": 0.11603575308641978,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
     "decision": {
       "exposure": 4,
       "used": 2,
@@ -1805,6 +2961,7 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 15,
+    "voltageSeconds": 0,
     "decision": {
       "exposure": 20,
       "used": 4,
@@ -1837,6 +2994,7 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 10,
+    "voltageSeconds": 0,
     "decision": {
       "exposure": 20,
       "used": 3,
@@ -1869,6 +3027,7 @@
     "coverage": 1,
     "ens": 0.21896848148148146,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
     "decision": {
       "exposure": 5,
       "used": 2,
@@ -1901,6 +3060,7 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
     "decision": {
       "exposure": 42,
       "used": 2,
@@ -1933,6 +3093,7 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
     "decision": {
       "exposure": 2,
       "used": 3,
@@ -1965,6 +3126,7 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
     "decision": {
       "exposure": 20,
       "used": 3,
@@ -1997,6 +3159,7 @@
     "coverage": 1,
     "ens": 0,
     "thermalSeconds": 0,
+    "voltageSeconds": 0,
     "decision": {
       "exposure": 10,
       "used": 4,
