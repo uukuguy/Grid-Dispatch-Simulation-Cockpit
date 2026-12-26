@@ -31,6 +31,7 @@ art/cards.sh
 npm ci
 uv sync --frozen
 .venv/bin/python art/press.py
+.venv/bin/python art/anlan.py
 mkdir -p docs/images/regions
 cp art/renders/press/cover-*.webp docs/images/
 for file in art/renders/press/{harbor,valley,plains,metro,works,isles,ridge,flex}-*.png; do
@@ -54,3 +55,5 @@ cp var/press-results/*.webp docs/images/
 ```
 
 用 `--only plans stages` 只更新指定图片，`--only balance boundary transfer` 重现安澜跳闸前后与边界说明，用 `--out var/proof` 输出审阅稿。所有浏览器配置均为临时配置。
+
+[安澜功率图解](anlan.py)调用试玩引擎复算「铁水未冷」局号 20261224。两种语言共用[同一份版式](anlan.html)，生成[中文单页](../docs/Anlan-zh-CN.pdf)和[英文单页](../docs/Anlan-en.pdf)。若负荷、出力、网损或联络交换发生变化，先核对[回归算例](../tests/incidents.test.ts)和讲解中的数字，再出图。此命令只创建文档和本地打样，不读取玩家存档。

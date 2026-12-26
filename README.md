@@ -108,6 +108,8 @@ The five shared themes are peak balancing, reserve replacement, two-ended restor
 
 ## Why can Anlan serve 648 MW with 574 MW of generation?
 
+[**One-page guide · 30 seconds in Anlan**](docs/Anlan-en.pdf)　/　[中文图解](docs/Anlan-zh-CN.pdf)
+
 **Check the tie.** At 19:30:00 in **Molten Steel**, Anlan’s three units produce 574 MW. Qujiang Tie imports about 78.446 MW. That covers the remaining 74 MW of demand plus 4.446 MW of losses. Open [**AC converged**](docs/images/boundary-en.webp) in the top bar for interchange and limits. Positive values mean imports and negative values mean exports.
 
 | Molten Steel replay, MW | Demand | Unserved | Served | Local generation | Net imports | Losses |

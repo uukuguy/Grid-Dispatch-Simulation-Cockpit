@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>潮境 · 安澜功率平衡</title>
+    <style>
+      @font-face {
+        font-family: Barlow;
+        src: url('../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2');
+      }
+      @page {
+        size: 900px 1274px;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --mint: #55f7d6;
+        --sky: #69caff;
+        --amber: #ffbd64;
+        --edge: #254058;
+        --fog: #aac0d1;
+        --white: #f6fcff;
+      }
+      body {
+        width: 900px;
+        height: 1274px;
+        margin: 0;
+        font:
+          20px/1.55 'Noto Sans CJK SC',
+          sans-serif;
+        background: #081620;
+        color: #dfedf6;
+        -webkit-print-color-adjust: exact;
+      }
+      :lang(en) body {
+        font:
+          21px/1.43 'Liberation Sans',
+          sans-serif;
+      }
+      h1,
+      h2,
+      p,
+      ol {
+        margin: 0;
+      }
+      header {
+        padding: 30px 46px;
+        height: 241px;
+        position: relative;
+        background:
+          linear-gradient(85deg, #07151ff5, #07151fc2 51%, #07151f12 100%),
+          linear-gradient(0deg, #081620 0%, transparent 37%),
+          url('../web/src/art/cards/works.webp') center 45% / cover;
+      }
+      .brand,
+      .line,
+      .balance,
+      .balance div,
+      .caption,
+      .links,
+      footer,
+      .tip {
+        display: flex;
+        align-items: center;
+      }
+      .brand {
+        gap: 11px;
+        font:
+          700 19px/1 Arial,
+          sans-serif;
+        letter-spacing: 0.13em;
+        color: var(--white);
+      }
+      .brand img {
+        width: 40px;
+        height: 40px;
+      }
+      .brand b {
+        border: 1px solid #daa9628c;
+        padding: 6px 10px;
+        font:
+          600 15px/1.25 'Noto Sans CJK SC',
+          sans-serif;
+        color: #ffd59a;
+        letter-spacing: 0.07em;
+        border-radius: 6px;
+        background: #48301989;
+      }
+      .brand span {
+        margin-left: auto;
+        color: #e2ebf4;
+        font:
+          500 16px/1.3 'Noto Sans CJK SC',
+          sans-serif;
+        letter-spacing: 0.03em;
+        text-shadow: 0 1px 6px #07182b;
+      }
+      h1 {
+        font-size: 47px;
+        line-height: 1.17;
+        letter-spacing: 0.01em;
+        color: #fff;
+        margin: 28px 0 14px;
+      }
+      :lang(en) h1 {
+        font-size: 42px;
+      }
+      header p {
+        font-size: 23px;
+        color: #e0f6f6;
+      }
+      em {
+        font-style: normal;
+        font-weight: 700;
+        color: var(--mint);
+      }
+      main {
+        margin: 0 46px;
+      }
+      .line {
+        gap: 16px;
+      }
+      .line time {
+        font:
+          600 26px/1.18 Barlow,
+          sans-serif;
+        letter-spacing: 0.045em;
+        color: var(--mint);
+      }
+      .line h2 {
+        font-size: 24px;
+        line-height: 1.26;
+        color: var(--white);
+      }
+      .line b {
+        margin-left: auto;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--fog);
+        letter-spacing: 0.03em;
+      }
+      .line.warn time {
+        color: var(--amber);
+      }
+      .balance {
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        background: linear-gradient(120deg, #122938, #0d1d2c);
+        margin: 18px 0;
+        padding: 17px 14px 20px;
+        text-align: center;
+        justify-content: space-between;
+      }
+      .balance div {
+        flex-direction: column;
+        min-width: 21%;
+      }
+      .balance span {
+        font:
+          600 50px/1.1 Barlow,
+          sans-serif;
+        letter-spacing: 0.006em;
+        color: var(--white);
+      }
+      .balance label {
+        margin-top: 5px;
+        font-size: 17px;
+        color: var(--fog);
+      }
+      .balance i {
+        font: 400 30px/1 Arial;
+        color: #708fa7;
+        align-self: flex-start;
+        margin-top: 12px;
+      }
+      .balance div.tie span,
+      .balance div.tie label {
+        color: var(--mint);
+      }
+      .balance div.loss span {
+        color: #f5c67d;
+      }
+      .balance div.export span,
+      .balance div.export label {
+        color: var(--sky);
+      }
+      .line + p {
+        margin-top: 11px;
+      }
+      .caption {
+        margin: 20px 0 4px;
+        gap: 12px;
+        line-height: 1.4;
+        font-size: 17px;
+      }
+      .caption strong {
+        font-size: 18px;
+        color: var(--white);
+      }
+      .caption .right {
+        margin-left: auto;
+        color: var(--mint);
+      }
+      .bar {
+        height: 8px;
+        border-radius: 4px;
+        background: var(--mint);
+        overflow: hidden;
+        margin: 12px 0;
+      }
+      .bar div {
+        height: 100%;
+        background: #4798ce;
+      }
+      .caption.small {
+        font-size: 17px;
+        color: #bad0df;
+        margin: 0 0 15px;
+      }
+      .caption.small span:first-child {
+        color: #b8e1ff;
+      }
+      .caption.small span:last-child {
+        margin-left: auto;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid var(--edge);
+        margin: 25px 0;
+      }
+      .detail {
+        font-size: 20px;
+        line-height: 1.6;
+      }
+      :lang(en) .detail {
+        line-height: 1.4;
+        font-size: 20px;
+      }
+      .detail strong {
+        color: var(--amber);
+      }
+      .freq {
+        padding: 19px 24px;
+        background: #0d2631;
+        border-left: 3px solid var(--mint);
+        border-radius: 0 10px 10px 0;
+        margin: 24px 0 19px;
+      }
+      .freq h2 {
+        font-size: 24px;
+        margin: 0 0 7px;
+        color: var(--mint);
+      }
+      .freq p {
+        font-size: 19px;
+        line-height: 1.6;
+      }
+      :lang(en) .freq p {
+        line-height: 1.42;
+      }
+      .tip {
+        gap: 14px;
+        padding-top: 2px;
+        font-size: 18px;
+        align-items: flex-start;
+      }
+      .tip b {
+        color: var(--mint);
+        white-space: nowrap;
+      }
+      footer {
+        margin: 0 46px;
+        position: absolute;
+        bottom: 22px;
+        left: 0;
+        right: 0;
+        border-top: 1px solid var(--edge);
+        padding-top: 17px;
+        justify-content: space-between;
+        font-size: 15px;
+        color: var(--fog);
+      }
+      a {
+        color: var(--mint);
+        text-decoration: none;
+      }
+      .links {
+        gap: 22px;
+      }
+      header h1,
+      time {
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img alt="" src="../web/src/tide.svg" />TIDAL GRID <b data-en="PUBLIC BETA">试玩版</b
+        ><span data-en="ANLAN　/　MOLTEN STEEL">安澜工业电网　/　铁水未冷</span>
+      </div>
+      <h1 data-en="How can 574 MW serve 648 MW?">差的 74 MW 从哪里来？</h1>
+      <p data-en="Local plants supply 574 MW. The grid serves 648 MW.">
+        用电 648 MW，本地发电 574 MW。<em>还要看曲江联络站。</em>
+      </p>
+    </header>
+    <main>
+      <section>
+        <div class="line">
+          <time>19:30:00</time>
+          <h2 data-en="Qujiang imports power">故障前，曲江从外部受电</h2>
+          <b data-en="POWER　/　MW">有功功率　/　MW</b>
+        </div>
+        <div class="balance" id="before">
+          <div><span data-value="generation"></span><label data-en="Local generation">本地发电</label></div>
+          <i>+</i>
+          <div class="tie">
+            <span data-value="external"></span><label data-en="Net imports">曲江净受入</label>
+          </div>
+          <i>=</i>
+          <div><span data-value="served"></span><label data-en="Served load">实际供电</label></div>
+          <i>+</i>
+          <div class="loss"><span data-value="losses"></span><label data-en="Grid losses">网损</label></div>
+        </div>
+        <p
+          class="detail"
+          data-en="Anlan draws 78.446 MW from the wider grid. Of that, 74 MW cover the difference between local generation and demand. The other 4.446 MW cover grid losses."
+        >
+          外网经曲江送来 <em>78.446 MW</em>，其中 74 MW 补足用电差额，4.446 MW
+          补偿网损。此时全部用电需求都得到满足，失供为零。
+        </p>
+        <div class="caption">
+          <strong data-en="Of the 648 MW delivered to customers">用户实际用到的 648 MW</strong
+          ><span class="right" data-en="74 MW from outside">外部补足 74 MW</span>
+        </div>
+        <div class="bar"><div id="share"></div></div>
+        <div class="caption small">
+          <span data-en="Local · 152 + 273 + 149 = 574 MW">本地三台机组　152 + 273 + 149 = 574 MW</span
+          ><span data-en="Losses shown separately">网损另计</span>
+        </div>
+      </section>
+      <hr />
+      <section>
+        <div class="line warn">
+          <time>19:30:30</time>
+          <h2 data-en="Transformer trips, Qujiang exports">钢厂主变跳闸，曲江转为外送</h2>
+          <b data-en="POWER　/　MW">有功功率　/　MW</b>
+        </div>
+        <div class="balance" id="after">
+          <div><span data-value="generation"></span><label data-en="Local generation">本地发电</label></div>
+          <i>−</i>
+          <div class="export">
+            <span data-value="external"></span><label data-en="Net exports">曲江净送出</label>
+          </div>
+          <i>=</i>
+          <div><span data-value="served"></span><label data-en="Served load">实际供电</label></div>
+          <i>+</i>
+          <div class="loss"><span data-value="losses"></span><label data-en="Grid losses">网损</label></div>
+        </div>
+        <p
+          class="detail"
+          data-en="Linchuan Steel loses its supply path. Of 650.592 MW of demand, 157.628 MW go unserved. Anlan exports power while serving the remaining 492.964 MW."
+        >
+          临川钢铁失去供电通道。总需求 650.592 MW，扣除<strong>失供 157.628 MW</strong>，实际供电只有 492.964
+          MW。此时本地发电有余，钢厂却用不上。恢复供电要先找到可用的送电路径。
+        </p>
+      </section>
+      <section class="freq">
+        <h2 data-en="Would frequency fall?">那频率会掉下来吗？</h2>
+        <p
+          data-en="A sustained shortfall across the synchronous system drives frequency down. A region can stay balanced by importing power. The trial solves quasi-static AC power flow using an external balancing bus. That solution cannot predict the frequency dip or prove stability."
+        >
+          整个同步系统如果持续供不应求，频率就会下降。一个区域可以靠外部受电保持平衡。试玩版采用准静态交流潮流，外部等值节点承担平衡。潮流收敛只说明这一步算出了稳态解，无法据此判断频率最低点或系统会不会失稳。
+        </p>
+      </section>
+      <div class="tip">
+        <b data-en="Check the game">自己核对</b>
+        <p
+          data-en="Open AC converged → Operating limits. Imports are positive and exports negative. The 311 MW reserve is available for later use."
+        >
+          点顶部「交流潮流收敛」→「运行边界」。外部交换为正表示受入，为负表示送出。311 MW
+          上调备用是还能增加的出力，不能算进当前发电。
+        </p>
+      </div>
+    </main>
+    <footer>
+      <span data-en="Synthetic scenario　/　6,144 buses　/　Seed 20261224"
+        >合成算例　/　6,144 母线　/　局号 20261224</span
+      >
+      <div class="links">
+        <a id="site" data-en="Play the trial">打开试玩 ↗</a
+        ><a id="math" data-en="Check the model">复算方法 ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>
