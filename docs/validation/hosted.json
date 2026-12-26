@@ -75,7 +75,7 @@
     "nine previews",
     "local history and clock",
     "map retry after HTTP 503",
-    "cold provincial restore after worker HTTP 503",
+    "cold regional restore after worker HTTP 503",
     "no API or WebSocket"
   ],
   "standaloneBytes": 24197610,

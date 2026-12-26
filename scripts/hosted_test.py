@@ -191,7 +191,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
             page.screenshot(path=args.images / "duringDownload.png")
         loaded("harbor", 3900)
         timings["provinceHD"] = round((monotonic() - start) * 1000)
-        print("Province", timings, flush=True)
+        print("Region", timings, flush=True)
         assert measure("enterHarbor")["fullMaps"] == ["harbor"]
         page.close()
         page = visit()
@@ -307,7 +307,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Static) as server, sync_playwright() 
                     "direct challenge link retains current shift and opens only once",
                     "local history and clock",
                     "map retry after HTTP 503",
-                    "cold provincial restore after worker HTTP 503",
+                    "cold regional restore after worker HTTP 503",
                     "no API or WebSocket",
                 ],
             }

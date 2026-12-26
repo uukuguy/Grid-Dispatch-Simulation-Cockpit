@@ -51,7 +51,7 @@ test('opaque model IDs resolve the ancestor path and a bounded page without load
     db.close()
   }
 })
-test('the directory of a synthetic national snapshot accounts for every bus and resolves a local feeder', async () => {
+test('the directory of a synthetic system snapshot accounts for every bus and resolves a local feeder', async () => {
   const source = new DemoSource()
   const q = { model_id: 'union', version: 'CN-SYN-NATIONAL-2.0', offset: 0, limit: 64 }
   const top = await source.query('query_grid_directory', q)

@@ -187,6 +187,37 @@ def capture(browser, args):
             page.keyboard.press("Escape")
         return
 
+    def balance():
+        btn("演练中心")
+        btn("应急挑战")
+        locate('[data-incident="alert-works"]').click()
+        page.get_by_label("挑战局号").fill("20261224")
+        btn("接管现场")
+        expect(locate(".missionMain h2")).to_have_text("铁水未冷")
+        expect(locate(".simClock strong")).to_have_text("19:30:30")
+        expect(locate(".stats")).to_contain_text("157.6")
+        expect(locate(".toast")).to_have_count(0)
+        paired("transfer")
+        btn("结束演练")
+        btn("确认结束")
+        btn("整场回放")
+        expect(locate(".simClock strong")).to_have_text("19:30:00")
+        btn("从此练习")
+        expect(locate(".simClock")).to_contain_text("分支练习")
+        expect(locate(".stats")).to_contain_text("648.0")
+        expect(locate(".toast")).to_have_count(0)
+        expect(locate(".stats")).to_contain_text("574.0")
+        paired("balance")
+        locate(".liveState").click()
+        expect(locate("dialog[open]").last).to_contain_text("外部交换 78.4 MW")
+        paired("boundary")
+        page.keyboard.press("Escape")
+
+    if args.only and set(args.only) <= {"balance", "boundary", "transfer"}:
+        balance()
+        context.close()
+        return
+
     paired("national")
     btn("全网拓扑")
     expect(locate(".networkCanvas")).to_have_attribute("data-buses", "50000")
@@ -264,6 +295,9 @@ def capture(browser, args):
     expect(canvas).to_have_attribute("data-trace", "TB5D003")
     btn("查看进线")
     paired("inlet-phone")
+    page.set_viewport_size(DESKTOP)
+    if not args.only or {"balance", "boundary", "transfer"}.intersection(args.only):
+        balance()
     context.close()
 
 

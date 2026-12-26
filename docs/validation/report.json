@@ -20,14 +20,14 @@
   "course": {
     "id": "section",
     "model": "county",
-    "kind": "地调",
+    "kind": "片区调度席",
     "models": [
       "county",
       "harbor",
       "lab"
     ],
     "title": "双母线转供",
-    "area": "地调",
+    "area": "片区调度席",
     "level": 2,
     "goal": "恢复重要负荷，避免带电孤岛并列",
     "brief": "枢纽供电方式变化，注意核对两段母线与末端供电状态。",

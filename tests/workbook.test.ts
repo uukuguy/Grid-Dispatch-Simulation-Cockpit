@@ -12,7 +12,7 @@ import { initialStates } from '../engine/model'
 import { compileBriefings } from '../scripts/briefings'
 import drills from '../data/province-training.json'
 
-test('every province has three specialties, five shared subjects and three combined scenarios', () => {
+test('every region has three specialties, five shared subjects and three combined scenarios', () => {
   assert.equal(courses.length, 102)
   assert.equal(courses.filter((c) => c.kind === '挑战').length, 9)
   assert.equal(courses.filter((c) => c.model !== 'union' && c.models.includes('union')).length, 88)

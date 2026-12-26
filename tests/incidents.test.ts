@@ -10,6 +10,36 @@ import { reproduce } from '../server/reproduce'
 const series = courses.filter((c) => c.kind === '挑战')
 const island = (seed = 20261224) =>
   Episode.reset(CreateSchema.parse({ model: 'isles', course: 'alert-isles', seed }))
+test('Anlan industrial load includes net imports at Qujiang and active losses', () => {
+  const ep = Episode.reset(CreateSchema.parse({ model: 'works', course: 'alert-works', seed: 20261224 }))
+  const m = ep.current.m.summary
+  assert.ok(m.valid && m.unknown === 0 && m.unserved === 0)
+  assert.equal(ep.grid.model.boundary.bus, 'B9')
+  assert.deepEqual(
+    ep.current.m.units.map((u) => u.p),
+    [152, 273, 149]
+  )
+  assert.equal(m.generation, 574)
+  assert.ok(Math.abs(m.demand - 648) < 1e-6)
+  assert.ok(m.external !== null && Math.abs(m.external - 78.445909) < 1e-6)
+  assert.ok(m.losses !== null && Math.abs(m.losses - 4.445909) < 1e-6)
+  assert.ok(Math.abs(m.generation + m.external - m.demand - m.losses) < 1e-6)
+  assert.equal(m.exchangeExceeded, false)
+  assert.ok(m.external < ep.grid.model.boundary.max)
+
+  ep.advance(30)
+  const after = ep.current.m.summary
+  assert.ok(after.valid && after.unknown === 0)
+  assert.ok(Math.abs(after.unserved - 157.628) < 1e-6)
+  assert.ok(after.external !== null && after.external < 0)
+  assert.ok(after.generation !== null && after.losses !== null)
+  const served = after.demand - after.unserved
+  assert.ok(Math.abs(after.generation + after.external - served - after.losses) < 1e-6)
+  const branch = ep.restore(0)
+  assert.equal(branch.current.m.summary.unserved, 0)
+  assert.equal(branch.current.m.summary.external, m.external)
+})
+
 test('one emergency per dispatch desk, seed-specific continuation and no instructor script in the catalogue', () => {
   assert.equal(series.length, 9)
   assert.equal(new Set(series.map((c) => c.model)).size, 9)

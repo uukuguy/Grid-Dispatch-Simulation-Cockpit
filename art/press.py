@@ -1,5 +1,6 @@
 """Render the bilingual documentation layouts locally with Chromium."""
 
+import base64
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -23,6 +24,7 @@ def serve_layout(route):
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"))
     page = browser.new_page(viewport={"width": 2000, "height": 740}, locale="zh-CN")
+    camera = page.context.new_cdp_session(page)
     page.route("**/*", serve_layout)
     page.set_default_timeout(60000)
     errors = []
@@ -37,7 +39,8 @@ with sync_playwright() as pw:
                 for (let i=0; i<2; i++) await new Promise(requestAnimationFrame)
             }""")
             if name == "cover":
-                page.screenshot(path=out / f"{name}-{lang}.png")
+                data = camera.send("Page.captureScreenshot", {"format": "webp", "quality": 93})
+                (out / f"{name}-{lang}.webp").write_bytes(base64.b64decode(data["data"]))
             else:
                 panels = page.locator("article").all()
                 assert len(panels) == 8

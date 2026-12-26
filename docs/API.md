@@ -65,7 +65,7 @@ JS
 
 `director` 可配置 `events`、`duration`、`step`、`latency`、`level`、`examinee`、`objective`、`rules`、`allowPause`。`events` 为最多 64 个事件的完整列表。事件为 `{at,type,target,value?}`，其中 `at` 是班次起点后的整数秒。`trip/repair` 退出和释放设备，`open` 分母联，`lock/unlock` 改变远控，`telemetry/restoreTelemetry` 中断和恢复母线遥测。`derate` 为机组可用上限相对额定值的比例，`load` 为 `SYSTEM` 负荷曲线的倍率，范围 0.5–1.5。设备和恢复语义见 [规则说明](RULES.md)。
 
-自编练习只在新建标准练习时使用。下例以初始快照为起点，原任务和原记录保留。`append` 为真时保留该标准任务事件，冲突设备拒绝。`spread` 允许 0–30 秒，在时间边界内对一项事件的起止使用同一随机偏移。最多 8 项，省调限本辖区。自编不计星。
+自编练习只在新建标准练习时使用。下例以初始快照为起点，原任务和原记录保留。`append` 为真时保留该标准任务事件，冲突设备拒绝。`spread` 允许 0–30 秒，在时间边界内对一项事件的起止使用同一随机偏移。最多 8 项，区域调度席限本区。自编不计星。
 
 ```json
 {
@@ -136,7 +136,7 @@ JS
 
 ### 机端调压示例
 
-云港省网晚高峰初态中，G1 的调压范围是 0.990 至 1.040 pu。取得本局最新版本后，可向命令端点提交如下意图。示例中的 `version` 仅适用于仍在初始版本的会话。
+云港区域电网晚高峰初态中，G1 的调压范围是 0.990 至 1.040 pu。取得本局最新版本后，可向命令端点提交如下意图。示例中的 `version` 仅适用于仍在初始版本的会话。
 
 ```json
 {"id":"regulate-01","version":0,"intent":{"kind":"voltage","target":"G1","pu":1.032},"ticket":"","reason":"核对水电站无功余量"}
@@ -172,7 +172,7 @@ JS
 
 ### 从经营区定位到母线
 
-以下命令可在仓库根目录直接运行，打印八个省网及其汇总母线数。每次读取均锁定同一个模型版本。
+以下命令可在仓库根目录直接运行，打印八个区域电网及其汇总母线数。每次读取均锁定同一个模型版本。
 
 ```sh
 node --import tsx --input-type=module <<'JS'
@@ -185,7 +185,7 @@ console.table(data.items.map(({id,name,buses}) => ({id,name,buses})))
 JS
 ```
 
-- 每个节点使用不透明的 `id`，另带 name、kind、parent_id、children、buses。支持 national、region、province、city、station、feeder、bus。实际层次依模型而定。省调单独模型可以省为根。
+- 每个节点使用不透明的 `id`，另带 name、kind、parent_id、children、buses。目录层级依次为全网、经营区、区域、片区、厂站、馈线、母线。协议枚举依次保留 `national`、`region`、`province`、`city`、`station`、`feeder`、`bus`，界面名称不参与 ID 匹配。实际层次依模型而定。独立区域模型可以区域电网为根。
 - 下钻传入子节点 ID，定位已知母线也可直接传其 ID。返回路径包含当前节点，最多 32 层。offset 从零开始，limit 取 1–256。根据父节点 children 和实际返回量翻页。版本变化时重新定位。目录可见性与班次控制权分别授权。
 - [SQLite 目录适配](../server/directory.ts) 与 [合成层级基准](../scripts/region_benchmark.ts) 展示按版本、父节点和顺序号分页。目录容量和交流潮流计算规模分别实测。
 

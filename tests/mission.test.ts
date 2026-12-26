@@ -104,7 +104,7 @@ for (const course of courses.filter((k) => modelForCourse(k) !== 'union'))
     assert.equal(r.conditions.filter((f) => f.verdict === '不符合').length, 0)
   })
 
-test('provincial desk controls only its area, also through AGC, while the rest of the national grid stays coupled', () => {
+test('regional desk controls only its area, also through AGC, while the rest of the system stays coupled', () => {
   const ep = Episode.reset(CreateSchema.parse({ model: 'union', course: 'peak-plains' }))
   const start = ep.observe()
   assert.equal(start.authority.label, '朔原区域调度席')

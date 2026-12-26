@@ -19,8 +19,8 @@ assert.ok(html.includes('new Worker('), 'Missing inline solver')
 assert.ok(html.includes(readFileSync('web/src/art/atlas.webp').toString('base64')))
 console.log('Verified standalone resources and notices.')
 
-// A missing provincial rendering must fail the release instead of borrowing
-// another province's landmarks or wind and steam animations.
+// A missing regional rendering must fail the release instead of borrowing
+// another region's landmarks or wind and steam animations.
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const geography = json('data/territories.json')
 const districts = json('data/areas.json')
@@ -52,7 +52,7 @@ for (const { name } of districts) {
     }
   }
 }
-console.log('Verified unique terrain, bus placements and motion bindings for all eight provincial grids.')
+console.log('Verified unique terrain, bus placements and motion bindings for all eight regional grids.')
 
 const incidents = json('data/incidents.json')
 const cards = new Set()

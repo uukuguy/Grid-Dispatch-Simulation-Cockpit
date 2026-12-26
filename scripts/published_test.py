@@ -202,7 +202,7 @@ with sync_playwright() as pw:
             button(p, "导出备份").click()
         assert len(json.loads(download.value.path().read_text())["record"]["shifts"]) == 2
         desktop.close()
-        print("Passed saved shift, national topology, goals and challenge link.", flush=True)
+        print("Passed saved shift, interconnected topology, goals and challenge link.", flush=True)
 
         for width, height in [(390, 844), (1280, 720)]:
             ctx = fresh(width, height)

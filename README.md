@@ -12,24 +12,40 @@
 
 At 19:30:45, both breakers on Yungang’s Bay–Hub line trip. Two other lines are overloaded. A spare circuit is live at one end. The thermal plant can ramp down, but it needs time. **Which order goes first?**
 
-Take the national dispatch desk or run one of eight provinces. Time keeps moving between orders. Replay a switching decision down to the second. A shift is one playthrough, from taking the desk to handing it over or ending early.
+Coordinate all eight regions from System Dispatch or run one regional grid. Time keeps moving between orders. Replay a switching decision down to the second. A shift is one playthrough, from taking the desk to handing it over or ending early.
 
 **Public Beta 01** · Single player · English and Simplified Chinese · Synthetic training data · No account required
 
-[![National dispatch across all eight provinces. Bright paths mark priority corridors.](docs/images/national-en.webp)](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=en)
+[![System Dispatch across all eight regions. Bright paths mark priority corridors.](docs/images/national-en.webp)](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=en)
 
 Use **EN** or **中文** in the top bar or an open dialog to switch languages. The map, charts and mission brief change together. Your browser remembers the choice. The **GitHub** icon opens [uukuguy/Tidal-Grid](https://github.com/uukuguy/Tidal-Grid) in a new tab.
 
 ## Start a shift
 
-A new profile opens **Regional Relief** at the national desk, paused at 19:30:00. A returning player resumes the last shift. The control deck is below the map. The panel on the right shows the selected device, measurements and alarms.
+A new profile opens **Regional Relief** at System Dispatch, paused at 19:30:00. A returning player resumes the last shift. The control deck is below the map. The panel on the right shows the selected device, measurements and alarms.
 
 | To do this | Use these controls |
 | --- | --- |
-| Inspect a province during a national mission | Click its name on the map or use **Provinces**. The national assignment and clock stay with you. |
-| Take a provincial assignment | Open **Training → Desk missions**, choose a province and pick a mission. **Standalone** runs that province alone. **Interconnected** runs the 50,000-bus system with your authority limited to that province. |
+| Inspect a region from System Dispatch | Click its name on the map or use **Regions**. Your assignment and clock stay with you. |
+| Take a Regional Dispatch assignment | Open **Training → Desk missions**, choose a region and pick a mission. **Standalone** runs that region alone. **Interconnected** runs the 50,000-bus system with your authority limited to that region. |
 | Compare options | Pause and select devices, or drag between controllable plants to propose a balanced output transfer. Stage up to four orders in each of plans **A** and **B**. Preview up to 30 seconds before issuing orders individually. Scheduled surprises stay hidden. |
 | Work an incident | Open [**Emergencies**](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=en&view=emergency). Read the budget, choose a seed, then select **Take over**. Opening the link alone keeps your shift intact. |
+
+### How to win your first shift
+
+Open [**How to win · 3 stars**](docs/images/guide-en.webp) below the map to check your progress. In **Regional Relief** on Standard at the evening peak, **hold all three stars when the clock runs out**.
+
+| Star | What counts in this shift |
+| --- | --- |
+| Respond in time | Acknowledge the first alarm within 60 seconds of its arrival. You also need an order that changes the grid to start the stability clock. |
+| Stability | Raise the combined measured output of Yungang units G1, G2 and G3 by at least **180 MW** from the start. Keep the magnitude of AC interchange at or below **340 MW**. After an effective order, hold those targets with full supply, live telemetry, no violations or control shortfalls and no pending orders for **30 continuous seconds**. An interruption resets that timer. |
+| Handover | Reach **8 minutes** with both earlier stars, no confirmed rule breaches, no unknown electrical states and at most **90 seconds** of cumulative risk. |
+
+Ending early or missing a star leaves the mission uncleared. Your earned stars stay on record. Use **See why** to replay a missed condition or **Retry mission** to start a separate run.
+
+**Why did a three-star run score 98?** In this run of Nanyu’s **Beacon Down**, supply was interrupted for two seconds and fully restored by handover. Safety scored 98, compliance 100, restoration 100% and efficiency 98. The four scores measure performance independently. Stars decide the outcome. Open **How scoring works** to trace each deduction. A dash means the item was unscored. [Rules and formulas](docs/RULES.md)
+
+[![Three stars in Beacon Down with the safety deduction and first response time expanded](docs/images/scores-en.webp)](docs/images/clear-en.webp)
 
 ### Know the objectives before committing
 
@@ -46,9 +62,9 @@ In Snowfield’s **Whiteout** at the evening peak, two plants must increase outp
 
 ![Snowfield’s solar thermal complex and mountain corridor during Whiteout](docs/images/snow-en.webp)
 
-## Eight provinces, eight different problems
+## Eight regions, eight different problems
 
-The Hanhai operating area has **93 desk missions** and **nine emergency challenges**. National dispatch has three missions. Each province has three local missions, five shared drills and three combined scenarios. Linhai district adds two switching exercises.
+The Hanhai operating area has **93 desk missions** and **nine emergency challenges**. System Dispatch has three missions. Each region has three regional missions, five shared drills and three combined scenarios. Linhai Local Dispatch adds two switching exercises.
 
 <p align="center">
   <a href="docs/images/regions/harbor-en.webp"><img width="160" src="docs/images/regions/harbor-en.webp" alt="Yungang · Port ring · 2,304 buses"></a>
@@ -64,16 +80,16 @@ The Hanhai operating area has **93 desk missions** and **nine emergency challeng
   <a href="docs/images/regions/flex-en.webp"><img width="160" src="docs/images/regions/flex-en.webp" alt="Beichen · Reservoirs · 8,192 buses"></a>
 </p>
 
-*Counts are buses in the standalone provincial models. The interconnected model uses a different load scale and feeder layout.*
+*Counts are buses in the standalone regional models. The interconnected model uses a different load scale and feeder layout.*
 
 <details>
 <summary><strong>Find a mission by desk</strong></summary>
 
-The five shared themes are peak balancing, reserve replacement, two-ended restoration, maintenance transfers and simplified AGC. Each province uses its own equipment and targets. Combined scenarios put multiple disturbances or constraints on the same desk.
+The five shared themes are peak balancing, reserve replacement, two-ended restoration, maintenance transfers and simplified AGC. Each region uses its own equipment and targets. Combined scenarios put multiple disturbances or constraints on the same desk.
 
-| Desk | Local | Combined | Crisis |
+| Desk | Desk-specific missions | Combined | Crisis |
 | --- | --- | --- | --- |
-| National | Regional Relief, North to the City, Northern Loop | — | Eastern Front |
+| System Dispatch | Regional Relief, North to the City, Northern Loop | — | Eastern Front |
 | Yungang | Power the Bay, Night Berth, Cape in Fog | Thin Reserve, Summer Replay, Thunderfront | Sleepless Port |
 | Lanchuan | Split the Gorge, Spillway Open, Cold Lake Watch | Double Jeopardy, Staggered Peaks, Fog in the Gorge | Midnight Flood |
 | Shuoyuan | Sudden Calm, Sun Eater, West Diversion | Eastbound Wind, Jinsha Crossing, Hydrogen Shift | Wall of Sand |
@@ -82,13 +98,26 @@ The five shared themes are peak balancing, reserve replacement, two-ended restor
 | Nanyu | Island Beacon, Bay Relay, Whitecap Gale | Island at High Tide, Cold Cargo, Through Sea Fog | Beacon Down |
 | Snowfield | Over the Snowline, Snow on Glass, Glacier South | Whiteout, Thaw Window, Sunset on Snow | Polar Night Pass |
 | Beichen | Two Reservoirs, East Lake Loop, Still Air | Twin Cities, Reservoir Relay, Second Wind | Two Cities at Dusk |
-| Linhai | Double Bus Transfer, Restoration Permit | — | — |
+| Linhai Local Dispatch | Double Bus Transfer, Restoration Permit | — | — |
 
 [Browse the desk picker](docs/images/challenge-entry-en.webp) · [Combined scenarios](data/combined-missions.json) · [Emergency definitions](data/incidents.json)
 
 </details>
 
 [![Nine illustrated emergencies with the Snowfield mountain pass selected](docs/images/challenges-en.webp)](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=en&view=emergency)
+
+## Why can Anlan serve 648 MW with 574 MW of generation?
+
+**Check the tie.** At 19:30:00 in **Molten Steel**, Anlan’s three units produce 574 MW. Qujiang Tie imports about 78.446 MW. That covers the remaining 74 MW of demand plus 4.446 MW of losses. Open [**AC converged**](docs/images/boundary-en.webp) in the top bar for interchange and limits. Positive values mean imports and negative values mean exports.
+
+| Molten Steel replay, MW | Demand | Unserved | Served | Local generation | Net imports | Losses |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [19:30:00 · Before the fault](docs/images/balance-en.webp) | 648.000 | 0 | 648.000 | 574 | +78.446 | 4.446 |
+| [19:30:30 · Transformer trips, player takes over](docs/images/transfer-en.webp) | 650.592 | 157.628 | 492.964 | 574 | −78.177 | 2.859 |
+
+The trip isolates the steelworks. The remaining load draws less than local plants produce, so Qujiang starts exporting. **Restoring a path to the steelworks is now critical.** In both frames, local generation + net imports = served load + losses.
+
+A sustained active power deficit across a synchronous system would drive frequency down. The trial solves quasi-static AC power flow with an external balancing bus and alerts on interchange limits. It does not simulate the frequency trajectory of this trip. A converged power flow alone cannot establish frequency stability. [Model and checks](docs/ARCHITECTURE.md#有功平衡与频率)
 
 ## Trace a fault to the feeder
 
@@ -103,7 +132,7 @@ In Nanyu, select a bus on a ring and tap **Show inlet**. The bright connection l
 
 ## Work the Yungang incident
 
-Open **Training → Desk missions → Yungang desk → Local → Power the Bay**. When you switch provinces, the picker may keep the previous shared topic or combined category. Choose **Standalone**, **Standard** and **Evening peak** for this run.
+Open **Training → Desk missions → Yungang Regional Dispatch → Regional → Power the Bay**. When you switch regions, the picker may keep the previous shared topic or combined category. Choose **Standalone**, **Standard** and **Evening peak** for this run.
 
 ![Yungang after the Bay–Hub trip, with the two open ends and live readings on other lines](docs/images/harbor-en.webp)
 
@@ -123,7 +152,7 @@ Pause at **19:30:45**. In **A**, stage a breaker closure on L58 followed by a 24
 
 ![Action receipts with measurements before and after the command](docs/images/evidence-en.webp)
 
-The short run records 10 seconds of thermal overload. The recovery score is blank because no load was lost. Stars track mission objectives. The safety score measures the whole trajectory.
+The short run records 10 seconds of thermal overload. The restoration score shows a dash because no load was lost. Stars track mission objectives. The safety score measures the whole trajectory.
 
 </details>
 
@@ -137,7 +166,7 @@ The short run records 10 seconds of thermal overload. The recovery score is blan
 
 ## Follow an oscillation
 
-Watch a disturbance travel through the national or provincial network. Compare frequency deviation at two stations with the change in active power on a line. Two successive peaks **2 seconds** apart correspond to **0.5 Hz**. Check the spectrum and same-frequency power direction before picking a source.
+Watch a disturbance travel through the interconnected grid or a regional grid. Compare frequency deviation at two stations with the change in active power on a line. Two successive peaks **2 seconds** apart correspond to **0.5 Hz**. Check the spectrum and same-frequency power direction before picking a source.
 
 <a href="docs/images/oscillations-en.mp4"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/wave-still-en.webp">
@@ -207,8 +236,8 @@ Run `reproduce` after finishing a service shift. [Full verification](docs/VALIDA
 
 The discrete-event engine recomputes topology and quasi-static AC power flow after electrical changes. Breaker delays, ramp limits, simplified AGC, reactive limits, interrupted supply and missing measurements feed the replay and evaluation.
 
-- **11 synthetic models** span a 9-bus reference, a 180-bus district, eight provinces and the national network. [59 operating points](docs/validation/pandapower.json) were checked independently against pandapower. [PyPSA and HiGHS](docs/validation/plan.json) provide a separate planning example.
-- **102 missions** have [reference runs](docs/validation/courses.json). All **88 provincial assignments** also have [interconnected runs](docs/validation/joint.json). These establish feasible paths for the recorded settings. Different seeds and custom events can change the outcome.
+- **11 synthetic models** span a 9-bus reference, a 180-bus local grid, eight regional grids and the interconnected system. [59 operating points](docs/validation/pandapower.json) were checked independently against pandapower. [PyPSA and HiGHS](docs/validation/plan.json) provide a separate planning example.
+- **102 missions** have [reference runs](docs/validation/courses.json). All **88 regional assignments** also have [interconnected runs](docs/validation/joint.json). These establish feasible paths for the recorded settings. Different seeds and custom events can change the outcome.
 - The public beta uses synthetic data and teaching rules. Frequency stability, transients, protection coordination and N−1 security remain unassessed. The million-bus experiment covers directory lookup only. There is no control path to a live grid. Real data and procedures require independent validation.
 
 ### Technical documentation

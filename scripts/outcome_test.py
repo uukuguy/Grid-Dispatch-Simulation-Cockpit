@@ -1,9 +1,10 @@
 """Exercise earned, lost and restored stars through the public controls only.
 
-Use a clean profile. Pass a hosted root URL, or omit it for the offline trial.
+Use a clean profile. Pass a hosted root URL, file for direct file access, or omit it for the offline trial.
 No writes to a server and no access to the user's data.
 """
 
+import base64
 import json
 import os
 import sys
@@ -30,6 +31,7 @@ with sync_playwright() as pw:
         accept_downloads=True,
     )
     page = ctx.new_page()
+    press_camera = ctx.new_cdp_session(page) if os.getenv("PRESS_SHOTS") == "1" else None
     page.on("pageerror", lambda e: errors.append(str(e)))
     expect.set_options(timeout=30000)
     page.set_default_timeout(35000)
@@ -49,6 +51,13 @@ with sync_playwright() as pw:
 
     def shot(name):
         page.screenshot(path=out / (name + ".png"))
+        if press_camera and name.removesuffix("-en") in {"guide", "clear", "scores"}:
+            page.mouse.move(1, 1)
+            page.evaluate(
+                "async () => {await document.fonts.ready; await new Promise(requestAnimationFrame)}"
+            )
+            data = press_camera.send("Page.captureScreenshot", {"format": "webp", "quality": 93})
+            (out / (name + ".webp")).write_bytes(base64.b64decode(data["data"]))
         assert not errors, errors
 
     def english_check(name):
@@ -136,6 +145,9 @@ with sync_playwright() as pw:
         return report
 
     try:
+        if target == "file":
+            ctx.set_offline(True)
+            target = Path("release/index.html").resolve().as_uri()
         page.goto(offline_url(page, 4751) if target == "offline" else target, wait_until="commit")
         expect(ribbon).to_contain_text("三星通关条件")
         expect(page.locator(".taskPrompt")).to_contain_text("180.0 MW")

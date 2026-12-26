@@ -18,6 +18,19 @@ test('initial model parameters, power balance and AC reference', () => {
   assert.throws(() => checkModel(g.model, { ...g.initial, output: {} }), /G1/)
   assert.throws(() => SnapshotSchema.parse({ ...g.initial, timestamp: '2025' }))
 })
+test('a converged solution can still violate an external exchange limit', () => {
+  const g = demoGrid('works')
+  const s = { ...initialPhysical(g), locked: {}, missing: {} }
+  s.units.G2.online = false
+  const solution = new ACSolver(g).solve(s)
+  assert.ok(solution.valid)
+  close(solution.balance!, 0)
+  const view = meters(g, s, solution, config)
+  assert.ok(view.summary.external! > g.model.boundary.max)
+  assert.ok(view.summary.exchangeExceeded)
+  assert.ok(view.warnings.some((w) => w.id === 'exchange' && w.target === g.model.boundary.bus))
+})
+
 test('opening the far breaker keeps a charged stub, not an unavailable line', () => {
   const g = demoGrid('lab'),
     p = initialPhysical(g),
@@ -60,7 +73,7 @@ test('iteration failure preserves input and marks all AC results unknown', () =>
   assert.equal(f.external, null)
   assert.equal(f.mask[g.edgeIndex.get('L24')!], 1)
 })
-test('50k bus national grid solves interties and DC losses', () => {
+test('50k bus interconnected grid solves interties and DC losses', () => {
   const g = demoGrid('union'),
     s = initialPhysical(g)
   assert.equal(g.buses.length, 50000)
@@ -83,7 +96,7 @@ test('50k bus national grid solves interties and DC losses', () => {
   assert.ok(Math.abs(r.p[g.edgeIndex.get('X40')!] - loss.p[g.edgeIndex.get('X40')!]) > 10)
 })
 
-test('each independent province has its own backbone and maps into the national system', () => {
+test('each standalone region has its own backbone and maps into the interconnected system', () => {
   const joint = demoGrid('union')
   const nodes = new Set<number>()
   const circuits = new Set<string>()

@@ -41,7 +41,7 @@ test('full-network geometry covers every individual bus and connecting asset on 
             if (geo.owner[i] !== index) return
             const u = camera.x + x * camera.k,
               v = camera.y + y * camera.k
-            assert.ok(u >= 0 && u < w && v >= 0 && v < h, 'province ' + index + ' clipped on ' + w + 'x' + h)
+            assert.ok(u >= 0 && u < w && v >= 0 && v < h, 'region ' + index + ' clipped on ' + w + 'x' + h)
             total++
           })
           assert.equal(total, geo.size[index])
@@ -85,7 +85,7 @@ test('transferable fields show only observable measurements, exact breaker masks
   const saved = openAtlas(atlasState(e, 0), graph, 0, 0)
   assert.equal(saved[edge('L24') + 2], 3)
 })
-test('national graph contains measured DC terminals in addition to the AC solver branches', () => {
+test('interconnected graph contains measured DC terminals in addition to the AC solver branches', () => {
   const ep = Episode.reset(CreateSchema.parse({ model: 'union', course: 'intertie' }))
   const graph = topology(ep.grid)
   const d = graph.links.findIndex((x) => x[0] === 'D10')

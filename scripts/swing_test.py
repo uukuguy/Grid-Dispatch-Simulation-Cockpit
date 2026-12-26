@@ -145,7 +145,7 @@ with sync_playwright() as pw:
         expect(page.locator(".traceKey")).to_contain_text("未投入")
         assert not errors, errors
         print(
-            "8 provincial station views, national, local, time scrub, signal selection and topology isolation passed.",
+            "8 regional station views, system, local, time scrub, signal selection and topology isolation passed.",
             flush=True,
         )
     except Exception:
