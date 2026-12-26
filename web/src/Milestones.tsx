@@ -17,7 +17,7 @@ import type { Mission } from '../../engine/mission'
 import { time, num, type Panel } from './ui'
 import type { Live } from '../../engine/runtime'
 import { MissionReview } from './WinConditions'
-import { nextTarget, statusFor } from './missionStatus'
+import { nextTarget, specific, statusFor } from './missionStatus'
 export function Stars({ value, items }: { value: number; items?: Mission['items'] }) {
   return (
     <span
@@ -100,7 +100,17 @@ function Checkpoints({ goal, seek }: { goal: Mission; seek?: (v: number) => void
                   )}
                 </>
               ) : (
-                <em>{p.missed ? '已错过' : ended ? '未达成' : '待核实'}</em>
+                <em>
+                  {p.missed
+                    ? '已错过'
+                    : ended
+                      ? '未达成'
+                      : specific(p.id) && !goal.dispatched
+                        ? '待调度'
+                        : p.id === 'handover'
+                          ? '待交班'
+                          : '待核实'}
+                </em>
               )}
             </li>
           )
@@ -257,7 +267,6 @@ export function TaskPrompt({ o, open }: { o: Live; open: (panel: Panel) => void 
     s.exchangeExceeded && '交换越限',
   ].filter(Boolean)
   const status = statusFor(goal)
-  const targets = status.relevant.map((p) => p.title).join(' · ')
   const firstView = !goal.first && !goal.dispatched
   const line = status.end
     ? nextTarget(goal, status)
@@ -269,7 +278,7 @@ export function TaskPrompt({ o, open }: { o: Live; open: (panel: Panel) => void 
       : risks.length
         ? risks.join(' · ')
         : firstView
-          ? targets || o.course.goal
+          ? status.objective || o.course.goal
           : nextTarget(goal, status)
   return (
     <button

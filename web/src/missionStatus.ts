@@ -52,6 +52,11 @@ export function statusFor(goal: Mission) {
   const relevant = steps.filter((p) => specific(p.id))
   const target = relevant.find((p) => !p.live)
   const confirm = steps.some((p) => p.id === 'response')
+  // For dispatch-based first stars the halfway milestone is not the target.
+  const objective =
+    !confirm && goal.detail
+      ? display(goal.detail.description)
+      : relevant.map((p) => display(p.title)).join(' · ')
   // Keep a compact current target on the deck. Several courses use a load,
   // an AGC pair or a transfer for the first star instead of an alarm timer.
   const firstDue =
@@ -82,6 +87,7 @@ export function statusFor(goal: Mission) {
     reasons,
     locked,
     relevant,
+    objective,
     target,
     confirm,
     firstDue,
@@ -99,6 +105,7 @@ export function starCaption(goal: Mission, status: ReturnType<typeof statusFor>,
   if (!confirm) return item.title
   if (item.done) return '首警已确认'
   if (status.end) return '首警确认'
+  if (firstDue === 0) return '确认截止时刻'
   if (firstDue != null) return (locale() === 'en' ? 'Ack ' : '确认剩 ') + firstDue + 's'
   if (locale() === 'en') return (compact ? 'Ack ≤ ' : 'First alarm · ack ≤ ') + goal.training.response + 's'
   return compact ? '首警 ≤ ' + goal.training.response + 's' : '首警后 ' + goal.training.response + ' 秒内确认'

@@ -78,6 +78,16 @@ export function MissionRibbon({
       className="missionRibbon"
       data-state={s.state}
       title={label}
+      aria-label={[
+        display(headline),
+        ...stages.map(
+          ([full, , missed], i) =>
+            display(full) + ' · ' + display(goal.items[i].done ? '已达成' : missed ? '未达成' : '进行中')
+        ),
+        s.risk && display('风险') + ' ' + s.risk.exposure + '/' + s.cap + 's',
+      ]
+        .filter(Boolean)
+        .join(' / ')}
       onClick={() => open(s.end ? 'report' : 'guide')}
     >
       {goal.budget && (
@@ -88,7 +98,9 @@ export function MissionRibbon({
       <strong>
         <Trophy size={15} />
         <span className="longLabel">{headline}</span>
-        <span className="shortLabel">{s.end ? headline : s.locked ? '已失星' : '三星通关'}</span>
+        <span className="shortLabel">
+          {s.end ? headline : s.locked ? '无法通关' : s.state === 'ready' ? '守到交班' : '三星通关'}
+        </span>
         <ChevronRight size={15} />
       </strong>
       {stages.map(([full, brief, missed], i) => (
@@ -160,17 +172,24 @@ export function MissionReview({ goal, seek }: { goal: Mission; seek?: (v: number
         </strong>
         <small>{goal.stars} / 3 ★</small>
       </div>
-      {!s.end && !s.locked && (
+      {!s.end && s.objective && (
         <div className="goalNow">
-          <b>{goal.first ? '当前进度' : '本关目标'}</b>
+          <b>本关目标</b>
+          <span>{s.objective}</span>
+        </div>
+      )}
+      {!s.end && goal.first && !s.locked && (
+        <div className="goalNow">
+          <b>当前进度</b>
           <span>
-            {!goal.first && s.relevant.length
-              ? s.relevant.map((p) => display(p.title)).join(' · ')
-              : nextTarget(goal, s)}
+            {nextTarget(goal, s)}
+            {s.target?.reading && !s.target.reading.startsWith(s.target.title) && (
+              <small> · {s.target.reading}</small>
+            )}
           </span>
         </div>
       )}
-      {!s.end && <WinRule rules={goal.handover.rules} />}
+      {!s.end && !s.locked && <WinRule rules={goal.handover.rules} />}
       {s.reasons.length > 0 && (
         <>
           <ol className="missReasons">
@@ -219,6 +238,7 @@ export function MissionReview({ goal, seek }: { goal: Mission; seek?: (v: number
           )
         })}
       </div>
+      {s.locked && <WinRule rules={goal.handover.rules} />}
       {s.end && !won && (
         <small>
           {en ? 'All three stars are required. Scores are separate.' : '需要三星才通关，四项评分独立计算。'}

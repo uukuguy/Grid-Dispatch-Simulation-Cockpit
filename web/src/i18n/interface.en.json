@@ -1168,7 +1168,6 @@
   "自动交班 ·": "Handover in",
   "交班": "Handover",
   "查看通关条件": "View win conditions",
-  "已失星": "Star lost",
   "供电与任务目标保持到交班，整班条件均已满足。": "Supply and mission targets held through handover. All shift conditions met.",
   "交班条件未满足": "Handover criteria not met",
   "回看达成过程": "Review milestones",
@@ -1178,7 +1177,6 @@
   "本关怎么赢": "How to win",
   "当前进度": "Current status",
   "本关目标": "Objective",
-  "可以继续处置以争取其他星，也可以重新练习。": "Keep practising for the other stars or retry the mission.",
   "回放时选择“从此练习”，可以保留原局再试。": "Use “Branch here” in replay to retry without losing this attempt.",
   "累计达成": "Reached so far",
   "阶段目标 · 记录首次达成": "Objectives · First completions",
@@ -1220,5 +1218,9 @@
   "电气状态待核实": "Unverified electrical data",
   "暂无可评分时段": "No time interval to assess",
   "未发生安全扣分": "No safety penalties",
-  "存在已确认的教学违规": "A training rule was breached"
+  "存在已确认的教学违规": "A training rule was breached",
+  "确认截止时刻": "Ack due now",
+  "待调度": "Awaiting dispatch",
+  "待交班": "At handover",
+  "无法通关": "Cannot clear"
 }

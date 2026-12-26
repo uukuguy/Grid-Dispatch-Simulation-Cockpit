@@ -140,6 +140,8 @@ test('pre-launch stages and star criteria match the in-game mission at the selec
     assert.equal(status.remaining, ep.scenario.config.duration, key)
     assert.equal(status.short, ep.scenario.training!.hold, key)
     assert.equal(status.firstDue, undefined, key)
+    assert.ok(status.objective, key)
+    assert.doesNotMatch(english(status.objective), /\p{Script=Han}/u, key)
     assert.equal(m.handover.missedRepeat, undefined, key)
     assert.equal(m.handover.missedFollow, undefined, key)
     assert.deepEqual(
