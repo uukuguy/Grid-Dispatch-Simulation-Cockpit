@@ -3,6 +3,7 @@ import { modelFor, portfolio } from './model'
 import legacy from '../data/courses.json'
 import drills from '../data/province-training.json'
 import specials from '../data/regional-missions.json'
+import combined from '../data/combined-missions.json'
 import incidents from '../data/incidents.json'
 
 // Published metadata and private scenario details are kept separate. Goals
@@ -29,7 +30,7 @@ export type Rubric =
   | { kind: 'restore'; line: string }
   | { kind: 'support'; unit: string; gain: number }
   | { kind: 'pair'; units: string[]; gain: number }
-  | { kind: 'regional'; label: string; requirements: Requirement[] }
+  | { kind: 'regional'; label: string; requirements: Requirement[]; followUp?: boolean }
 type Sheet = {
   id: string
   title: string
@@ -159,6 +160,22 @@ const emergency = incidentLimits
     alternatives: z.array(specialSchema.shape.events).min(1),
   })
   .strict()
+const combinedSchema = specialSchema
+  .extend({
+    requirements: z.array(requirement).min(3).max(4),
+  })
+  .refine(({ events, duration }) => {
+    const faults = events.filter((e) => e.type === 'trip' || e.type === 'derate')
+    return (
+      faults.length === 2 &&
+      faults[0] === events[0] &&
+      faults[1].at - faults[0].at >= 100 &&
+      faults[1].at < duration - 60 &&
+      faults[0].target !== faults[1].target &&
+      events.every((e, i) => e.at <= duration && (!i || e.at > events[i - 1].at))
+    )
+  }, '综合处置应包含两次独立扰动并留出复稳时间')
+
 export const lessons: Sheet[] = [
   ...legacy.map((lesson) => ({ ...lesson, topic: lesson.kind === '共训' ? '晚峰平衡' : undefined })),
   ...specialSchema
@@ -171,6 +188,16 @@ export const lessons: Sheet[] = [
       rubric: { kind: 'regional', label, requirements },
     })),
   ...drills.flatMap(common),
+  ...combinedSchema
+    .array()
+    .parse(combined)
+    .map(({ label, requirements, ...sheet }): Sheet => ({
+      ...sheet,
+      area: '省调',
+      kind: '进阶',
+      tag: label,
+      rubric: { kind: 'regional', label, requirements, followUp: true },
+    })),
   ...emergency
     .array()
     .parse(incidents)

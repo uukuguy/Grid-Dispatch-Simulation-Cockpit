@@ -106,7 +106,13 @@ export function checkpoints(sc: Scenario, task: Task) {
     const oneShot = (id: string, title: string, anchor?: Stamp, missed = false) =>
       list.push({ id, title, anchor, live: !!anchor, missed })
     const transfer = rubric?.kind === 'transfer'
-    if (!pair && !task?.target && !transfer) oneShot('response', '及时确认首个扰动', response, missed)
+    if (!pair && !task?.target && !transfer)
+      oneShot(
+        'response',
+        sc.training ? '首个扰动 ' + sc.training.response + ' 秒内确认' : '及时确认首个扰动',
+        response,
+        missed
+      )
     oneShot('dispatch', '首项调度变更生效', dispatched)
     if (transfer) oneShot('alternate', '检修退出前备用路径已接通', response)
     if (gated) {

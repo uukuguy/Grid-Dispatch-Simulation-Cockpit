@@ -5,7 +5,7 @@ import type { Requirement } from './workbook'
 // Each condition is evaluated on measured frames, never on a command's requested set point.
 // Conditions are extra gameplay goals in the synthetic exercises, not grid operating rules.
 export type Criterion = { label: string; ok: (f: Frame) => boolean; read: (f: Frame) => string }
-export function objective(ep: Episode) {
+export function objective(ep: Pick<Episode, 'scenario' | 'frames' | 'grid'>) {
   const { authority: desk, course, gain } = ep.scenario,
     base = ep.frames[0].m
   const local = (id: string) => !desk?.joint || desk.lead === 'N' || ownerOf(id) === desk.lead

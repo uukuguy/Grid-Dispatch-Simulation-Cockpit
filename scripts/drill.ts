@@ -147,6 +147,153 @@ export function drill(
       default:
         throw Error('未知应急场景')
     }
+  } else if (r?.kind === 'regional' && r.followUp) {
+    const disturbances = scenario.events.filter(
+      (e) => e.block !== secondBlock && (e.type === 'trip' || e.type === 'derate')
+    )
+    const connect = (key: string) => {
+      close(key.startsWith('C') ? key : key + ':T')
+      advance(ep.s.t + 3)
+    }
+    const reclose = (key: string) => {
+      advance(scenario.events.find((e) => e.type === 'repair' && e.target === prefix + key)!.at)
+      restore(key)
+    }
+    const follow = () => {
+      advance(disturbances[1].at)
+      acknowledge()
+    }
+    advance(disturbances[0].at)
+    acknowledge()
+    switch (course) {
+      case 'gorge':
+        connect('L68')
+        add('G4', 34)
+        follow()
+        reclose('L69')
+        break
+      case 'reservoir':
+        add('G2', 39)
+        follow()
+        add('G4', 37)
+        break
+      case 'mist':
+        add('G2', 31)
+        follow()
+        add('G4', 20)
+        reclose('L28')
+        break
+      case 'ramp':
+        add('G1', 38)
+        follow()
+        add('G2', 53)
+        break
+      case 'sands':
+        connect('L129')
+        follow()
+        add('G2', 29)
+        reclose('L412')
+        break
+      case 'hydrogen':
+        add('G6', 25)
+        follow()
+        add('G2', 38)
+        reclose('L45')
+        break
+      case 'runway':
+        add('G3', 23)
+        follow()
+        add('G3', 58)
+        reclose('L1012')
+        break
+      case 'triage':
+        connect('L713')
+        connect('L714')
+        follow()
+        add('G3', 42)
+        break
+      case 'nightshift':
+        add('G1', 23)
+        follow()
+        add('G3', 39)
+        reclose('L118')
+        break
+      case 'furnace':
+        connect('L810')
+        connect('C78')
+        follow()
+        add('G3', 37)
+        break
+      case 'compressor':
+        reclose('L611')
+        add('G1', 29)
+        follow()
+        add('G3', 32)
+        break
+      case 'kiln':
+        add('G1', 27)
+        follow()
+        add('G2', 34)
+        reclose('L34')
+        break
+      case 'lifeline':
+        connect('L57')
+        follow()
+        add('G2', 44)
+        reclose('L107')
+        break
+      case 'coldchain':
+        add('G1', 19)
+        follow()
+        add('G2', 26)
+        reclose('L135')
+        break
+      case 'crossing':
+        connect('L57')
+        follow()
+        add('G1', 35)
+        reclose('L34')
+        break
+      case 'whiteout':
+        add('G2', 32)
+        follow()
+        add('G3', 21)
+        reclose('L26')
+        break
+      case 'glacier':
+        connect('L45')
+        add('G3', scenario.authority.joint ? -120 : -61)
+        follow()
+        reclose('L49')
+        add('G2', 36)
+        break
+      case 'dusk':
+        add('G2', 35)
+        follow()
+        connect('L45')
+        add('G2', 61)
+        break
+      case 'midnight':
+        connect('L714')
+        add('G1', 32)
+        follow()
+        add('G5', 32)
+        break
+      case 'headwater':
+        add('G1', 40)
+        follow()
+        add('G5', 33)
+        reclose('L115')
+        break
+      case 'comeback':
+        add('G2', 28)
+        follow()
+        add('G5', 38)
+        reclose('L811')
+        break
+      default:
+        throw Error('缺少综合处置教学路径')
+    }
   } else if (r?.kind === 'regional') {
     const tie = (line: string) => {
       close(line.endsWith(':T') || line.startsWith('C') ? line : line + ':T')
@@ -380,7 +527,7 @@ export function drill(
         advance(ep.s.t + 2)
         unit('G1', 134)
         unit('G3', 179)
-        if (course === 'outage' && scenario.authority.joint) {
+        if (scenario.authority.joint) {
           // Clearing a trunk overload alone still leaves low voltage on the
           // long urban feeders. Let the hydro unit respond before regulating it.
           advance(ep.s.t + 2)
@@ -409,10 +556,12 @@ export function drill(
       case 'reserve':
         advance(40)
         acknowledge()
-        unit('G3', 168)
+        unit('G3', scenario.authority.joint ? 179 : 168)
+        if (scenario.authority.joint) unit('G1', 250)
         advance(85)
         acknowledge()
         advance(200)
+        if (scenario.authority.joint) unit('G2', 205)
         break
       case 'storm': {
         // The storm can hit either corridor pair, at different instants.

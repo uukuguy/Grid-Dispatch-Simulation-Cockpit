@@ -27,7 +27,8 @@ export function changed(f: Frame, prev: Frame) {
   }
   return false
 }
-export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
+export type MissionInput = Pick<Episode, 'scenario' | 'frames' | 's' | 'exam' | 'grid'>
+export function mission(ep: MissionInput, v = ep.s.v, ruleViolation = false) {
   if (ep.exam || ep.scenario.source === '教员编排' || ep.scenario.source === '自主编排') return undefined
   const { frames } = ep
   const f = frames[v]
@@ -59,6 +60,17 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     dispatched: Stamp | undefined,
     stable: Stamp | undefined
   const incident = rubric?.kind === 'incident' ? rubric : undefined
+  // A combined lesson has its own follow-up. The optional expert line trip is
+  // independent. Never send either event's time or location before it occurs.
+  const follow =
+    rubric?.kind === 'regional' && rubric.followUp
+      ? ep.scenario.events.filter(
+          (e) => e.block !== secondBlock && (e.type === 'trip' || e.type === 'derate')
+        )[1]
+      : undefined
+  let followStart: Stamp | undefined,
+    followAck: Stamp | undefined,
+    followMissed = false
   const dutyLimit =
     !incident && ep.scenario.training?.version === 'practice-tier-2' ? training.riskSeconds : undefined
   let riskBegan: Stamp | undefined, overBudget: Stamp | undefined
@@ -110,6 +122,17 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       firstAlarm = alarm?.id ?? ''
       firstDevice = disturbance.target
     }
+    if (follow && !followAck && !followMissed) {
+      if (!followStart && disturbance?.target === follow.target && s.t === follow.at)
+        followStart = stamp(frame)
+      if (followStart) {
+        const alarm = s.alarms.find(
+          (a) => a.origin === followStart!.v && a.id === follow.type + ':' + follow.target
+        )
+        if (alarm?.acked != null && alarm.acked - followStart.t <= training.response) followAck = stamp(frame)
+        else if (!alarm || s.t > followStart.t + training.response) followMissed = true
+      }
+    }
     if (extra) {
       if (!extraStart && disturbance && extra.at === s.t && extra.target === disturbance.target)
         extraStart = stamp(frame)
@@ -156,6 +179,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       }
     const line = sequence && frame.m.network.edges.find((e) => e.id === lineId)
     const live =
+      (!follow || !!followStart) &&
       (!extraStart || secondaryLive) &&
       (!transfer || response) &&
       (!sequence || (ordered === 2 && line && !line.unavailable && line.positions.every(Boolean)))
@@ -186,6 +210,16 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     !!overBudget ||
     (!!incident && exposure > incident.riskSeconds) ||
     (training.orders != null && used > training.orders)
+  const followUp =
+    followStart && follow
+      ? {
+          id: follow.target,
+          name: ep.grid.name(follow.target),
+          due: followStart.t + training.response,
+          confirmed: !!followAck,
+          missed: followMissed,
+        }
+      : undefined
   const aftershock =
     extraStart && extra
       ? {
@@ -205,6 +239,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     !invalid &&
     !ruleViolation &&
     !spent &&
+    (!follow || !!followAck) &&
     (!extra || (extraAck && secondaryLive)) &&
     ep.scenario.rules.length
   )
@@ -218,6 +253,9 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     if (!response && current && current.acked === null && !unresolved) {
       hint = '确认首个扰动告警 · 剩余 ' + Math.max(0, training.response - (f.s.t - first.t)) + ' 秒'
       focus = firstDevice
+    } else if (followUp && !followAck && !followMissed) {
+      hint = '确认后续扰动 · ' + followUp.name + ' · 剩余 ' + Math.max(0, followUp.due - f.s.t) + ' 秒'
+      focus = followUp.id
     } else if (aftershock && !aftershock.inService) {
       hint = aftershock.name + ' · 核查告警、闭锁与两端状态'
       focus = aftershock.id
@@ -247,6 +285,8 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
       focus = lineId
     } else if (!dispatched) {
       hint = '处置工况变化，核实调度操作效果'
+    } else if (follow && !followStart) {
+      hint = '本阶段处置完成，继续监视后续扰动'
     } else if (met) {
       hint = complete ? '本班已结束 · 查看练习成果' : '主网已复稳，继续监视至交班'
     } else if (stable) {
@@ -291,13 +331,26 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
           ? '风险累计不超过 ' + incident.riskSeconds + ' 秒，处置不超过 ' + incident.orders + ' 令。'
           : dutyLimit != null
             ? '整班风险累计不超过 ' + dutyLimit + ' 秒。'
-            : '') + '值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。',
+            : '') +
+        (follow ? '后续扰动也需在 ' + training.response + ' 秒内确认。' : '') +
+        '值守至到时，保有前两项成果，无求解或供电未知区间，且没有确认的教学违规。',
       done: full,
-      missed: invalid || ruleViolation || spent || extraMissed,
+      missed: invalid || ruleViolation || spent || extraMissed || followMissed,
       anchor: full ? stamp(f) : undefined,
     },
   ]
   const progress = milestones.finish(f, response, unresolved, dispatched, training.hold, full, complete)
+  if (follow) {
+    progress.list.splice(2, 0, {
+      id: 'follow-ack',
+      title: '后续扰动 ' + training.response + ' 秒内确认',
+      live: !!followAck,
+      missed: followMissed,
+      anchor: followAck,
+      reading: followUp?.name,
+    })
+    if (followAck) progress.reached++
+  }
   if (extra) {
     progress.list.splice(
       -3,
@@ -324,6 +377,7 @@ export function mission(ep: Episode, v = ep.s.v, ruleViolation = false) {
     version: dutyLimit != null ? 'practice-4' : challenge.version,
     dutyRisk: dutyLimit != null ? { exposure, limit: dutyLimit, exposed, riskBegan, overBudget } : undefined,
     training,
+    followUp,
     used,
     spent,
     aftershock,

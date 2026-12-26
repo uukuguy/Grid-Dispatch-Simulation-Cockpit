@@ -145,6 +145,12 @@ export function Milestones({ goal, seek }: { goal: Mission; seek?: (v: number) =
           </>
         )}
       </div>
+      {goal.followUp && (
+        <div className="riskRules">
+          后续扰动 · {goal.followUp.name} ·{' '}
+          {goal.followUp.confirmed ? '已确认' : goal.followUp.missed ? '未及时确认' : '待确认'}
+        </div>
+      )}
       {goal.dutyRisk && (
         <div className="riskRules">
           <b className={goal.dutyRisk.overBudget || goal.dutyRisk.exposed ? 'amber' : ''}>
@@ -220,6 +226,13 @@ export function TaskPrompt({ o, open }: { o: Live; open: (panel: Panel) => void 
   const goal = o.mission!
   const s = o.summary
   const risks = [
+    goal.followUp &&
+      !goal.followUp.confirmed &&
+      '后续扰动 · ' +
+        goal.followUp.name +
+        (goal.followUp.missed
+          ? ' · 已逾时'
+          : ' · 确认剩 ' + Math.max(0, goal.followUp.due - o.measuredAt) + ' 秒'),
     goal.dutyRisk &&
       (goal.dutyRisk.exposed || goal.dutyRisk.overBudget) &&
       (goal.dutyRisk.overBudget ? '风险超时 ' : '风险 ') +

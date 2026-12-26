@@ -133,7 +133,12 @@ export const courses = lessons.map(
         : model === 'union'
           ? ['union']
           : !rubric && (model === 'county' || model === 'harbor')
-            ? ['county', 'harbor', 'lab', ...(kind === '专属' || kind === '共训' ? ['union'] : [])]
+            ? [
+                'county',
+                'harbor',
+                'lab',
+                ...(kind === '专属' || kind === '共训' || kind === '进阶' ? ['union'] : []),
+              ]
             : [model, 'union'],
     title,
     area,
