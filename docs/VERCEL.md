@@ -21,7 +21,7 @@ GitHub 仓库已更名为 [uukuguy/Tidal-Grid](https://github.com/uukuguy/Tidal-
 
 首次访问根路径默认中文。地址中的 `lang=en`、`lang=zh`、`lang=zh-CN` 可指定显示语言。游戏仅把语言选择写入 `tide-language`，不改动班次、快照、指令或备份格式。离线文件的 GitHub 链接只有在点击时才访问外站。
 
-本次本地构建的离线单页为 24,686,946 B，运行 `sha256sum release/index.html` 应得 `340d0334104066b41a01b03c602fa4b4e86555ab08069ea13a6cb544af944805`。分包版 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 454,909 B。高清图沿用 28 个字节一致的 WebP 文件。校验方法见[双语验收记录](VALIDATION.md#双语增量验收)。
+本次本地构建的离线单页为 24,688,588 B，运行 `sha256sum release/index.html` 应得 `b3f4ec58bce9ebc2caba0bec71164378408944e914108164ada3971b033d02e8`。分包版 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 455,239 B。高清图沿用 28 个字节一致的 WebP 文件。校验方法见[双语验收记录](VALIDATION.md#双语增量验收)。
 
 ## 首版上线记录（双语更新前）
 

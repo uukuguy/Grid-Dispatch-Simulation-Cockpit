@@ -287,7 +287,7 @@
     padding-inline: 8px;
   }
 }
-@media (max-width: 540px) {
+@media (max-width: 540px), (max-width: 630px) and (max-height: 520px) {
   :root[lang='en'] .trainingModes button {
     padding-inline: 3px;
     min-width: 0;
@@ -298,12 +298,8 @@
   :root[lang='en'] .trainingModes button b {
     display: none;
   }
-  :root[lang='en'] .crisisCards button {
-    min-height: 96px;
-  }
-  :root[lang='en'] .crisisCards strong {
-    font-size: 14px;
-  }
+}
+@media (max-width: 540px) {
   :root[lang='en'] .crisisLimits svg {
     display: none;
   }
@@ -324,15 +320,110 @@
     gap: 4px;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 370px), (max-width: 540px) and (max-height: 520px) {
   :root[lang='en'] .trainingModes button svg {
     display: none;
   }
-  :root[lang='en'] .crisisCards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+}
+@media (max-width: 370px) {
   :root[lang='en'] .app .map .mapModes button {
     padding-inline: 4px;
+  }
+}
+
+/* In landscape the pinned briefing takes up part of the dialog. Size the
+   mission list against its actual remaining width in either orientation. */
+@media (max-width: 900px) {
+  .trainingCenter .centerScroll {
+    container: picker / inline-size;
+  }
+  .trainingCenter :is(.academy, .crisisLayout) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container picker (max-width: 490px) {
+  :root[lang='en'] .crisisCards button {
+    min-height: 96px;
+  }
+  :root[lang='en'] .crisisCards strong {
+    font-size: 14px;
+  }
+}
+@container picker (max-width: 435px) {
+  .emergency .crisisCards {
+    gap: 6px;
+  }
+  .emergency .crisisCards button > div:first-child {
+    font-size: 10px;
+    gap: 2px;
+  }
+  .emergency .crisisCards button > div:first-child b {
+    display: none;
+  }
+}
+@container picker (max-width: 330px) {
+  :root[lang='en'] .library .organization .nationalRoute {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 2px;
+  }
+  .library .courseGrid,
+  :root[lang='en'] .emergency .crisisCards,
+  :root[lang='en'] .library .deskGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .library .centerScroll .curriculum .course {
+    gap: 4px;
+    padding: 7px;
+    overflow-wrap: anywhere;
+  }
+  :root[lang='en'] .academyOptions .radioSet button {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .emergency .centerScroll .crisisBrief {
+    padding: 10px;
+  }
+  .emergency .crisisRadio {
+    padding: 0;
+    flex-wrap: wrap;
+  }
+  .emergency .crisisCards button {
+    padding: 6px;
+  }
+  .emergency .crisisSeed {
+    flex-wrap: wrap;
+  }
+  .emergency .crisisSeed input {
+    min-width: 0;
+    flex-basis: 105px;
+  }
+}
+@container picker (max-width: 260px) {
+  .library .centerScroll .organization .nationalRoute {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+  .emergency .crisisCards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .library .organization .substation,
+  .curriculum .between {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .tierSelect button span,
+  .library .substation button svg {
+    display: none;
+  }
+  .library .subjectSwitch button {
+    font-size: 11px;
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  .library .curriculum .courseGrid {
+    grid-template-columns: 1fr;
   }
 }
 

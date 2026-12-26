@@ -1,4 +1,4 @@
-"""Check pre-launch previews and the task tree, including very short touch screens."""
+"""Check mission previews on touch screens. Set TRIAL_LANGUAGE=en for the English run."""
 
 import os
 import sys
@@ -14,6 +14,7 @@ sizes = [
     (360, 640),
     (390, 844),
     (430, 932),
+    (500, 320),
     (568, 320),
     (667, 375),
     (844, 390),
@@ -24,6 +25,24 @@ sizes = [
     (1440, 900),
 ]
 errors = []
+english = os.getenv("TRIAL_LANGUAGE") == "en"
+
+
+def copy_for_language(zh, en):
+    return en if english else zh
+
+
+def check_language(panel):
+    if english:
+        # Look at the actual text and accessible descriptions, including composite labels.
+        untranslated = panel.evaluate(r"""root => [root, ...root.querySelectorAll('*')].flatMap(el => {
+          if (el.closest('[translate=no],[hidden]')) return []
+          const copy = [...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent)
+          for (const name of ['aria-label','alt','title']) copy.push(el.getAttribute(name))
+          return copy.filter(v=>v && /\p{Script=Han}/u.test(v))
+        })""")
+        assert not untranslated, untranslated[:4]
+
 
 # A visible locator can still be under a sticky footer or clipped by its scroller.
 bounds = """async () => {
@@ -41,7 +60,20 @@ bounds = """async () => {
      if(!e.contains(hit)) {problems.push([e.className||e.tagName,Math.round(r.top),Math.round(r.bottom),hit?.className]);break}
    }
  }
- for(const e of [dialog,...visible('.centerScroll,.taskBrief,.briefStages,.quickList')]){
+ const heading = dialog.querySelector('.modalHead h2')?.getBoundingClientRect()
+ const modes = dialog.querySelector('.trainingModes')?.getBoundingClientRect()
+ if (heading && modes && heading.right>modes.left && heading.bottom>modes.top && modes.bottom>heading.top)
+   problems.push(['training title hidden by navigation'])
+ // Hover zooms the card artwork deliberately. Only the labels have to stay inside the card.
+ for(const card of visible('.crisisCards button')){
+   const box=card.getBoundingClientRect()
+   for(const label of card.querySelectorAll('span,small,strong')){
+     const r=label.getBoundingClientRect()
+     if(r.width && (r.left < box.left-1 || r.right > box.right+1))
+       problems.push([card.dataset.incident,'clipped',label.innerText])
+   }
+ }
+ for(const e of [dialog,...visible('.centerScroll,.taskBrief,.briefStages,.quickList,.nationalRoute,.organization .desk,.trainingModes')]){
    if(e.scrollWidth > e.clientWidth+2) problems.push([e.className,'horizontal overflow',e.scrollWidth,e.clientWidth])
  }
  return problems
@@ -62,8 +94,8 @@ with sync_playwright() as pw:
         )
         ctx.set_offline(True)
 
-    def tap(label):
-        page.get_by_role("button", name=label, exact=True).first.tap()
+    def tap(zh, en):
+        page.get_by_role("button", name=copy_for_language(zh, en), exact=True).first.tap()
 
     def inspect(name, shot=True):
         problems = page.evaluate(bounds)
@@ -81,11 +113,13 @@ with sync_playwright() as pw:
         card.tap()
         brief = page.locator(".taskBrief:visible")
         expect(brief).to_have_attribute("data-preview", identifier)
-        expect(brief.locator("header b")).to_have_text("任务简介")
+        check_language(brief)
+        check_language(card)
+        expect(brief.locator("header b")).to_have_text(copy_for_language("任务简介", "Mission brief"))
         title = brief.locator("h3").inner_text()
         assert title in card.inner_text()
         assert len(brief.locator("p").inner_text()) > 8
-        expect(brief.locator(".stageLink")).to_contain_text("阶段目标")
+        expect(brief.locator(".stageLink")).to_contain_text(copy_for_language("阶段目标", "Objectives"))
         assert len(brief.locator(".goalHighlights").inner_text()) > 2
         if attribute == "data-course":
             assert len(card.locator(".courseGoal").inner_text()) > 4
@@ -100,8 +134,11 @@ with sync_playwright() as pw:
         expect(sheet.locator("h2")).to_have_text(title)
         expect(sheet.locator(".guideStar")).to_have_count(3)
         items = sheet.locator(".guideSteps li span").all_inner_texts()
-        assert len(items) >= 6 and items[-1] == "满足全部条件交班"
-        assert items[-2].startswith("连续复稳")
+        check_language(sheet)
+        assert len(items) >= 6 and items[-1] == copy_for_language(
+            "满足全部条件交班", "Meet all handover criteria"
+        )
+        assert items[-2].startswith(copy_for_language("连续复稳", "Stable for"))
         if shot:
             page.screenshot(path=out / (shot + ".png"))
         for el in (sheet, sheet.locator(".guideColumns"), sheet.locator(".guideSteps")):
@@ -113,14 +150,17 @@ with sync_playwright() as pw:
             )
         expect(sheet.locator(".primary")).to_be_in_viewport()
         if not keep:
-            sheet.get_by_role("button", name="返回选择").tap()
+            sheet.get_by_role("button", name=copy_for_language("返回选择", "Back to selection")).tap()
             expect(page.locator(".briefStages:visible")).to_be_focused()
         return items
 
     try:
         page.goto(target, wait_until="commit")
         expect(page.locator(".province")).to_have_count(8)
-        tap("演练中心")
+        if english:
+            page.locator(".topbar .languageSwitch").tap()
+            expect(page.locator("html")).to_have_attribute("lang", "en")
+        tap("演练中心", "Training")
         seen = set()
         for desk in [
             "union",
@@ -140,9 +180,9 @@ with sync_playwright() as pw:
             groups = page.locator(".subjectSwitch button").all()
             if groups:
                 assert [button.inner_text().splitlines()[0].split(" ")[0] for button in groups] == [
-                    "本省专属",
-                    "八省共训",
-                    "综合处置",
+                    copy_for_language("本省专属", "Local"),
+                    copy_for_language("八省共训", "Shared"),
+                    copy_for_language("综合处置", "Combined"),
                 ]
             for idx, group in enumerate(groups or [None]):
                 if group:
@@ -156,50 +196,50 @@ with sync_playwright() as pw:
                     goals()
         assert len(seen) == 93
         print("Checked", len(seen), "desk missions", flush=True)
-        tap("应急挑战")
+        tap("应急挑战", "Emergencies")
         for card in page.locator(".crisisCards button").all():
             inspect(select(card, "data-incident"), False)
             goals()
         expect(page.locator(".crisisCards button")).to_have_count(9)
         print("Checked nine emergency previews", flush=True)
-        tap("席位任务")
-        tap("雪原省调")
+        tap("席位任务", "Desk missions")
+        tap("雪原省调", "Snowfield desk")
         page.locator('.subjectSwitch [data-kind="进阶"]').tap()
         select(page.locator('[data-course="whiteout"]'), "data-course")
-        tap("南屿省调")
+        tap("南屿省调", "Nanyu desk")
         expect(page.locator(".course.pick")).to_have_attribute("data-course", "lifeline")
-        tap("雪原省调")
+        tap("雪原省调", "Snowfield desk")
         solo = goals("solo")
-        tap("极限")
+        tap("极限", "Expert")
         expert = goals("expert")
         assert len(expert) == len(solo) + 2 and expert[-2] != solo[-2]
         page.locator(".academyOptions .radioSet button").last.tap()
         joint = goals("joint")
         assert joint != expert and len(joint) == len(expert)
-        tap("标准")
+        tap("标准", "Standard")
         page.locator(".academyOptions .radioSet button").first.tap()
         for w, h in sizes:
             size(w, h)
             select(page.locator('[data-course="whiteout"]'), "data-course")
             inspect(f"snow-{w}x{h}")
             assert goals(f"steps-{w}x{h}") == solo
-            tap("应急挑战")
+            tap("应急挑战", "Emergencies")
             select(page.locator('[data-incident="alert-union"]'), "data-incident")
             inspect(f"incident-{w}x{h}", w in [390, 1280])
             goals(f"incident-guide-{w}x{h}" if w == 390 else "")
-            tap("席位任务")
+            tap("席位任务", "Desk missions")
         size(390, 844)
         assert goals(keep=True) == solo
         page.locator("dialog.stageGuide .primary").tap()
-        expect(page.locator(".missionMain h2")).to_have_text("白障封关")
-        tap("任务简报")
+        expect(page.locator(".missionMain h2")).to_have_text(copy_for_language("白障封关", "Whiteout"))
+        tap("任务简报", "Briefing")
         expect(page.locator(".objectives li")).to_have_count(len(solo))
         assert (
             page.locator(".objectives li>span").evaluate_all("els=>els.map(e=>e.firstChild.textContent)")
             == solo
         )
-        tap("关闭")
-        tap("切换任务")
+        tap("关闭", "Close")
+        tap("切换任务", "Change mission")
         for w, h in sizes:
             size(w, h)
             page.locator("[data-lesson=mirror]").tap()
