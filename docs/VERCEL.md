@@ -23,6 +23,16 @@ GitHub 仓库已更名为 [uukuguy/Tidal-Grid](https://github.com/uukuguy/Tidal-
 
 本次本地构建的离线单页为 24,688,588 B，运行 `sha256sum release/index.html` 应得 `b3f4ec58bce9ebc2caba0bec71164378408944e914108164ada3971b033d02e8`。分包版 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 455,239 B。高清图沿用 28 个字节一致的 WebP 文件。校验方法见[双语验收记录](VALIDATION.md#双语增量验收)。
 
+### 双语版上线记录
+
+2026-12-26 从 [`8c615fc`](https://github.com/uukuguy/Tidal-Grid/commit/8c615fc81d2752a6417c030b9f28f0334da78fc5) 构建并切换原试玩域名。[匿名 Chromium 验收记录](validation/bilingual-browser.json)列出 42 个与本地构建逐字节匹配的文件。另用独立浏览器档案打开中文、英文和英文应急入口，检查语言偏好、雪原阶段目标和 GitHub 链接。
+
+本次冷启动含国调高清图在内共 10 个响应体，按 `encodedBodySize` 合计 1,473,867 B。首帧绘制用时 0.91 秒，单步键在 4.09 秒时可用，高清地形在 5.02 秒时就绪。关闭页面后重访，9 个静态资源命中浏览器缓存。这是一台云端设备的一次观测，实际体验取决于网络和设备。
+
+在切换窄屏修复版本前，独立测试档案保存了国调和云港两局。切换后重开同一浏览器，云港时钟仍为 19:30:45，方案 B 仍含 238 MW 草案。核对两次导出的班次、最近进度指针和各席位数据，切换语言后再次导出，三份业务数据一致。测试全程使用合成数据。
+
+在原站用两种界面语言分别复核 19 种触控视口，国调总览和 5 万母线全网图的地图控件均可点击。390 × 844 模拟触屏下，在全网图上打开演练中心，静置 61.1 秒采集的 46 张画面逐像素相同。应急挑战、故障编排、阶段目标和调度指令也通过了静置与窗口切换检查。
+
 ## 首版上线记录（双语更新前）
 
 [应急挑战直达](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency)会打开选题窗，保留原有演练，随后从地址栏移除打开面板的参数。取消选题可回原局。
@@ -72,6 +82,7 @@ GitHub 仓库已更名为 [uukuguy/Tidal-Grid](https://github.com/uukuguy/Tidal-
 
 ```sh
 .venv/bin/python scripts/published_test.py https://grid-dispatch-simulation-cockpit.vercel.app/ --match dist-vercel
+.venv/bin/python scripts/language_test.py https://grid-dispatch-simulation-cockpit.vercel.app/
 DIALOG_HOLD_SECONDS=60 .venv/bin/python scripts/dialog_test.py https://grid-dispatch-simulation-cockpit.vercel.app/
 ```
 
