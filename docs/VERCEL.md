@@ -15,7 +15,15 @@ GitHub 仓库已更名为 [uukuguy/Tidal-Grid](https://github.com/uukuguy/Tidal-
 
 浏览器按来源隔离数据。试玩版在 IndexedDB 的 `tide-training-v1` 保存班次与回放，在 localStorage 的 `tide-file` 及其班次键下保存当前进度指针和方案草案。仓库改名无需更改这些键。正式版上线前应在独立环境验证试玩版 JSON 备份的导入和去重，跨域跳转无法自动带走存档。
 
-## 核对线上版本
+## 双语试玩版
+
+[中文调度席](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=zh) · [English](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=en) · [英文应急挑战](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=en&view=emergency)
+
+首次访问根路径默认中文。地址中的 `lang=en`、`lang=zh`、`lang=zh-CN` 可指定显示语言。游戏仅把语言选择写入 `tide-language`，不改动班次、快照、指令或备份格式。离线文件的 GitHub 链接只有在点击时才访问外站。
+
+本次本地构建的离线单页为 24,686,946 B，运行 `sha256sum release/index.html` 应得 `340d0334104066b41a01b03c602fa4b4e86555ab08069ea13a6cb544af944805`。分包版 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 454,909 B。高清图沿用 28 个字节一致的 WebP 文件。校验方法见[双语验收记录](VALIDATION.md#双语增量验收)。
+
+## 首版上线记录（双语更新前）
 
 [应急挑战直达](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency)会打开选题窗，保留原有演练，随后从地址栏移除打开面板的参数。取消选题可回原局。
 
@@ -23,9 +31,9 @@ GitHub 仓库已更名为 [uukuguy/Tidal-Grid](https://github.com/uukuguy/Tidal-
 
 [匿名浏览器实测](validation/public-browser.json)在新建的 Chromium 配置中，首班含国调高清图共 10 个响应，按 `encodedBodySize` 统计为 1,405,861 B，比原站整包 17,717,918 B 少 92.1%。同一配置关页后再访问，9 个静态资源的 `transferSize` 为 0，HTML 重新验证。记录含当次浏览器计时，受网络和本机并发计算影响。
 
-离线下载的 SHA-256 为 `77579d6d078e895d95827c7ced4da24e1b304a53fad1f74db291d21af9c62dd0`。在仓库根目录执行 `sha256sum release/index.html` 可核对文件。
+该历史版本离线下载的 SHA-256 为 `77579d6d078e895d95827c7ced4da24e1b304a53fad1f74db291d21af9c62dd0`。在仓库根目录执行 `sha256sum release/index.html` 可核对文件。
 
-核对版本可查看 HTML 引用的 `index-DnOGGBMw.js` 和 `style-DG0BO1cm.css`。Worker 为 `local.worker-PUKJdr9J.js`。后续版本的文件名会改变。Git 推送是否自动发布取决于项目的 Git 集成和生产分支设置。
+该历史版本的 HTML 引用了 `index-DnOGGBMw.js` 和 `style-DG0BO1cm.css`。Worker 为 `local.worker-PUKJdr9J.js`。后续版本的文件名会改变。Git 推送是否自动发布取决于项目的 Git 集成和生产分支设置。
 
 [演练中心顶部](images/challenge-entry.webp)有席位任务、应急挑战和故障编排。打开[应急挑战](images/challenges.webp)能看到 9 个独立场景。公开地址的 1440 像素视口核对了 5 万母线、回到原局、云港阶段目标与存档导出。1280 和 390 像素视口从简介接管「极夜山口」，核对了雪原地图。左下角的切换仅列当前席位。长期开着页面时可先暂停并等待存档，再强制刷新。保留站点存储。
 

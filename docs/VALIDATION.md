@@ -4,6 +4,21 @@
 
 本记录使用合成输入。数据文件保留每次试验的对象、条件、统计量或逐项结果。命令在仓库根目录执行，输出放入 `var/`，便于与已提交样例比较。时延、墙钟和命令 ID 不要求逐位相同。
 
+## 双语增量验收
+
+2026-12-26 在 `npm run build` 和 `npm run build:vercel` 两条路径验证中英文切换。`npm test` 通过 185 项。校验 102 个任务的英文文案、11 个模型中的设备别名和 1,836 组开局预览。翻译后阶段目标、星级要求的数值均与引擎输出一致。
+
+[浏览器脚本](../scripts/language_test.py)从新建配置起步，核对 GitHub 链接目标、安全属性和启动时无 GitHub 请求。在国调 Canvas、雪原阶段目标、振荡回放、A/B 方案对比、核令、存档和报告中切换语言。断言 5 万母线图标签重绘、回放时刻不变、方案曲线路径不变、档案业务内容不变，玩家填写的中文理由仍按原文显示。已验证 Chromium 静态版与断网单页，以及 Firefox 直接打开本地文件。[旧档升级](../scripts/upgrade_test.py)另在同一来源切换历史版与新版，核对草案、星级、视角、历史回放、分支与重复导入。
+
+```sh
+npm run preview:vercel -- --host 127.0.0.1 --port 4173 --strictPort
+# 在另一终端从仓库根目录运行
+.venv/bin/python scripts/language_test.py http://127.0.0.1:4173/
+.venv/bin/python scripts/language_test.py offline
+BROWSER=firefox .venv/bin/python scripts/language_test.py file
+TRIAL_LANGUAGE=en .venv/bin/python scripts/mobile_map_test.py http://127.0.0.1:4173/
+```
+
 ## 从启动到回放
 
 2026-12-25 至 26 日在 Linux、Node.js 24.22.3、Python 3.12、Chromium 与 Firefox 上执行。`npm run build`、`npm run build:vercel` 均通过，`npm test` 182 项通过，跳过 0 项。`npm run import -- demo lab` 导入 9 母线、12 交流支路快照，初始有功平衡残差绝对值低于 1e-9 MW。
