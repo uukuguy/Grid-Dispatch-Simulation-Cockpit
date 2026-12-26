@@ -28,7 +28,10 @@ export function changed(f: Frame, prev: Frame) {
   return false
 }
 export type MissionInput = Pick<Episode, 'scenario' | 'frames' | 's' | 'exam' | 'grid'>
-export function mission(ep: MissionInput, v = ep.s.v, ruleViolation = false) {
+type Violation = Stamp & { rule: { id: string; title: string } }
+
+export function mission(ep: MissionInput, v = ep.s.v, violation?: Violation) {
+  const ruleViolation = !!violation
   if (ep.exam || ep.scenario.source === '教员编排' || ep.scenario.source === '自主编排') return undefined
   const { frames } = ep
   const f = frames[v]
@@ -74,6 +77,9 @@ export function mission(ep: MissionInput, v = ep.s.v, ruleViolation = false) {
   const dutyLimit =
     !incident && ep.scenario.training?.version === 'practice-tier-2' ? training.riskSeconds : undefined
   let riskBegan: Stamp | undefined, overBudget: Stamp | undefined
+  let riskExceeded: Stamp | undefined, ordersExceeded: Stamp | undefined
+  let missedFirst: Stamp | undefined, missedFollow: Stamp | undefined, missedRepeat: Stamp | undefined
+  let interrupted: Stamp | undefined, unknown: Stamp | undefined
   const hazard = (frame: Frame) => {
     const m = frame.m.summary
     return !!(
@@ -115,6 +121,8 @@ export function mission(ep: MissionInput, v = ep.s.v, ruleViolation = false) {
         receipt.command.intent.kind !== 'ack'
       )
         used++
+    if (incident && exposure > incident.riskSeconds && !riskExceeded) riskExceeded = stamp(frame)
+    if (training.orders != null && used > training.orders && !ordersExceeded) ordersExceeded = stamp(frame)
     const disturbance = frame.log.find((l) => l.kind === 'disturbance')
     if (!first && disturbance) {
       first = stamp(frame)
@@ -148,7 +156,12 @@ export function mission(ep: MissionInput, v = ep.s.v, ruleViolation = false) {
         if (secondaryLive && !restored) restored = stamp(frame)
       }
     }
-    if (!m.valid || m.unknown > 0 || m.unverified) invalid = true
+    if (followMissed && !missedFollow) missedFollow = stamp(frame)
+    if (extraMissed && !missedRepeat) missedRepeat = stamp(frame)
+    if (!m.valid || m.unknown > 0 || m.unverified) {
+      invalid = true
+      unknown ??= stamp(frame)
+    }
     if (!dispatched && (first || isLoad) && changed(frame, frames[j - 1])) dispatched = stamp(frame)
     if (!first) continue
     const gain = task?.delta(frame) ?? 0
@@ -166,6 +179,7 @@ export function mission(ep: MissionInput, v = ep.s.v, ruleViolation = false) {
         response = stamp(frame)
       else if (!transfer && !pair && !isLoad && (!a || s.t > first.t + training.response)) unresolved = true
     }
+    if (unresolved && !missedFirst) missedFirst = stamp(frame)
     if (sequence)
       for (const log of frame.log) {
         const receipt = log.receipt
@@ -198,8 +212,10 @@ export function mission(ep: MissionInput, v = ep.s.v, ruleViolation = false) {
     const safe = withinLimits && !Object.values(s.physical.missing).some(Boolean)
     const targetMissed = task && !task.met(frame)
     if (incident) exposed = !withinLimits || !!targetMissed
-    if (!dispatched || !live || !safe || s.pending.length || targetMissed) stable = undefined
-    else if (!stable) stable = stamp(frame)
+    if (!dispatched || !live || !safe || s.pending.length || targetMissed) {
+      if (stable) interrupted = stamp(frame)
+      stable = undefined
+    } else if (!stable) stable = stamp(frame)
     if (dispatched) milestones.verify(frame, ordered, safe, !!stable && s.t - stable.t >= training.hold)
   }
   const m = f.m.summary
@@ -376,6 +392,29 @@ export function mission(ep: MissionInput, v = ep.s.v, ruleViolation = false) {
   return {
     version: dutyLimit != null ? 'practice-4' : challenge.version,
     dutyRisk: dutyLimit != null ? { exposure, limit: dutyLimit, exposed, riskBegan, overBudget } : undefined,
+    // Evidence for the player, derived from this frame prefix. Never persisted
+    // in an episode or used to award a star.
+    handover: {
+      elapsed: f.s.t,
+      duration: ep.scenario.config.duration,
+      early: f.s.phase === 'finished',
+      pending: f.s.pending.length,
+      holding: !!stable,
+      interrupted,
+      missedFirst: response ? undefined : missedFirst,
+      missedFollow,
+      missedRepeat,
+      riskExceeded: overBudget ?? riskExceeded,
+      ordersExceeded,
+      unknown,
+      violation: violation && {
+        t: violation.t,
+        v: violation.v,
+        id: violation.rule.id,
+        title: violation.rule.title,
+      },
+      noRules: !ep.scenario.rules.length,
+    },
     training,
     followUp,
     used,

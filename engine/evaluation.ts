@@ -34,7 +34,12 @@ export type Review = {
   at: string
   reason: string
 }
-export function findings(ep: Episode) {
+// A live/replay check must never peek at a later acknowledgement or at the
+// eventual end of the shift. A command can still be issued on the deadline.
+export function findings(ep: Episode, asOf?: number) {
+  const frames = asOf == null ? ep.frames : ep.frames.slice(0, asOf + 1)
+  const current = frames[frames.length - 1]
+  const reviewing = asOf == null || ['finished', 'truncated'].includes(current.s.phase)
   const list: Finding[] = []
   for (const rule of ep.scenario.rules) {
     const before = list.length
@@ -50,9 +55,9 @@ export function findings(ep: Episode) {
         attempt: !!a && a.status !== 'executed',
       })
     }
-    if (rule.condition === 'manual') add(ep.current, '无法判定', '未采集口头复诵，需人工复核')
-    for (const [n, f] of ep.frames.entries()) {
-      const prev = ep.frames[n - 1]
+    if (rule.condition === 'manual') add(current, '无法判定', '未采集口头复诵，需人工复核')
+    for (const [n, f] of frames.entries()) {
+      const prev = frames[n - 1]
       for (const l of f.log) {
         if (
           rule.condition === 'ack' &&
@@ -63,17 +68,23 @@ export function findings(ep: Episode) {
           const due = l.t + (rule.seconds ?? 60)
           let ack: number | null = null,
             ref: Receipt | undefined
-          for (let j = n + 1; j < ep.frames.length; j++) {
-            const a = ep.frames[j].s.alarms.find((a) => a.id === 'trip:' + l.target && a.origin === n)
+          for (let j = n + 1; j < frames.length; j++) {
+            const a = frames[j].s.alarms.find((a) => a.id === 'trip:' + l.target && a.origin === n)
             if (!a) break
             if (a.acked !== null) {
               ack = a.acked
-              ref = ep.frames[j].log.find((x) => x.receipt)?.receipt
+              ref = frames[j].log.find((x) => x.receipt)?.receipt
               break
             }
           }
           const verdict =
-            ack !== null ? (ack <= due ? '符合' : '不符合') : ep.s.t < due ? '无法判定' : '不符合'
+            ack !== null
+              ? ack <= due
+                ? '符合'
+                : '不符合'
+              : current.s.t < due || (!reviewing && current.s.t === due)
+                ? '无法判定'
+                : '不符合'
           add(
             f,
             verdict,
@@ -111,7 +122,7 @@ export function findings(ep: Episode) {
         }
       }
     }
-    if (list.length === before) add(ep.current, '不适用', '本次演练未触发该条款')
+    if (list.length === before) add(current, '不适用', '本次演练未触发该条款')
   }
   return list
 }
@@ -326,7 +337,7 @@ export function evaluate(ep: Episode, reviews: Review[] = []) {
           ? '部分可评价'
           : '可评价',
     scores,
-    mission: mission(ep, ep.s.v, !!violations.length),
+    mission: mission(ep, ep.s.v, violations[0]),
     coverage,
     notAssessed,
     conditions,

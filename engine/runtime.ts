@@ -102,7 +102,7 @@ export function listing(room: Room): Listing {
         ? mission(
             ep,
             ep.s.v,
-            findings(ep).some((f) => f.verdict === '不符合')
+            findings(ep).find((f) => f.verdict === '不符合')
           )?.stars
         : undefined,
   }
@@ -127,11 +127,11 @@ export type Trends = ReturnType<typeof trend>
 export type Live = Observation & { trends: Trends; mission?: Mission }
 function observe(e: Episode, v = e.s.v): Live {
   const obs = e.observe(v)
-  const final = !e.exam && e.end && obs.meterVersion === e.s.v
+  const violation = e.exam ? undefined : findings(e, obs.meterVersion).find((f) => f.verdict === '不符合')
   return {
     ...obs,
     trends: trend(e, obs.meterVersion),
-    mission: mission(e, obs.meterVersion, final && findings(e).some((f) => f.verdict === '不符合')),
+    mission: mission(e, obs.meterVersion, violation),
   }
 }
 export class Runtime {
