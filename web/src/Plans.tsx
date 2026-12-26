@@ -337,7 +337,12 @@ export function PlanBoard({ o, plans: p, busy, open, select, study }: Props & { 
                   : '可拟两套方案，比较供电与过载'}
           </span>
         )}
-        <button className="study" disabled={!steps.length || !o.canStudy || busy} onClick={study}>
+        <button
+          className="study"
+          title="推演"
+          disabled={!steps.length || !o.canStudy || busy}
+          onClick={study}
+        >
           <Play />
           推演 <small>{Math.min(30, o.duration - o.t)}s</small>
         </button>

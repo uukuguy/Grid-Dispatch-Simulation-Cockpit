@@ -59,6 +59,27 @@
       <div id="bootStatus" role="status">正在载入调度台</div>
       <a href="">重新载入</a>
     </div>
+    <script>
+      // Resolve language before the solver and the main stylesheet arrive.
+      ;(() => {
+        const requested = new URL(location.href).searchParams.get('lang')
+        let language = requested === 'en' ? 'en' : ['zh', 'zh-CN'].includes(requested) ? 'zh-CN' : ''
+        try {
+          if (language) localStorage.setItem('tide-language', language)
+          else language = localStorage.getItem('tide-language')
+        } catch {
+          // The offline file can still run with storage disabled.
+        }
+        if (language !== 'en') return
+        document.documentElement.lang = 'en'
+        document.title = 'Tidal Grid · Public Beta · Power Grid Dispatch Simulator'
+        document.querySelector('.bootTitle').firstChild.nodeValue = 'Tidal Grid'
+        document.querySelector('.bootTitle span').textContent = 'Beta'
+        document.querySelector('.bootSubtitle').textContent = 'POWER DISPATCH'
+        document.getElementById('bootStatus').textContent = 'Loading the dispatch desk'
+        document.querySelector('#appBoot a').textContent = 'Reload'
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

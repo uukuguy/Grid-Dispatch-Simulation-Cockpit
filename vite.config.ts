@@ -76,7 +76,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     plugins: [
-      react(),
+      react({ jsxImportSource: '#display' }),
       {
         name: 'tidal-public-briefings',
         resolveId(id) {

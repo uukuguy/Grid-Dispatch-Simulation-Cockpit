@@ -1,0 +1,369 @@
+/* The public repository is an ordinary link, never a startup request. */
+.repoLink,
+.languageSwitch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 7px;
+  color: #bbd0dd;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.languageSwitch {
+  padding-inline: 8px;
+  border: 1px solid #395066;
+  background: #0e1b29;
+  white-space: nowrap;
+}
+.repoLink svg,
+.languageSwitch svg {
+  width: 17px;
+  height: 17px;
+}
+.topbar .repoLink span {
+  display: none;
+}
+@media (min-width: 1500px) {
+  .topbar .repoLink {
+    padding-inline: 9px;
+    margin-right: 4px;
+  }
+  .topbar .repoLink span {
+    display: inline;
+  }
+}
+.repoLink.full {
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--mint);
+  font: 600 15px var(--num);
+}
+.repoLink:hover,
+.languageSwitch:hover {
+  color: var(--mint);
+  background: #213847;
+}
+.repoLink:focus-visible,
+.languageSwitch:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.modalHead > .languageSwitch {
+  margin-left: auto;
+  margin-right: 10px;
+}
+.trainingCenter .modalHead .languageSwitch {
+  margin-inline: 0;
+}
+:root[lang='en'] .brand b {
+  font: italic 700 24px/1 var(--cond);
+  letter-spacing: 0;
+}
+:root[lang='en'] .brand small {
+  letter-spacing: 2.4px;
+}
+:root[lang='en'] .brand .trialMark {
+  text-transform: uppercase;
+}
+:root[lang='en'] .topbar .gridIdentity {
+  min-width: 0;
+}
+:root[lang='en'] .topbar nav {
+  gap: clamp(8px, 1.3vw, 23px);
+}
+:root[lang='en'] .topbar nav button {
+  white-space: nowrap;
+}
+:root[lang='en'] .mapModes.nationalDensity span {
+  margin-left: 3px;
+}
+@media (max-width: 720px) {
+  :root[lang='en'] .newShift .chosenTask small::before {
+    content: 'New shift · ';
+  }
+}
+@media (max-width: 1430px) {
+  .topbar {
+    gap: 12px;
+    padding-inline: 14px;
+  }
+  .topbar .gridIdentity {
+    max-width: 170px;
+    min-width: 0;
+  }
+  .topbar .topControls {
+    gap: 2px;
+  }
+}
+@media (max-width: 1260px) {
+  .topbar .languageSwitch svg,
+  .topbar .liveState span {
+    display: none;
+  }
+  .topbar .topControls .liveState {
+    margin-right: 0;
+    padding-right: 5px;
+  }
+}
+@media (max-width: 1080px) {
+  .topbar .gridIdentity {
+    display: none;
+  }
+  .topbar .topControls .liveState {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  :root[lang='en'] .topbar nav {
+    gap: 5px;
+  }
+  .topbar {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .languageSwitch {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .topbar .repoLink,
+  .topbar .languageSwitch {
+    min-width: 29px;
+    height: 29px;
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .topbar .brand {
+    flex-shrink: 0;
+  }
+  :root[lang='en'] .topbar .brand b {
+    font-size: 17px;
+  }
+  .modalHead > .languageSwitch {
+    min-width: 31px;
+    height: 30px;
+    padding-inline: 5px;
+  }
+  .modalHead > .languageSwitch svg {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .topbar {
+    gap: 3px;
+    padding-inline: 6px;
+  }
+  :root[lang='en'] .topbar nav {
+    gap: 3px;
+  }
+  .topbar .localOperator {
+    display: none;
+  }
+  .topbar .topControls {
+    gap: 1px;
+  }
+  .topbar .topControls > .languageSwitch + .iconBtn {
+    display: none;
+  }
+  :root[lang='en'] .topbar .brand b {
+    font-size: 16px;
+  }
+  :root[lang='en'] .topbar .brand .trialMark {
+    font-size: 9px;
+  }
+  .topbar .brand svg {
+    width: 24px;
+  }
+  .topbar .brand {
+    gap: 3px;
+  }
+}
+@media (max-width: 400px) {
+  .topbar .brand svg {
+    display: none;
+  }
+  .topbar nav .waveNav {
+    font-size: 0;
+    gap: 0;
+  }
+  .topbar nav .waveNav svg {
+    display: block;
+    width: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .topbar nav button {
+    font-size: 11px;
+  }
+  :root[lang='en'] .topbar nav {
+    gap: 1px;
+  }
+  .topbar .brand b {
+    font-size: 15px;
+  }
+}
+@media print {
+  .repoLink,
+  .languageSwitch {
+    display: none;
+  }
+}
+
+/* Let longer labels breathe without hiding a map mode or a fault card. */
+:root[lang='en'] .crisisCards strong {
+  letter-spacing: 0;
+  white-space: normal;
+  line-height: 1.08;
+}
+:root[lang='en'] .crisisCards button > div {
+  min-width: 0;
+}
+:root[lang='en'] .crisisCards small {
+  white-space: normal;
+}
+:root[lang='en'] .crisisCards button > div:first-child {
+  white-space: normal;
+}
+:root[lang='en'] .crisisLimits > div {
+  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+:root[lang='en'] .crisisLimits small {
+  padding: 0;
+}
+:root[lang='en'] .crisisLimits b {
+  grid-column: 1/-1;
+}
+:root[lang='en'] .provinceActions {
+  gap: 6px;
+}
+:root[lang='en'] .provinceActions button {
+  min-width: 0;
+  padding-inline: 7px;
+}
+:root[lang='en'] .provinceActions strong {
+  white-space: normal;
+}
+:root[lang='en'] .controlDeck .missionTitle > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[lang='en'] .controlDeck .missionTitle > button {
+  flex: none;
+}
+:root[lang='en'] .controlDeck .missionTitle {
+  column-gap: 6px;
+}
+:root[lang='en'] .controlDeck .missionTitle svg {
+  flex-shrink: 0;
+}
+@media (max-width: 1499px) {
+  :root[lang='en'] .map .weather {
+    display: none;
+  }
+}
+:root[lang='en'] .waveScope label select {
+  max-width: 210px;
+}
+@media (max-width: 500px) {
+  :root[lang='en'] .waves .modalHead h2 {
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  :root[lang='en'] .waves .eyebrow {
+    letter-spacing: 1px;
+  }
+}
+@media (max-width: 1020px) {
+  :root[lang='en'] .trainingModes button {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 540px) {
+  :root[lang='en'] .trainingModes button {
+    padding-inline: 3px;
+    min-width: 0;
+    font-size: 12px;
+    gap: 3px;
+    flex: 1 1 auto;
+  }
+  :root[lang='en'] .trainingModes button b {
+    display: none;
+  }
+  :root[lang='en'] .crisisCards button {
+    min-height: 96px;
+  }
+  :root[lang='en'] .crisisCards strong {
+    font-size: 14px;
+  }
+  :root[lang='en'] .crisisLimits svg {
+    display: none;
+  }
+  :root[lang='en'] .crisisLimits small {
+    font-size: 11px;
+  }
+  :root[lang='en'] .crisisLimits b {
+    font-size: 16px;
+  }
+  :root[lang='en'] .app .map .mapModes button {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  :root[lang='en'] .app .map .mapModes {
+    gap: 0;
+  }
+  :root[lang='en'] .app .map .mapBottom {
+    gap: 4px;
+  }
+}
+@media (max-width: 370px) {
+  :root[lang='en'] .trainingModes button svg {
+    display: none;
+  }
+  :root[lang='en'] .crisisCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[lang='en'] .app .map .mapModes button {
+    padding-inline: 4px;
+  }
+}
+
+@media (max-height: 600px) and (min-width: 500px) {
+  :root[lang='en'] .map.all .mapModes button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  :root[lang='en'] .map.all .atlasFocus select {
+    width: 92px;
+  }
+}
+@media (max-height: 539px) and (max-width: 720px) {
+  :root[lang='en'] .planning {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  :root[lang='en'] .planning :is(.planHeading, .planFoot) {
+    gap: 3px;
+  }
+  :root[lang='en'] .planning :is(.planFoot, .planHeading) button {
+    padding-inline: 3px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  :root[lang='en'] .planning .planHeading button:not(.draftTabs button),
+  :root[lang='en'] .planning .planFoot .study {
+    font-size: 0;
+  }
+  :root[lang='en'] .planning .planHeading button svg,
+  :root[lang='en'] .planning .planFoot .study svg {
+    display: block;
+  }
+}

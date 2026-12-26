@@ -1,3 +1,4 @@
+import { useLocale } from './i18n/locale'
 import {
   useState,
   useEffect,
@@ -484,6 +485,7 @@ function ChannelKey({ active, total, expanded }: { active: Path[]; total: number
   )
 }
 function LocalMap(props: MapProps) {
+  const language = useLocale()
   const { o, view, area, showProvince, selected, select, open, filter, reset } = props
   const el = useRef<HTMLDivElement>(null)
   const fingers = useRef(new Map<number, XY>())
@@ -698,7 +700,7 @@ function LocalMap(props: MapProps) {
       document.fonts.addEventListener('loadingdone', arrange)
       return () => document.fonts.removeEventListener('loadingdone', arrange)
     }
-  }, [dim, view, lines, dragging, camera, filter, expanded, hover])
+  }, [dim, view, lines, dragging, camera, filter, expanded, hover, language])
   const source = ribbon?.source ?? props.redispatch?.pair?.from
   const sink = ribbon?.to ?? props.redispatch?.pair?.to
   const allowed = (k: string) => {
@@ -1279,7 +1281,13 @@ function LocalMap(props: MapProps) {
                 expand(false)
               }}
             >
-              重点<span>高亮</span>
+              {language === 'en' ? (
+                'Priority'
+              ) : (
+                <>
+                  重点<span>高亮</span>
+                </>
+              )}
               <b>{focusLines.length}</b>
             </button>
             <button
@@ -1293,7 +1301,15 @@ function LocalMap(props: MapProps) {
                 if (!filter.flows) props.setFilter({ ...filter, flows: true })
               }}
             >
-              全部<span>潮流</span>
+              {language === 'en' ? (
+                <>
+                  All<span>flows</span>
+                </>
+              ) : (
+                <>
+                  全部<span>潮流</span>
+                </>
+              )}
               <b>{allLines.length}</b>
             </button>
             <ChannelKey active={activeLines} total={allLines.length} expanded={expanded} />

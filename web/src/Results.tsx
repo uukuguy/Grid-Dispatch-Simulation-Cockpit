@@ -1,3 +1,5 @@
+import { locale } from './i18n/locale'
+import { display, matches } from './i18n/english'
 import { useEffect, useState } from 'react'
 import {
   Activity,
@@ -54,10 +56,13 @@ export function Archive({ open, archive, o, busy, catalog }: DialogProps) {
     const closed = ['truncated', 'finished'].includes(e.phase)
     return (
       (filter === 'all' || (filter === 'finished' ? closed : !closed)) &&
-      [e.course, e.model, tierNames[e.tier ?? 'standard'], new Date(e.updated).toLocaleDateString('zh-CN')]
-        .join(' ')
-        .toLowerCase()
-        .includes(query.trim().toLowerCase())
+      matches(
+        query,
+        e.course,
+        e.model,
+        tierNames[e.tier ?? 'standard'],
+        new Date(e.updated).toLocaleDateString(locale())
+      )
     )
   })
   return (
@@ -116,7 +121,7 @@ export function Archive({ open, archive, o, busy, catalog }: DialogProps) {
                 <b>
                   {time(e.time)} · {status[e.phase]}
                 </b>
-                <small>{new Date(e.updated).toLocaleString('zh-CN', { hour12: false })}</small>
+                <small>{new Date(e.updated).toLocaleString(locale(), { hour12: false })}</small>
               </div>
               <span>
                 {end ? '查看报告' : '进入演练'} <ChevronRight />
@@ -199,7 +204,7 @@ export function Ledger({ o, panel, open, select, order, readOnly }: DialogProps)
                 {l.receipt && (
                   <small>
                     {actionStatus[l.receipt.status]} · {l.receipt.message}{' '}
-                    {l.receipt.command.ticket ? ' · ' + l.receipt.command.ticket : ''} ·{' '}
+                    {l.receipt.command.ticket && <span translate="no"> · {l.receipt.command.ticket}</span>} ·{' '}
                     {l.receipt.command.id.slice(0, 8)}
                   </small>
                 )}
@@ -224,7 +229,7 @@ export function downloadReport(r: Report) {
   )
   const a = document.createElement('a')
   a.href = url
-  a.download = '潮境-' + r.course.title + '-' + r.id.slice(0, 8) + '.json'
+  a.download = display('潮境-') + display(r.course.title) + '-' + r.id.slice(0, 8) + '.json'
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
@@ -232,6 +237,10 @@ function FindingCard({ p, f }: { p: DialogProps & { report: Report }; f: Finding
   const [reason, edit] = useState(''),
     [decision, decide] = useState<Verdict>('符合'),
     [show, toggle] = useState(false)
+  const ticket =
+    f.rule.condition === 'ticket' && f.command
+      ? p.report.actions.find((a) => a.command.id === f.command)?.command
+      : undefined
   async function review() {
     try {
       await call('review', p.o.id, { v: f.v, ruleId: f.rule.id, reason, decision })
@@ -254,7 +263,14 @@ function FindingCard({ p, f }: { p: DialogProps & { report: Report }; f: Finding
       </div>
       <p>{f.rule.text}</p>
       <p>
-        {f.evidence} · {f.target} {f.command && ' · ' + f.command.slice(0, 8)}
+        {ticket && locale() === 'en' ? (
+          <span translate="no">
+            Ticket {ticket.ticket.trim() || 'Missing'} · Reason {ticket.reason.trim() || 'Missing'}
+          </span>
+        ) : (
+          f.evidence
+        )}{' '}
+        · {f.target} {f.command && ' · ' + f.command.slice(0, 8)}
       </p>
       <div className="between">
         <small>
@@ -269,7 +285,11 @@ function FindingCard({ p, f }: { p: DialogProps & { report: Report }; f: Finding
         .filter((a) => a.v === f.v && a.ruleId === f.rule.id)
         .map((r) => (
           <p key={r.at} className="cyan">
-            教员复核 {r.decision} · {r.reason} · {r.reviewer} · {r.at}
+            教员复核 {r.decision} ·{' '}
+            <span translate="no">
+              {r.reason} · {r.reviewer}
+            </span>{' '}
+            · {r.at}
           </p>
         ))}
       {teacherRole(p) && (
@@ -281,7 +301,9 @@ function FindingCard({ p, f }: { p: DialogProps & { report: Report }; f: Finding
         <div className="formGrid">
           <select value={decision} onChange={(e) => decide(e.target.value as Verdict)}>
             {['符合', '不符合', '无法判定', '不适用'].map((v) => (
-              <option key={v}>{v}</option>
+              <option key={v} value={v}>
+                {v}
+              </option>
             ))}
           </select>
           <input
@@ -321,7 +343,11 @@ function Effects({ actions, seek }: { actions: Report['actions']; seek: (version
                   {actionStatus[a.status]}
                 </strong>
               </div>
-              <p>{[a.command.ticket, a.command.reason, a.message].filter(Boolean).join(' · ')}</p>
+              <p>
+                <span translate="no">
+                  {[a.command.ticket, a.command.reason, display(a.message)].filter(Boolean).join(' · ')}
+                </span>
+              </p>
               {a.followUp && (
                 <div className="followPower">
                   相关设备实际功率{' '}

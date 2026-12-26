@@ -1,3 +1,4 @@
+import { english } from '../web/src/i18n/english'
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { courses, CreateSchema, generate } from '../engine/scenario'
@@ -90,6 +91,13 @@ test('combined scenarios require a distinct follow-up acknowledgement, even on a
 
 test('pre-launch stages and star criteria match the in-game mission at the selected scale, snapshot and difficulty', (t) => {
   const book = compileBriefings()
+  for (const label of new Set(book.phrases.flat())) {
+    const translated = english(label)
+    assert.doesNotMatch(translated, /\p{Script=Han}/u, label)
+    // Circuit numbers may be spelled out in Chinese. Compare measured limits separately.
+    const measures = /\d+(?:\.\d+)?(?= ?(?:MW|%|秒|令|s\b|orders))/g
+    assert.deepEqual(translated.match(measures), label.match(measures), label)
+  }
   const exhaustive = process.env.ALL_BRIEFINGS === '1'
   const matrix: string[][] = []
   let count = 0

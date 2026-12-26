@@ -1,3 +1,4 @@
+import { display } from './i18n/english'
 import { useRef, useState } from 'react'
 import { Download, Upload, Database, TriangleAlert } from 'lucide-react'
 import type { Listing } from '../../engine/runtime'
@@ -40,7 +41,7 @@ export function LocalFiles({ rows, id, persistent, busy, working, refresh }: Tra
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
-    anchor.download = '潮境-本地备份-' + new Date().toISOString().slice(0, 10) + '.json'
+    anchor.download = display('潮境-本地备份-') + new Date().toISOString().slice(0, 10) + '.json'
     anchor.click()
     setTimeout(() => URL.revokeObjectURL(url), 2000)
     show('已生成 ' + record.shifts.length + ' 个班次的备份。包含票号和操作理由，请妥善保管。')

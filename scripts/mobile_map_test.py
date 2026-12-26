@@ -82,8 +82,10 @@ with sync_playwright() as pw:
         )
         ctx.set_offline(True)
 
-    def tap(name):
-        page.get_by_role("button", name=name, exact=True).first.tap()
+    english = os.getenv("TRIAL_LANGUAGE") == "en"
+
+    def tap(name, en):
+        page.get_by_role("button", name=en if english else name, exact=True).first.tap()
 
     def inspect(mode):
         for w, h in [*portrait, *landscape]:
@@ -100,21 +102,24 @@ with sync_playwright() as pw:
     try:
         page.goto(url, wait_until="commit")
         expect(page.locator(".province")).to_have_count(8)
+        if english:
+            page.locator(".topbar .languageSwitch").tap()
+            expect(page.locator("html")).to_have_attribute("lang", "en")
         inspect("overview")
         page.set_viewport_size({"width": 568, "height": 320})
-        tap("全网拓扑")
+        tap("全网拓扑", "Full topology")
         expect(page.locator(".networkCanvas")).to_have_attribute("data-buses", "50000")
-        expect(page.locator(".atlasBar>b")).to_have_text("全网")
+        expect(page.locator(".atlasBar>b")).to_have_text("Full grid" if english else "全网")
         inspect("full")
         for w, h in [(690, 829), (390, 844), (568, 320)]:
             page.set_viewport_size({"width": w, "height": h})
-            tap("放大")
-            expect(page.locator(".atlasBar>b")).to_have_text("视野内")
-            tap("复位视角")
-            expect(page.locator(".atlasBar>b")).to_have_text("全网")
-            tap("国调")
+            tap("放大", "Zoom in")
+            expect(page.locator(".atlasBar>b")).to_have_text("In view" if english else "视野内")
+            tap("复位视角", "Reset view")
+            expect(page.locator(".atlasBar>b")).to_have_text("Full grid" if english else "全网")
+            tap("国调", "National")
             expect(page.locator(".province")).to_have_count(8)
-            tap("全网拓扑")
+            tap("全网拓扑", "Full topology")
             expect(page.locator(".networkCanvas")).to_have_attribute("data-buses", "50000")
         assert not issues, issues
         print("OK full grid, counts, tools and actual touch navigation")

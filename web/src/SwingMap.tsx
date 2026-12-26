@@ -1,3 +1,5 @@
+import { display } from './i18n/english'
+import { useLocale } from './i18n/locale'
 import { useMemo } from 'react'
 import type { Live } from '../../engine/runtime'
 import type { SwingNetwork, SwingTrace } from '../../engine/swing'
@@ -19,7 +21,8 @@ type Point = [number, number]
 function labels(net: SwingNetwork, points: Point[]) {
   const boxes: number[][] = []
   return points.map(([x, y], i) => {
-    const w = Math.max(96, net.nodes[i].name.length * 18 + 22)
+    const name = display(net.nodes[i].name)
+    const w = Math.max(104, name.length * (name === net.nodes[i].name ? 18 : 10) + 22)
     const candidates = [
       [0, 60],
       [0, -60],
@@ -75,6 +78,7 @@ export function SwingMap({
   watch,
   observeLine,
 }: Props) {
+  const language = useLocale()
   const national = net.scope === 'national'
   const area = /^A[1-7]$/.test(net.scope) ? net.scope + '-' : ''
   const { points, boxes, dc, image } = useMemo(() => {
@@ -102,7 +106,7 @@ export function SwingMap({
       }
     })
     return { points, boxes: labels(net, points), dc, image: national ? relief : scenery(o, area).image }
-  }, [o, area, net, national])
+  }, [o, area, net, national, language])
   const [sx, sy] = points[source] ?? [0, 0]
   const reach = Math.hypot(Math.max(sx, 1200 - sx), Math.max(sy, 720 - sy)) + 40
   const origin = useMemo(() => crests(trace, source), [trace, source])

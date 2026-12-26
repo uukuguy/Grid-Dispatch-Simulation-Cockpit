@@ -1,3 +1,4 @@
+import { matches } from './i18n/english'
 import { useState, useEffect, useMemo } from 'react'
 import {
   Search,
@@ -56,7 +57,7 @@ export function SearchBox({ o, open, select, net, home, view }: DialogProps) {
           .then((hits) => {
             if (!live) return
             const units = [...o.units, ...o.dc, ...o.sections]
-              .filter((a) => (a.name + a.id).toLowerCase().includes(q.trim().toLowerCase()))
+              .filter((a) => matches(q, a.name, a.id))
               .map((u) => ({ id: u.id, name: u.name, group: 'core', zone: '' }))
             const items = [...units, ...hits]
             const exact = q.trim().toUpperCase()

@@ -296,7 +296,7 @@ function Experiment({
             })}
           </div>
           <p>
-            {ripples && <>波纹按源站频差扩散，半径仅示意。</>}首次响应按各站 |Δf| 达 {onsetMhz} mHz
+            {ripples && '波纹按源站频差扩散，半径仅示意。 '}首次响应按各站 |Δf| 达 {onsetMhz} mHz
             计。相位差接近 ±180° 表示与源站反相。
           </p>
         </div>
@@ -398,34 +398,42 @@ export function Oscillations({ o, open, area, view, motion, selected }: DialogPr
     }
   }, [snapshot, scope])
   return (
-    <Modal title="低频振荡传播" kicker="WIDE AREA / 01" wide cls="waves" close={() => open(null)}>
-      {!hunt && (
-        <div className="waveScope">
-          {national ? (
-            <label>
-              <Activity />
-              <select aria-label="振荡观测范围" value={scope} onChange={(e) => setScope(e.target.value)}>
-                <option value="national">国调 · 八省互联</option>
-                {snapshot.areas.map((a) => (
-                  <option value={a.id} key={a.id}>
-                    {a.name}省调
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <strong>{snapshot.profile.name}</strong>
-          )}
-          <span>
-            拓扑快照 · {clock(snapshot, snapshot.measuredAt)} · v{snapshot.meterVersion}
-          </span>
-          {snapshot.meterVersion !== o.meterVersion && (
-            <button onClick={() => freeze(o)}>
-              更新快照 <ArrowRight />
-            </button>
-          )}
-        </div>
-      )}
+    <Modal
+      title="低频振荡传播"
+      kicker="WIDE AREA / 01"
+      wide
+      cls="waves"
+      close={() => open(null)}
+      tools={
+        !hunt && (
+          <div className="waveScope">
+            {national ? (
+              <label>
+                <Activity />
+                <select aria-label="振荡观测范围" value={scope} onChange={(e) => setScope(e.target.value)}>
+                  <option value="national">国调 · 八省互联</option>
+                  {snapshot.areas.map((a) => (
+                    <option value={a.id} key={a.id}>
+                      {a.name}省调
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <strong>{snapshot.profile.name}</strong>
+            )}
+            <span>
+              拓扑快照 · {clock(snapshot, snapshot.measuredAt)} · v{snapshot.meterVersion}
+            </span>
+            {snapshot.meterVersion !== o.meterVersion && (
+              <button onClick={() => freeze(o)}>
+                更新快照 <ArrowRight />
+              </button>
+            )}
+          </div>
+        )
+      }
+    >
       {hunt ? (
         <SourceHunt o={snapshot} scope={scope} motion={motion} leave={() => playHunt(false)} />
       ) : result.net ? (

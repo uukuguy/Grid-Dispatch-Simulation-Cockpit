@@ -35,6 +35,9 @@ import { Inspector } from './Inspector'
 import { Header, Footer, Stats, type Notice } from './Hud'
 import { time, num } from './ui'
 import './deck.css'
+import './i18n/language.css'
+import { display } from './i18n/english'
+import { locale, useLocale } from './i18n/locale'
 import { Brand, Modal, IconButton, type Panel, type View, splitId, prefix, nameOf, intentText } from './ui'
 import { Dialogs } from './Dialogs'
 import { sound } from './audio'
@@ -52,10 +55,11 @@ function showStartup(step: 2 | 3, status: string) {
   const message = document.getElementById('bootStatus')
   if (boot && message) {
     boot.dataset.step = String(step)
-    message.textContent = status
+    message.textContent = display(status)
   }
 }
 function App() {
+  useLocale()
   const [catalog, setCatalog] = useState<Catalog>()
   const [live, setLive] = useState<Live>(),
     [past, setPast] = useState<Live>()
@@ -643,6 +647,11 @@ function App() {
       </div>
     ) : null
   const shared = { o, catalog, open, notify }
+  function toggleAudio() {
+    if (!audio) sound('tap')
+    setAudio(!audio)
+    save('tide-audio', audio ? 'off' : 'on')
+  }
   const notice = toast && (
     <div className={'toast ' + toast.type} role="status">
       {toast.type === 'error' ? <AlertTriangle /> : toast.type === 'ok' ? <Check /> : <Info />}
@@ -660,11 +669,7 @@ function App() {
         {...shared}
         up={up}
         audio={audio}
-        toggleAudio={() => {
-          if (!audio) sound('tap')
-          setAudio(!audio)
-          save('tide-audio', audio ? 'off' : 'on')
-        }}
+        toggleAudio={toggleAudio}
         replay={!!past}
         leave={() => {
           requested.current++
@@ -724,6 +729,13 @@ function App() {
             {o.phase === 'paused' && o.canStep && !past && (
               <button
                 className="pocketStep"
+                aria-label={
+                  locale() === 'en'
+                    ? o.canWatch
+                      ? 'Watch until the next change'
+                      : 'Advance 30 seconds'
+                    : undefined
+                }
                 disabled={readOnly}
                 onClick={() =>
                   o.canWatch ? run('watch', { version: o.version }) : run('advance', { seconds: 30 })
@@ -813,6 +825,8 @@ function App() {
             intent,
             filter,
             setFilter,
+            audio,
+            toggleAudio,
             motion,
             setMotion: (x: boolean) => {
               setMotion(x)

@@ -1,3 +1,5 @@
+import { LanguageSwitch } from './i18n/Links'
+import { locale } from './i18n/locale'
 import { useState, useLayoutEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import {
   X,
@@ -130,7 +132,7 @@ export function Brand() {
       </svg>
       <div>
         <b>潮境</b>
-        <small>TIDAL GRID</small>
+        <small>{locale() === 'en' ? 'DISPATCH' : 'TIDAL GRID'}</small>
         <span className="trialMark">试玩版</span>
       </div>
     </div>
@@ -215,6 +217,7 @@ export function Modal({
             <h2>{title}</h2>
           </div>
           {tools}
+          <LanguageSwitch />
           <IconButton title="关闭" onClick={close}>
             <X />
           </IconButton>

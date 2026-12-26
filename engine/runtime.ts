@@ -1,3 +1,4 @@
+import { assetName, searchKey } from './assetNames'
 import { topology, atlasState } from './atlas'
 import { publicProfile } from './model'
 import { z } from 'zod'
@@ -312,9 +313,10 @@ export class Runtime {
         const { q, zone } = z
           .object({ q: z.string().max(60).default(''), zone: z.string().optional() })
           .parse(data)
-        const term = q.toLowerCase()
+        const term = searchKey(q)
+        const alias = /[a-z]/.test(term)
         const hits: { id: string; name: string; group: string; zone: string }[] = []
-        const matches = (s: string) => s.toLowerCase().includes(term)
+        const matches = (s: string) => searchKey(s).includes(term)
         for (const group of e.grid.groups.values()) {
           if (zone && group.zone !== zone) continue
           if (zone && !q)
@@ -330,7 +332,7 @@ export class Runtime {
               group.edges.map((i) => e.grid.edges[i]),
             ]) {
               for (const a of list)
-                if (matches(a.id + ' ' + a.name))
+                if (matches(a.id + ' ' + a.name) || (alias && matches(assetName(a.name))))
                   hits.push({ id: a.id, name: a.name, group: group.id, zone: group.zone })
             }
           if (!zone && hits.length >= 60) break

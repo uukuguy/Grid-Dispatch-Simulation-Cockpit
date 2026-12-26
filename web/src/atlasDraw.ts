@@ -1,3 +1,5 @@
+import { display } from './i18n/english'
+import { locale } from './i18n/locale'
 import { HEADER, STRIDE, type Atlas } from '../../engine/atlas'
 import { HEIGHT, WIDTH, type Geometry, type Point } from './atlasLayout'
 import type { Live } from '../../engine/runtime'
@@ -470,7 +472,7 @@ export function paint(
       const name = hub ? o.areas[geo.owner[i]].name + '省' : core ? bus[1].split(' · ').at(-1)! : bus[0]
       const priority =
         feed?.root === i ? 5 : sel === i ? 4 : hub ? 3 : core && (bad || dead || bus[5]) ? 2.5 : core ? 2 : 1
-      labels.push([u, v, name, color, priority])
+      labels.push([u, v, display(name), color, priority])
     }
   }
   ctx.globalAlpha = 1
@@ -572,7 +574,7 @@ export function paint(
     ctx.stroke()
     ctx.font = 'bold 11px sans-serif'
     ctx.fillStyle = color
-    ctx.fillText(s, u, v + 0.5)
+    ctx.fillText(locale() === 'en' && s === '断' ? '×' : s, u, v + 0.5)
   }
   canvas.dataset.inlets = String(inlets.length)
   canvas.dataset.trace = trace

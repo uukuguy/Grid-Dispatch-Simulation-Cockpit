@@ -2282,7 +2282,7 @@ footer {
   }
   .weather,
   .modelInfo,
-  .topControls > .iconBtn[aria-label='全屏'] {
+  .topControls > .iconBtn.fullscreenToggle {
     display: none;
   }
   .endButtons {

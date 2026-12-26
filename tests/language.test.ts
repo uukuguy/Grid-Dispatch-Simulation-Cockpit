@@ -1,0 +1,63 @@
+import { test } from 'node:test'
+import { strict as assert } from 'node:assert'
+import { lessons } from '../engine/workbook'
+import { assetName } from '../engine/assetNames'
+import { demoGrid, portfolio } from '../engine/model'
+import { english, matches } from '../web/src/i18n/english'
+import { present } from '../web/src/i18n/presentation'
+
+test('all mission copy and synthetic network names have offline English equivalents', () => {
+  for (const lesson of lessons) {
+    for (const text of [lesson.title, lesson.area, lesson.goal, lesson.brief, lesson.hint, lesson.tag]) {
+      if (text) assert.doesNotMatch(english(text), /\p{Script=Han}/u, lesson.id + ' / ' + text)
+    }
+  }
+  for (const { id } of portfolio) {
+    const grid = demoGrid(id)
+    for (const list of [grid.buses, grid.edges, grid.model.generators, grid.model.dc, grid.model.sections]) {
+      for (const { name } of list) {
+        const alias = assetName(name)
+        assert.doesNotMatch(alias, /\p{Script=Han}/u, name)
+        assert.equal(english(name), alias, name)
+      }
+    }
+  }
+})
+
+test('composed names, command controls and objectives preserve meaning and numbers', () => {
+  assert.equal(english('雪原朔原交流线'), 'Snowfield–Shuoyuan AC')
+  assert.equal(english('雪原 · 冰河水电站 3区 8号'), 'Snowfield · Glacier Hydro Zone 3 Bus 8')
+  assert.equal(english('第 1 令后移'), 'Move order 1 down')
+  assert.equal(english('方案 A'), 'Plan A')
+  assert.equal(english('高原北通道投入'), 'Connect North Pass')
+  assert.equal(english('离岛医院恢复供电'), 'Restore supply to Island Hospital')
+  assert.equal(english('雪峰电厂增发 ≥ 27 MW'), 'Snow Peak Plant gain ≥ 27 MW')
+  assert.equal(english('AGC · 0.50 Hz / −13.4 MW'), 'AGC · 0.50 Hz / −13.4 MW')
+  assert.ok(matches('bay-hub', '湾枢线', 'L24'))
+  assert.ok(matches('湾枢', '湾枢线', 'L24'))
+  assert.ok(matches('l24', '湾枢线', 'L24'))
+})
+
+test('presentation changes only labels, keeps original values, events and free text', () => {
+  const props = Object.freeze({
+    title: '云港省调',
+    value: '云港',
+    'data-kind': '共训',
+    onClick: () => true,
+    'aria-label': '方案 B',
+    children: ['风险上限 ', 90, ' 秒'],
+  })
+  assert.equal(present('button', props, 'zh-CN'), props)
+  assert.equal(
+    present(() => null, props, 'en'),
+    props
+  )
+  const note = { translate: 'no', children: '投入双机' }
+  assert.equal(present('span', note, 'en'), note)
+  assert.deepEqual(present('button', props, 'en'), {
+    ...props,
+    title: 'Yungang desk',
+    'aria-label': 'Plan B',
+    children: ['Risk cap 90 s', null, null],
+  })
+})

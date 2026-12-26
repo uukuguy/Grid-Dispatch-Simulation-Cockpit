@@ -1,3 +1,5 @@
+import { locale } from './i18n/locale'
+import { Repository } from './i18n/Links'
 import { ProvincePicker } from './ProvincePicker'
 import { Territory, Orientation, localName } from './Territory'
 import { Stars, Milestones } from './Milestones'
@@ -109,6 +111,8 @@ export type DialogProps = BaseProps & {
   refresh: () => void
   filter: Filter
   setFilter: (f: Filter) => void
+  audio: boolean
+  toggleAudio: () => void
   motion: boolean
   setMotion: (x: boolean) => void
   home: () => void
@@ -525,7 +529,9 @@ export function Dialogs(p: DialogProps) {
               <select value={f.region} onChange={(e) => setFilter({ ...f, region: e.target.value })}>
                 <option value="">全部区域</option>
                 {[...new Set(o.network.buses.map((b) => b.region))].map((r) => (
-                  <option key={r}>{r}</option>
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
                 ))}
               </select>
             </Field>
@@ -575,6 +581,12 @@ export function Dialogs(p: DialogProps) {
     case 'settings':
       return (
         <Modal title="显示与帮助" kicker="TIDAL GRID / PUBLIC BETA 01" close={close}>
+          <Repository full />
+          <CheckField
+            label={locale() === 'en' ? 'Sound effects' : '音效'}
+            value={p.audio}
+            set={p.toggleAudio}
+          />
           <CheckField label="启用动态潮流与环境动效" value={p.motion} set={p.setMotion} />
           <div className="divider" />
           <h3>操作方式</h3>

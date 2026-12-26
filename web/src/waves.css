@@ -133,10 +133,15 @@
   align-items: center;
 }
 .waveScope {
-  position: absolute;
-  right: 80px;
-  top: 22px;
+  margin-left: auto;
   gap: 16px;
+}
+.waves .waveScope + .languageSwitch {
+  margin-left: 16px;
+}
+.waves .modalHead {
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 .waveScope strong {
   font-size: 15px;
@@ -548,9 +553,6 @@
   .waves .modalBody {
     padding: 12px 18px;
   }
-  .waveScope {
-    top: 15px;
-  }
   .waveSetup {
     padding: 8px 0;
     gap: 13px;
@@ -603,11 +605,15 @@
 }
 @media (max-width: 899px) {
   .waveScope {
-    position: static;
+    order: 1;
+    flex-basis: 100%;
     justify-content: space-between;
     gap: 6px;
     margin-top: 9px;
     flex-wrap: wrap;
+  }
+  .waves .waveScope + .languageSwitch {
+    margin-left: auto;
   }
   .waves .modalBody {
     padding: 13px;

@@ -1,3 +1,5 @@
+import { LanguageSwitch, Repository } from './i18n/Links'
+import { locale } from './i18n/locale'
 import { provinceMeasurements } from './province'
 import { priorityAlarms } from './ui'
 import { useState, type ReactNode } from 'react'
@@ -102,7 +104,13 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
           title="低频振荡传播 (O)"
         >
           <Activity />
-          振荡<span>传播</span>
+          {locale() === 'en' ? (
+            'Waves'
+          ) : (
+            <>
+              振荡<span>传播</span>
+            </>
+          )}
         </button>
         <button className={replay ? 'active' : ''} onClick={() => open('archive')}>
           <History />
@@ -117,6 +125,8 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
           {up ? <Activity /> : <WifiOff />}
           <span>{status}</span>
         </button>
+        <Repository />
+        <LanguageSwitch />
         <IconButton title={audio ? '静音' : '开启音效'} onClick={toggleAudio}>
           {audio ? <Volume2 /> : <VolumeX />}
         </IconButton>
@@ -124,6 +134,7 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
           <CircleHelp />
         </IconButton>
         <IconButton
+          extra="fullscreenToggle"
           title="全屏"
           onClick={async () => {
             try {
@@ -138,7 +149,7 @@ export function Header({ o, catalog, open, audio, toggleAudio, up, replay, leave
           {full ? <Minimize /> : <Maximize />}
         </IconButton>
         <button
-          className="operator"
+          className={online ? 'operator' : 'operator localOperator'}
           aria-label={online ? '切换身份' : '本地练习'}
           onClick={() => open(online ? 'identity' : 'settings')}
         >

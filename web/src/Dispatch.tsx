@@ -1,3 +1,4 @@
+import { matches } from './i18n/english'
 import { useState } from 'react'
 import {
   Activity,
@@ -119,9 +120,7 @@ export function Dispatch(p: DialogProps) {
     .filter((a) => a.acked === null)
     .map((a) => ({ id: a.id, name: a.text, title: a.target, value: time(a.since), restriction: '' }))
   const items = choices[tab]
-  const rows = items.filter((a) =>
-    (a.name + a.id + a.title).toLowerCase().includes(term.trim().toLowerCase())
-  )
+  const rows = items.filter((a) => matches(term, a.name, a.id, a.title))
   const choice = rows.find((r) => r.id === focus) ?? rows[0]
   const gen = o.units.find((u) => u.id === choice?.id),
     dc = o.dc.find((d) => d.id === choice?.id)

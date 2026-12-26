@@ -55,6 +55,12 @@
   font-weight: 900;
   letter-spacing: 0.17em;
 }
+:lang(en) .bootTitle {
+  letter-spacing: 0.035em;
+}
+:lang(en) .bootSubtitle {
+  letter-spacing: 0.35em;
+}
 .bootTitle span {
   font-size: 12px;
   font-weight: 600;

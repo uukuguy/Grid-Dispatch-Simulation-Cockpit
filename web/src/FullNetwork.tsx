@@ -1,3 +1,4 @@
+import { useLocale } from './i18n/locale'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import {
   Scan,
@@ -121,6 +122,7 @@ export function FullNetwork(props: MapProps) {
   const sel = graph?.geo.ids.get(target) ?? -1
   const feed = graph && feederAt(graph, sel)
   const active = graph && data && data[1] === o.version && data[2] === o.meterVersion ? data : undefined
+  const language = useLocale()
   const power = useMemo(() => {
     const totals: Record<number, number> = {}
     for (const b of graph?.table.buses ?? []) totals[b[2]] = (totals[b[2]] ?? 0) + 1
@@ -206,7 +208,7 @@ export function FullNetwork(props: MapProps) {
       canvas.style.transform = ''
       arrows.style.transform = ''
     }
-  }, [graph, camera, active, sel, viewport, layer, filter])
+  }, [graph, camera, active, sel, viewport, language, layer, filter])
   // Opening a panel pauses only the arrow clock. Keep the last rendered
   // topology and the exact phase instead of rebuilding both canvases.
   useLayoutEffect(() => {
@@ -225,7 +227,7 @@ export function FullNetwork(props: MapProps) {
     }
     loop = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(loop)
-  }, [graph, camera, active, sel, viewport, layer, filter, motionOn])
+  }, [graph, camera, active, sel, viewport, language, layer, filter, motionOn])
   // Reproject the cached drawing during a gesture. Rebuild the vector layer
   // from network coordinates once the gesture settles, at device resolution.
   const preview = (to: Camera) => {
@@ -464,7 +466,7 @@ export function FullNetwork(props: MapProps) {
       <div className="atlasFocus">
         {o.areas.length > 0 && graph && (
           <select aria-label="按省聚焦" value={filter.region} onChange={(e) => chooseRegion(e.target.value)}>
-            <option value="">按省聚焦</option>
+            <option value="">{language === 'en' ? 'Focus' : '按省聚焦'}</option>
             {o.areas.map((a, i) => (
               <option key={a.id} value={a.name}>
                 {a.name} · {num(graph.geo.size[i], 0)} 母线
@@ -477,7 +479,7 @@ export function FullNetwork(props: MapProps) {
           title="只看枢纽及骨干站，隐藏下级馈线"
           onClick={() => setFilter({ ...filter, kv: filter.kv === 'core' ? '' : 'core' })}
         >
-          仅骨干
+          {language === 'en' ? 'Core' : '仅骨干'}
         </button>
       </div>
       {province && (

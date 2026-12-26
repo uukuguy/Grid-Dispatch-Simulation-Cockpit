@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": { "#display/*": "./web/src/i18n/*.ts" },
   "scripts": {
     "dev": "vite --config vite.config.ts",
     "build": "tsc --noEmit && vite build && vite build --mode standalone && node scripts/check_standalone.mjs",

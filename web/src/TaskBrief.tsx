@@ -1,3 +1,4 @@
+import { locale } from './i18n/locale'
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowUpRight, Flag, Star, Focus } from 'lucide-react'
@@ -46,7 +47,7 @@ function StageGuide({ course, preset }: { course: Course; preset: Preset }) {
         <span className="stageLink">
           <Flag size={14} />
           <strong>阶段目标</strong>
-          <span>查看全部 {list.length} 项</span>
+          <span>{locale() === 'en' ? 'See all ' + list.length : '查看全部 ' + list.length + ' 项'}</span>
           <ArrowUpRight size={16} />
         </span>
         <span className="goalHighlights">
@@ -71,7 +72,11 @@ function StageGuide({ course, preset }: { course: Course; preset: Preset }) {
               <section aria-label="阶段目标">
                 <h3>
                   <Flag size={16} />
-                  阶段目标 <small>{list.length} 项</small>
+                  阶段目标{' '}
+                  <small>
+                    {list.length}
+                    {locale() === 'en' ? '' : ' 项'}
+                  </small>
                 </h3>
                 <ol className="guideSteps">
                   {stages.map(([id, title], i) => (
