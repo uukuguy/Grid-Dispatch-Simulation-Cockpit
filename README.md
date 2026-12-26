@@ -67,20 +67,22 @@ The Hanhai operating area has **93 desk missions** and **nine emergency challeng
 <details>
 <summary><strong>Find a mission by its Chinese in-game title</strong></summary>
 
+Match each desk to the Chinese name on its province card. **国调** is national dispatch and **临海** is Linhai district.
+
 The five shared themes are peak balancing, reserve replacement, two-ended restoration, maintenance transfers and simplified AGC. Each province uses its own equipment and targets. Combined scenarios put multiple disturbances or constraints on the same desk.
 
 | Desk | Local | Combined | Crisis |
 | --- | --- | --- | --- |
-| National | 跨区驰援、北电入城、北环复联 | — | 东线告急 |
-| Yungang | 海湾保供、夜航泊位、海雾封岬 | 备用告急、夏夜复演、雷暴过境 | 港城不眠 |
-| Lanchuan | 峡谷分流、上库泄洪、冷湖续电 | 峡谷双险、两库错峰、雾锁南峡 | 峡江夜汛 |
-| Shuoyuan | 风口骤静、沙幕吞光、西汇改道 | 风带东移、金沙断面、制氢夜班 | 沙墙压境 |
-| Xinglan | 点亮金融城、西城生命线、算力环守夜 | 航站灯火、西城保电、云端迁移 | 午夜急诊 |
-| Anlan | 不停的产线、炉火不熄、空分保压 | 连铸不停、低温空分、错峰复产 | 铁水未冷 |
-| Nanyu | 孤岛灯塔、两湾接力、白浪避风 | 潮汐孤城、冷链靠港、海雾绕航 | 灯塔熄灭 |
-| Snowfield | 雪线越岭、镜场覆雪、冰河南线 | 白障封关、融冰窗口、雪线落日 | 极夜山口 |
-| Beichen | 双库接力、东湖回路、风停双库起 | 双城换班、库间接棒、长风回潮 | 两城晚峰 |
-| Linhai district | 双母线转供、复电操作票 | — | — |
+| 国调 | 跨区驰援、北电入城、北环复联 | — | 东线告急 |
+| 云港 | 海湾保供、夜航泊位、海雾封岬 | 备用告急、夏夜复演、雷暴过境 | 港城不眠 |
+| 岚川 | 峡谷分流、上库泄洪、冷湖续电 | 峡谷双险、两库错峰、雾锁南峡 | 峡江夜汛 |
+| 朔原 | 风口骤静、沙幕吞光、西汇改道 | 风带东移、金沙断面、制氢夜班 | 沙墙压境 |
+| 星岚 | 点亮金融城、西城生命线、算力环守夜 | 航站灯火、西城保电、云端迁移 | 午夜急诊 |
+| 安澜 | 不停的产线、炉火不熄、空分保压 | 连铸不停、低温空分、错峰复产 | 铁水未冷 |
+| 南屿 | 孤岛灯塔、两湾接力、白浪避风 | 潮汐孤城、冷链靠港、海雾绕航 | 灯塔熄灭 |
+| 雪原 | 雪线越岭、镜场覆雪、冰河南线 | 白障封关、融冰窗口、雪线落日 | 极夜山口 |
+| 北辰 | 双库接力、东湖回路、风停双库起 | 双城换班、库间接棒、长风回潮 | 两城晚峰 |
+| 临海 | 双母线转供、复电操作票 | — | — |
 
 [Browse the desk picker](docs/images/challenge-entry.webp) · [Combined scenarios](data/combined-missions.json) · [Emergency definitions](data/incidents.json)
 

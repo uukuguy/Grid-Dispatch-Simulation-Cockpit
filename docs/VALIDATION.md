@@ -37,13 +37,15 @@
 
 - [标准班](validation/courses.json)覆盖 93 个席位任务和 9 个应急挑战。[八省互联](validation/joint.json)另对 88 个省调专属、共训和综合处置任务逐项跑完。脚本使用允许的命令、真实延时和相同的公开状态机。逐项检查回执、全程电气覆盖、已确认违规和交班结果。
 - 固定晚高峰，种子 20261224。[跟班](validation/training/guided.json)、[标准](validation/training/standard.json)、[极限](validation/training/expert.json)各 102 项。另跑[极限种子 9099](validation/training/expert-9099.json)。四组共 408 局，每局都达到三星并逐项核验步骤、指令预算、风险和追加扰动。标准与跟班每题 7 至 11 项阶段目标，极限每题 9 至 13 项。
-- 八省互联极限档[局号 20261224](validation/training/joint-expert.json)另有 88 局，每局包含 9 至 13 项阶段目标。逐题记录追加跳闸的线路、复稳时长、用令数、风险累计与轨迹安全评分。
+- 八省互联极限档在[局号 20261224](validation/training/joint-expert.json)和[局号 9099](validation/training/joint-expert-9099.json)各跑 88 局，176 局都完成全部阶段并取得三星，每局包含 9 至 13 项阶段目标。逐题记录追加跳闸的线路、复稳时长、用令数、风险累计与轨迹安全评分。
 - 同一局号可以在两种模型上产生不同的潮流约束。以“雷暴过境”为例，云港在八省互联中须同时守住本地设备和 340 MW 受入断面。极限档局号 20261224 和 9099 对应不同的故障组合。最初直接套用省网出力分配，前一局累计风险达 89 秒，超出 75 秒的上限。保持原评分与故障脚本，重新分配本地水电、火电出力，两局均使用 10 令完成 9 个阶段，分别累计风险 61 秒和 42 秒。
 - 例如云港省网单独运行的极限档局号 9099，“雷暴过境”完成了所有练习目标，轨迹安全得分仍只有 23。请结合越限时长、失供电量、未验证区间和人工复核项阅读，不能仅按星数判断处置质量。
 - 上述结果只能证明在已测工况和种子下存在可行路径。脚本能读场景以便构造复现实验，未随学员页面分发。三星为练习成就，安全分按轨迹单独计算。未逐一证明其他随机种子、所有工况或自由编排场景可恢复。
 
 ## 试玩界面专项
 
+- 任务与可用模型共 204 种搭配，含校核用例。逐一组合 3 种工况和 3 档难度，使用局号 9099 独立开局 1,836 次。逐项比对开局前的阶段编号、文字、顺序、三星要求与开局后任务，全部一致。这项检查只核对开局，不计入上面的通关记录。
+- [弹窗稳定性](../scripts/dialog_test.py)在 Chromium 和离线 Firefox 中开启系统动效，触发云港线路跳闸。在演练中心、阶段目标和调度指令分别停留，等待字体和图片就绪，每个窗口连续取 4 张全屏截图，同一组内像素一致。运行中打开调度指令，时钟继续推进。核对搜索、确认交班进报告及档案进报告时，逐帧没有露出无弹窗的底图。手机宽度下首次显示已定位到当前任务，按 Esc 逐层返回。
 - 对 24 个实际渲染状态检查浮标、设备节点、告警与视图控件的遮挡，覆盖八省、国调、送受断面和下钻。手机另对总览和全网各测 19 种视口，核对控件触达和视图切换。
 - 用触控 Chromium 依次选择 93 项席位任务和 9 项应急挑战，打开每个阶段目标窗口。按 12 种尺寸复核任务列表、应急卡片和左下角的切换任务。窗口可滚到最后一个阶段和第三颗星，保留操作按钮。白障封关标准档展示 11 项，极限档 13 项。标准档从窗口直接开局后，与局内简报的顺序和文字逐项一致。
 - 南屿开局核对 2,816 条母线、2,949 条支路和 130 条进线。只看骨干时有 13 条母线。选中下级母线和支路都能跟踪至主变，单电压筛选时跨电压进线消失。推进到 40 秒见 L107 跳闸，离岛医院下级母线失电。
@@ -86,6 +88,7 @@ npm ci
 npm run build
 npm run build:vercel
 npm test
+ALL_BRIEFINGS=1 node_modules/.bin/tsx --test --test-name-pattern pre-launch tests/workbook.test.ts
 npm run import -- demo lab
 npm run --silent bench > var/bench.json
 npm run --silent drill -- section harbor > var/section.json
@@ -97,7 +100,7 @@ do
 done
 node_modules/.bin/tsx scripts/tier_check.ts expert 9099 > var/expert-9099.json
 JOINT=1 node_modules/.bin/tsx scripts/tier_check.ts expert 20261224 > var/joint-expert.json
-JOINT=1 node_modules/.bin/tsx scripts/tier_check.ts expert 9099 storm > var/storm-joint-9099.json
+JOINT=1 node_modules/.bin/tsx scripts/tier_check.ts expert 9099 > var/joint-expert-9099.json
 node_modules/.bin/tsx scripts/region_benchmark.ts > var/directory.json
 ```
 
@@ -113,9 +116,10 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 .venv/bin/python scripts/plan.py > var/plan.json
 .venv/bin/playwright install firefox
 .venv/bin/python scripts/browser_test.py file --browser firefox --extended --images var/firefox
+SHOTS=var/dialog-firefox .venv/bin/python scripts/dialog_test.py file
 .venv/bin/python scripts/browser_test.py offline --extended --images var/chromium
 .venv/bin/python scripts/layout_test.py
-for name in mobile_map briefing feeder voltage navigation emergency difficulty program province network deck redispatch hunt swing resume backup
+for name in mobile_map briefing feeder voltage navigation emergency difficulty program province network deck redispatch hunt swing resume backup dialog
 do
   .venv/bin/python "scripts/${name}_test.py" offline || exit 1
 done

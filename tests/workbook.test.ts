@@ -88,14 +88,17 @@ test('combined scenarios require a distinct follow-up acknowledgement, even on a
   assert.equal(mission(ep)!.stars, 3)
 })
 
-test('pre-launch stages and star criteria match the in-game mission at the selected scale, snapshot and difficulty', () => {
+test('pre-launch stages and star criteria match the in-game mission at the selected scale, snapshot and difficulty', (t) => {
   const book = compileBriefings()
+  const exhaustive = process.env.ALL_BRIEFINGS === '1'
+  const matrix: string[][] = []
   let count = 0
   for (const course of courses)
     for (const model of course.models)
       for (const { id: snapshot } of initialStates)
         for (const tier of tiers) {
           const [rows, stars] = book.choices[[model, snapshot, course.id, tier].join('/')]
+          if (exhaustive) matrix.push([model, snapshot, course.id, tier])
           assert.ok(rows.length >= 6)
           assert.equal(stars.length, 3)
           const labels = rows.map((i) => book.phrases[i][0])
@@ -105,25 +108,34 @@ test('pre-launch stages and star criteria match the in-game mission at the selec
           count++
         }
   assert.equal(Object.keys(book.choices).length, count)
-  for (const [model, snapshot, course, tier] of [
-    ['isles', 'evening', 'island', 'standard'],
-    ['union', 'night', 'whiteout', 'expert'],
-    ['valley', 'peak', 'peak-valley', 'guided'],
-    ['ridge', 'night', 'pass', 'standard'],
-    ['harbor', 'evening', 'alert-harbor', 'expert'],
-    ['metro', 'night', 'agc-metro', 'standard'],
-    ['county', 'peak', 'sequence', 'guided'],
-  ]) {
+  // A full release check launches each combination independently, including
+  // the 50,000-bus cases. Keep representative launches in the fast test suite.
+  const selected = exhaustive
+    ? matrix
+    : [
+        ['isles', 'evening', 'island', 'standard'],
+        ['union', 'night', 'whiteout', 'expert'],
+        ['valley', 'peak', 'peak-valley', 'guided'],
+        ['ridge', 'night', 'pass', 'standard'],
+        ['harbor', 'evening', 'alert-harbor', 'expert'],
+        ['metro', 'night', 'agc-metro', 'standard'],
+        ['county', 'peak', 'sequence', 'guided'],
+      ]
+  for (const [model, snapshot, course, tier] of selected) {
+    const key = [model, snapshot, course, tier].join('/')
     const ep = Episode.reset(CreateSchema.parse({ model, snapshot, course, tier, seed: 9099 }))
     const m = mission(ep)!
-    const [rows, stars] = book.choices[[model, snapshot, course, tier].join('/')]
+    const [rows, stars] = book.choices[key]
     assert.deepEqual(
       rows.map((i) => book.phrases[i]),
-      m.progress.list.map((p) => [p.id, p.title])
+      m.progress.list.map((p) => [p.id, p.title]),
+      key + ' stages'
     )
     assert.deepEqual(
       stars.map((i) => book.phrases[i]),
-      m.items.map((p) => [p.title, p.description])
+      m.items.map((p) => [p.title, p.description]),
+      key + ' stars'
     )
   }
+  t.diagnostic(`Checked ${count} previews against ${selected.length} fresh starts at seed 9099`)
 })
