@@ -1,88 +1,156 @@
-# 潮境 · 电网调度模拟驾驶舱
+<p align="center"><strong>English</strong>　·　<a href="README.zh-CN.md">简体中文</a></p>
 
-**[在线试玩](https://grid-dispatch-simulation-cockpit.vercel.app/)**　·　[Vercel 部署](docs/VERCEL.md)　·　**[下载单文件试玩版](https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/raw/refs/heads/work/release/index.html)**　·　[模型与假设](ASSUMPTIONS.md)　·　[实测与验收](docs/VALIDATION.md)
+<a href="https://grid-dispatch-simulation-cockpit.vercel.app/"><img width="100%" src="docs/images/cover-en.webp" alt="Tidal Grid · Public Beta 01. A line trips in Yungang at 19:30:45."></a>
 
-在「瀚海互联经营区」接管一班调度。盯住八省之间的功率交换，追查越限，判断哪一端可以合闸，看机组爬坡能否赶上晚峰。交班后，从曲线、操作记录和条款证据复盘每一个决定。
+<p align="center">
+  <strong><a href="https://grid-dispatch-simulation-cockpit.vercel.app/">Play in your browser</a></strong>　/　
+  <a href="https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency">Open emergency challenges</a>　/　
+  <a href="https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/raw/refs/heads/main/release/index.html">Download the offline HTML</a>
+</p>
 
-![国调首班，八省通道的当前交换功率与重点高亮](docs/images/national.webp)
+# Tidal Grid
 
-## 选一种运行方式
+At 19:30:45, both breakers on Yungang’s Bay–Hub line trip. Two other lines are overloaded. A spare circuit is live at one end. The thermal plant can ramp down, but it needs time. **Which order goes first?**
 
-| 场景 | 怎么启动 | 计算与记录 |
-| --- | --- | --- |
-| Vercel 在线试玩 | 从仓库根目录部署 `work` 分支，执行 `npm run build:vercel`，发布 `dist-vercel/` | 浏览器 Worker 计算。本机保存，高清图按需下载。无需后端 |
-| 离线单文件试玩 | 下载 [release/index.html](release/index.html)，保存后用现代桌面浏览器打开 | 相同内核、合成数据、地图和字体均已内嵌，支持断网练习 |
-| 内网服务验证 | Node.js 24，运行下文的构建和启动命令 | 独立计算线程、SQLite 和 WebSocket。另有教员编排、学员分配、考试、真值与合规复核 |
+Take the national dispatch desk or run one of eight provinces. Time keeps moving between orders. Replay a switching decision down to the second. A shift is one playthrough, from taking the desk to handing it over or ending early.
 
-公开试玩仅使用合成教学数据。准静态交流解用于演练，低频振荡使用单独的教学模型。当前程序没有生产控制通道。实网模型校核、规程审批、正式身份和现场部署验收均待完成。
+**Public Beta 01** · Single player · Chinese interface · Synthetic training data · No account required
 
-## 第一班怎么开始
+[![National dispatch across all eight provinces. Bright paths mark priority corridors.](docs/images/national.webp)](https://grid-dispatch-simulation-cockpit.vercel.app/)
 
-首次打开进入 **国调 · 跨区驰援**，晚高峰 19∶30∶00，时钟暂停。重点模式突出两条直流、任务相关交流通道和异常，其他通道继续可见。点 **全部潮流** 展开其余通道读数。按 `G` 进入 50,000 母线、59,996 条支路的全网拓扑，滚轮缩放或按 `/` 搜设备。
+## Start a shift
 
-- 想看国调指令影响到哪里，点省名或左下角 **选择省网**。这是同一班次，仍能看到国调目标。查看本省交换、馈线、设备和可调范围。只能操作本席获授权的设备。
-- 想换到一个省值班，选 **某省省调任务**，或从 **演练中心 → 席位任务** 选省、任务、难度和范围。**省网专项** 使用该省独立模型，**八省互联** 在 5 万母线模型中保留该省权限。点击 **载入演练** 开新班，原班在复盘档案中保留。
-- 暂停时在下方 **调度方案** 区先拟令。可从地图选设备，或按 `C` 查当前可用的操作。拖动一座可调电厂到另一座拟定等量出力转移。A、B 两套方案各可排四条指令，预演最多 30 秒，再逐条核对、签发。预演不揭示未来故障。
-- **跟班、标准、极限** 改变值守和扰动节奏、响应时限、稳定保持时间及部分任务的指令预算。支持值守的班次会在新告警、扰动、指令回执或目标进展等变化时停下，便于决策。
+A new profile opens **跨区驰援** at the national desk, paused at 19:30:00. A returning player resumes the last shift. The control deck is below the map. The panel on the right shows the selected device, measurements and alarms.
 
-## 应急挑战在哪里
-
-打开上方的 **演练中心**，点弹窗顶部居中的 **应急挑战**，选一张卡、难度和局号，再点 **接管现场**。例如选「极夜山口」会进入雪原省调的山口覆冰现场。左下角 **切换任务** 仅列当前席位的任务。
-
-![演练中心顶部的应急挑战在席位任务与故障编排之间](docs/images/challenge-entry.webp)
-
-## 用云港练一次转供
-
-在 **演练中心 → 席位任务 → 云港省调 → 本省专属** 选择 **海湾保供**，使用标准难度、省网专项、晚高峰。载入后可点主控区的 **单令**，按以下步骤核对命令、目标和实际出力。
-
-1. 点 **+30s**，再单步三次。19∶30∶45 湾枢线跳闸。点告警核对线路两端状态，再确认告警。线路仍处于故障状态。
-2. 选择港城备用线 `L58`，核对末端分位和闭锁。点 **合闸**，填写练习票号 `YG-001` 和理由，先预演，再确认下令。保留自动推进选项，两秒后核对实际合位和潮流。
-3. 点海湾电厂 `G2`，把有功目标设为 238 MW，确认下令。目标在 19∶30∶50 生效。再单步 5 秒，实际出力从 268 降至 258 MW，仍在爬坡。
-4. 可以结束本次短练习，在 **操作影响** 核对当时的版本、负载率和越限时长。也可继续调整至交班，争取三颗练习星。回放时选择 **从此练习** 会创建独立分支。
-
-![云港省调沙盘与下方主控区](docs/images/harbor.webp)
-
-| 操作 | 用途 |
+| To do this | Use these controls |
 | --- | --- |
-| 空格、`.` | 运行或暂停、暂停时单步。考试权限由教员配置 |
-| `C` | 调度指令，按设备类型和控制权选择目标 |
-| `G`、`/` | 切换全网拓扑，按名称、设备或馈线编号定位 |
-| `O` | [振荡传播与辨源](docs/OSCILLATIONS.md)，查看频差、有功增量和同频能流。辨源时隐藏源点提示 |
-| 滚轮、拖拽、双指 | 缩放与平移。复位视角可回到全景 |
-| 省网区位 | 看地貌、相邻省份和本省端交换量，在联算中可跳到省网或联络线 |
+| Inspect a province during a national mission | Click its name on the map or use **选择省网**. The national assignment and clock stay with you. |
+| Take a provincial assignment | Open **演练中心 → 席位任务**, choose a province and pick a mission. **省网专项** runs that province alone. **八省互联** runs the 50,000-bus system with your authority limited to that province. |
+| Compare options | Pause and select devices, or drag between controllable plants to propose a balanced output transfer. Stage up to four orders in each of plans **A** and **B**. Preview up to 30 seconds before issuing orders individually. Scheduled surprises stay hidden. |
+| Work an incident | Open [**应急挑战**](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency). Read the budget, choose a seed, then take over with **接管现场**. Opening the link alone keeps your shift intact. |
 
-## 国调、八个省调与应急挑战
+### Know the objectives before committing
 
-共 **11 个模型、72 项席位任务、9 项应急挑战**。国调三项为「跨区驰援」「北电入城」「北环复联」。每省都有 3 项专属任务和 5 项共训。共训沿用晚峰平衡、备用接力、双端复电、检修转供、AGC 联调五种主题，各省使用自己的负荷、设备、时点和目标。
+Select a card. Under **任务简介**, click **查看全部** next to **阶段目标** for the exact checkpoints, limits and requirements for each star. Change difficulty, starting conditions or network scope and the preview updates. **返回选择** keeps the selection. **载入演练** starts a new shift and leaves the old one in the archive.
 
-| 省调 | 独立母线 | 地貌与主线 | 专属任务 | 应急挑战 |
-| --- | ---: | --- | --- | --- |
-| 云港 | 2,304 | 东部河口，港城环网 | 海湾保供、夜航泊位、海雾封岬 | 港城不眠 |
-| 岚川 | 1,536 | 西南峡谷，梯级水库 | 峡谷分流、上库泄洪、冷湖续电 | 峡江夜汛 |
-| 朔原 | 4,096 | 北部风带，戈壁风光 | 风口骤静、沙幕吞光、西汇改道 | 沙墙压境 |
-| 星岚 | 12,000 | 东北都市群，双电源 | 点亮金融城、西城生命线、算力环守夜 | 午夜急诊 |
-| 安澜 | 6,144 | 中部工业带，主变与分段 | 不停的产线、炉火不熄、空分保压 | 铁水未冷 |
-| 南屿 | 2,816 | 南部海峡，海缆与离岛 | 孤岛灯塔、两湾接力、白浪避风 | 灯塔熄灭 |
-| 雪原 | 3,240 | 西部雪岭，水火光热外送 | 雪线越岭、镜场覆雪、冰河南线 | 极夜山口 |
-| 北辰 | 8,192 | 山地双库，发电爬坡 | 双库接力、东湖回路、风停双库起 | 两城晚峰 |
+<p align="center">
+  <a href="docs/images/task-phone.webp"><img width="212" src="docs/images/task-phone.webp" alt="Phone-sized task picker showing the Whiteout objectives"></a>　
+  <a href="docs/images/stages.webp"><img width="570" src="docs/images/stages.webp" alt="All eleven Whiteout checkpoints and the requirements for each star on Standard"></a>
+</p>
 
-另有云港进阶「备用告急」「夏夜复演」「雷暴过境」、180 母线临海地调的「双母线转供」「复电操作票」，以及 9 母线校核网。独立省网与互联模型使用不同负荷尺度和馈线划分，母线数不能相加换算。
+In Snowfield’s **白障封关** at the evening peak, two plants must increase output by at least **27 MW** and **15 MW**. Restore the connection, verify supply and hold the grid within limits for 30 seconds. That is part of an eleven-step standard shift. Expert adds two more checks.
 
-**应急挑战** 还包含国调的「东线告急」，共九个场景。**故障编排** 可设定最多八次设备跳闸、机组限发、负荷突变、遥测中断、远控闭锁或母联分闸，替换或叠加课程扰动。
+**复杂度** describes the scenario. **跟班** (guided), **标准** (standard) and **极限** (expert) change how you play it. Guided pauses at the first disturbance. Expert adds a trip and a telemetry gap, shortens the confirmation window and caps orders. A recovered grid can still miss the risk budget.
 
-![八省和国调应急挑战](docs/images/challenges.webp)
+![Snowfield’s solar thermal complex and mountain corridor during Whiteout](docs/images/snow.webp)
 
-![全网拓扑中可缩放和查询的五万母线](docs/images/grid.webp)
+## Eight provinces, eight different problems
 
-## 自动存档和换设备
+The Hanhai operating area has **93 desk missions** and **nine emergency challenges**. National dispatch has three missions. Each province has three local missions, five shared drills and three combined scenarios. Linhai district adds two switching exercises.
 
-单文件和 Vercel 试玩在本机保存当前班次、历史、命令、回放和草案。再次打开优先恢复上次班次，进行中的练习在允许时暂停。可从 **复盘档案** 搜索和切换历史。辨源实验的临时波形与未提交题局只在内存中保留。
+<p align="center">
+  <a href="docs/images/regions/harbor-en.webp"><img width="160" src="docs/images/regions/harbor-en.webp" alt="Yungang · 云港 · Port ring · 2,304 buses"></a>
+  <a href="docs/images/regions/valley-en.webp"><img width="160" src="docs/images/regions/valley-en.webp" alt="Lanchuan · 岚川 · Hydro valleys · 1,536 buses"></a>
+  <a href="docs/images/regions/plains-en.webp"><img width="160" src="docs/images/regions/plains-en.webp" alt="Shuoyuan · 朔原 · Wind farms · 4,096 buses"></a>
+  <a href="docs/images/regions/metro-en.webp"><img width="160" src="docs/images/regions/metro-en.webp" alt="Xinglan · 星岚 · City loads · 12,000 buses"></a>
+</p>
 
-换设备、换域名、移动 HTML 或清除站点数据前，在 **复盘档案 → 导出备份** 下载 JSON。到新地址选 **导入备份**，等待复算后从列表选择原班次。同一班次保留本机记录。备份包含票号和操作理由。单班评价报告不能用于恢复。隐私模式或浏览器禁用持久存储时，关闭页面可能丢失练习。
+<p align="center">
+  <a href="docs/images/regions/works-en.webp"><img width="160" src="docs/images/regions/works-en.webp" alt="Anlan · 安澜 · Steel mills · 6,144 buses"></a>
+  <a href="docs/images/regions/isles-en.webp"><img width="160" src="docs/images/regions/isles-en.webp" alt="Nanyu · 南屿 · Subsea cables · 2,816 buses"></a>
+  <a href="docs/images/regions/ridge-en.webp"><img width="160" src="docs/images/regions/ridge-en.webp" alt="Snowfield · 雪原 · Export hub · 3,240 buses"></a>
+  <a href="docs/images/regions/flex-en.webp"><img width="160" src="docs/images/regions/flex-en.webp" alt="Beichen · 北辰 · Reservoirs · 8,192 buses"></a>
+</p>
 
-## 构建与启动
+*Counts are buses in the standalone provincial models. The interconnected model uses a different load scale and feeder layout.*
 
-已包含压缩美术资源。日常构建无需 Python、Blender 或外部地图服务。使用 Node.js 24。
+<details>
+<summary><strong>Find a mission by its Chinese in-game title</strong></summary>
+
+The five shared themes are peak balancing, reserve replacement, two-ended restoration, maintenance transfers and simplified AGC. Each province uses its own equipment and targets. Combined scenarios put multiple disturbances or constraints on the same desk.
+
+| Desk | Local | Combined | Crisis |
+| --- | --- | --- | --- |
+| National | 跨区驰援、北电入城、北环复联 | — | 东线告急 |
+| Yungang | 海湾保供、夜航泊位、海雾封岬 | 备用告急、夏夜复演、雷暴过境 | 港城不眠 |
+| Lanchuan | 峡谷分流、上库泄洪、冷湖续电 | 峡谷双险、两库错峰、雾锁南峡 | 峡江夜汛 |
+| Shuoyuan | 风口骤静、沙幕吞光、西汇改道 | 风带东移、金沙断面、制氢夜班 | 沙墙压境 |
+| Xinglan | 点亮金融城、西城生命线、算力环守夜 | 航站灯火、西城保电、云端迁移 | 午夜急诊 |
+| Anlan | 不停的产线、炉火不熄、空分保压 | 连铸不停、低温空分、错峰复产 | 铁水未冷 |
+| Nanyu | 孤岛灯塔、两湾接力、白浪避风 | 潮汐孤城、冷链靠港、海雾绕航 | 灯塔熄灭 |
+| Snowfield | 雪线越岭、镜场覆雪、冰河南线 | 白障封关、融冰窗口、雪线落日 | 极夜山口 |
+| Beichen | 双库接力、东湖回路、风停双库起 | 双城换班、库间接棒、长风回潮 | 两城晚峰 |
+| Linhai district | 双母线转供、复电操作票 | — | — |
+
+[Browse the desk picker](docs/images/challenge-entry.webp) · [Combined scenarios](data/combined-missions.json) · [Emergency definitions](data/incidents.json)
+
+</details>
+
+[![Nine illustrated emergencies with the Snowfield mountain pass selected](docs/images/challenges.webp)](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency)
+
+## Trace a fault to the feeder
+
+**重点高亮** highlights priority corridors while keeping the other routes visible. **全部潮流** adds the remaining readings. Press `G` to see the full topology with **50,000 buses, 59,994 AC branches and two DC links**. Press `/` to find an asset. Zoom with a wheel or pinch, then drag to pan.
+
+In Nanyu, select a bus on a ring and tap **查看进线**. The bright connection leads back to its parent transformer. All 2,816 buses are connected at the start of **孤岛灯塔**. Watch what happens to the hospital feeder when the cable trips at 40 seconds.
+
+<p align="center">
+  <a href="docs/images/grid.webp"><img width="594" src="docs/images/grid.webp" alt="The full 50,000-bus graph with AC and DC connections"></a>　
+  <a href="docs/images/inlet-phone.webp"><img width="172" src="docs/images/inlet-phone.webp" alt="A highlighted transformer inlet on Nanyu’s mobile topology"></a>
+</p>
+
+## Work the Yungang incident
+
+Open **演练中心 → 席位任务 → 云港省调 → 本省专属 → 海湾保供**. When you switch provinces, the picker may keep the previous shared topic or combined category. Choose **省网专项**, **标准** and **晚高峰** for this run.
+
+![Yungang after the Bay–Hub trip, with the two open ends and live readings on other lines](docs/images/harbor.webp)
+
+<details>
+<summary><strong>Walk through the first 55 seconds</strong> · contains hints</summary>
+
+1. Switch the lower deck to **单令**. Advance 30 seconds, then step three times. At **19:30:45** select the Bay–Hub alarm, check both ends and acknowledge it. Acknowledgment leaves the equipment out of service.
+2. In this synthetic exercise, inspect the far end of spare line **港城备用线 L58**. Check its open position and interlocks. Choose **合闸**, enter training ticket `YG-001` and a reason, then preview and issue the order. With automatic advance enabled, check the closed position two seconds later.
+3. Select **海湾电厂 G2** and set **238 MW**. The target takes effect at **19:30:50**. Step five seconds. Actual output has moved from 268 to **258 MW** and is still ramping.
+4. End the short exercise to inspect **操作影响**, or continue to handover for stars. In replay, select **从此练习** to branch from that moment. The original record stays available.
+
+![Action receipts with measurements before and after the command](docs/images/evidence.webp)
+
+The short run records 10 seconds of thermal overload. The recovery score is blank because no load was lost. Stars track mission objectives. The safety score measures the whole trajectory.
+
+</details>
+
+| Control | Action |
+| --- | --- |
+| `Space` · `.` | Run or pause · advance one step when paused |
+| `C` | Inspect available orders, authority and interlocks for the selected device |
+| `G` · `/` | Toggle full topology · search |
+| `O` | Open the oscillation lab in a practice shift with live measurements |
+| **故障编排** | Add or replace up to eight events, including trips, derating, load changes, missing telemetry, remote blocks and coupler opening |
+
+## Follow an oscillation
+
+Watch a disturbance travel through the national or provincial network. Compare frequency deviation at two stations with the change in active power on a line. Two successive peaks **2 seconds** apart correspond to **0.5 Hz**. Check the spectrum and same-frequency power direction before picking a source.
+
+<a href="docs/images/oscillations.mp4"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/wave-still.webp">
+  <img width="100%" src="docs/images/oscillations.webp" alt="A recorded teaching signal spreading across eight areas with synchronized waveforms">
+</picture></a>
+
+[Full 16-second clip](docs/images/oscillations.mp4) · [Measurement and source-finding guide](docs/OSCILLATIONS.md)
+
+In **辨源挑战** the source can be an energized load bus deep in a feeder. Follow the measured signal down through the regions. Source markers and ripples are hidden until you lock in a choice. The lab runs separately from dispatch scoring.
+
+## Keep your progress
+
+The hosted trial and the single file save shifts, stars, commands, replay history, camera position and drafts in your browser. Open **复盘档案** to return to earlier runs. Older shifts retain their scoring rules. Temporary source-finding traces last only for the open session.
+
+Before changing device, browser, domain or file location, use **复盘档案 → 导出备份**. Import the JSON with **导入备份** at the destination. Duplicate shift IDs keep the local copy. A score report is for review. Use a backup to restore progress. Backups include ticket numbers and reasons. Browser privacy settings can disable persistent storage.
+
+## Run locally
+
+The [offline edition](https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/raw/refs/heads/main/release/index.html) is one 24.5 MB HTML file. Save it and open it in a modern desktop browser. It includes the solver, terrain, fonts and synthetic data.
+
+For source builds, use **Node.js 24** with development dependencies installed. Production art is checked in.
 
 ```sh
 npm ci
@@ -90,44 +158,50 @@ npm run build:vercel
 npm run preview:vercel
 ```
 
-以上是[静态试玩版](docs/VERCEL.md)。若需服务版和单文件，请执行下列命令。实际启动使用 `tsx`，部署也须保留开发依赖。
+The static output in `dist-vercel/` runs the solver in a Web Worker and loads full-resolution terrain on demand. For the local service and single-file builds, run the following in the same checkout.
 
 ```sh
 npm run build
 npm start
 ```
 
-浏览器访问 [http://127.0.0.1:3000](http://127.0.0.1:3000)。开发时另开一个终端运行 `npm run dev`，Vite 将 `/api` 转发至 3000 端口。
+Open [127.0.0.1:3000](http://127.0.0.1:3000). The service uses worker threads, SQLite and WebSockets. It adds instructors, assignment, exams and review. During development, `npm run dev` in another terminal proxies `/api` to port 3000. The service uses `tsx` at runtime.
 
-- 默认数据目录为 `var/`，可用 `GRID_HOME` 修改。`HOST`、`PORT` 控制监听地址和端口，默认仅监听回环地址。
-- 首次启动生成 `instructor.key`、`admin.key` 和 `sessions.key`。通过右上角 **调度席身份** 登录教员或管理员。保护好密钥和数据库，避免放入静态目录或提交到仓库。正式接入前应替换本机密钥登录并启用 HTTPS。
+<details>
+<summary><strong>Configuration, verification and troubleshooting</strong></summary>
 
-## 自检与故障排查
+- `HOST` and `PORT` control the listener. Keep the loopback default for local use. `GRID_HOME` defaults to `var/`. Protect the database and the generated `instructor.key`, `admin.key` and `sessions.key`. Use **调度席身份** to sign in locally. Configure organizational identity and HTTPS before internal deployment.
+- For an older web build, hard-refresh the original domain and keep site data. If loading stalls, check Worker access, image retry and the [deployment settings](docs/VERCEL.md).
+- A disabled order can indicate a local-only device, an authority boundary, a tag, a pending order or AGC participation. If a solve fails, inspect the last change in replay. Unknown readings stay unknown.
+- Large networks can advance more slowly than the requested speed. Reduce the multiplier and follow the simulation clock.
 
 ```sh
 npm run check
 npm test
 npm run import -- demo lab
+mkdir -p var
 npm run --silent drill -- section harbor > var/section.json
-npm run --silent drill -- --verify
-npm run --silent drill -- --joint
+npm run --silent drill -- --verify > var/courses.json
+npm run --silent drill -- --joint > var/joint.json
+npm run --silent reproduce
 ```
 
-| 现象 | 处理 |
-| --- | --- |
-| GitHub 页面显示源代码或文件过大 | 点 Download raw file，保存完整 HTML 再打开 |
-| 站点仍显示先前版本 | 从原生产域名执行强制刷新（Windows、Linux 使用 Ctrl + Shift + R，macOS 使用 ⌘ + Shift + R）。请保留站点存储和本机进度 |
-| 页面一直在加载 | 检查下载完整性、浏览器 Worker 权限和网络。Vercel 用 `dist-vercel`，受管内网终端可用本地服务版 |
-| 开关或机组按钮不可操作 | 核对省调辖区、票据、检修挂牌、远控、未生效指令、AGC 参与和考试权限 |
-| 读数未知、计算未收敛 | 检查量测版本、孤岛和拓扑变化。用回放定位原因，在允许的练习中建立分支 |
-| 运行速度低于设定倍率 | 大网受 CPU 和存储影响。减小倍率，查看仿真时标，保留每次必要的交流解 |
-| 重启后找不到原会话 | 核对原浏览器、域名、文件位置或服务端的 `GRID_HOME` 与会话签名密钥 |
+Run `reproduce` after finishing a service shift. [Full verification](docs/VALIDATION.md) covers browser checks, Python 3.12, independent calculations and the 50,000-bus runs.
 
-## 开发与验收资料
+</details>
 
-- [Vercel 发布、缓存、限速测试和重试](docs/VERCEL.md)
-- [架构、时序、精度、内网部署与恢复](docs/ARCHITECTURE.md)
-- [会话 API、数据字典和只读内网接口](docs/API.md)
-- [教学规则、轨迹指标和评分公式](docs/RULES.md)
-- [实测、复现命令与已知限制](docs/VALIDATION.md)
-- [资源盘点和下一阶段](ASSUMPTIONS.md) · [美术源文件](art/README.md) · [原始任务](docs/TASK.md)
+## Simulation and evidence
+
+The discrete-event engine recomputes topology and quasi-static AC power flow after electrical changes. Breaker delays, ramp limits, simplified AGC, reactive limits, interrupted supply and missing measurements feed the replay and evaluation.
+
+- **11 synthetic models** span a 9-bus reference, a 180-bus district, eight provinces and the national network. [59 operating points](docs/validation/pandapower.json) were checked independently against pandapower. [PyPSA and HiGHS](docs/validation/plan.json) provide a separate planning example.
+- **102 missions** have [reference runs](docs/validation/courses.json). All **88 provincial assignments** also have [interconnected runs](docs/validation/joint.json). These establish feasible paths for the recorded settings. Different seeds and custom events can change the outcome.
+- The public beta uses synthetic data and teaching rules. Frequency stability, transients, protection coordination and N−1 security remain unassessed. The million-bus experiment covers directory lookup only. There is no control path to a live grid. Real data and procedures require independent validation.
+
+### Technical documentation
+
+The detailed engineering notes are in Chinese.
+
+[Architecture and recovery](docs/ARCHITECTURE.md) · [API and read-only integration](docs/API.md) · [Rules and scoring](docs/RULES.md) · [Validation and benchmarks](docs/VALIDATION.md) · [Vercel delivery](docs/VERCEL.md) · [Assumptions and remaining work](ASSUMPTIONS.md) · [Art sources](art/README.md) · [Original brief](docs/TASK.md)
+
+<p align="center"><a href="README.zh-CN.md">阅读中文版</a>　·　<a href="https://grid-dispatch-simulation-cockpit.vercel.app/">Take the desk</a></p>

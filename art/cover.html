@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tidal Grid · Public Beta 01</title>
+    <style>
+      @font-face {
+        font-family: Display;
+        src: url('../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2');
+        font-weight: 800;
+      }
+      @font-face {
+        font-family: UI;
+        src: url('../node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2');
+        font-weight: 700;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        width: 2000px;
+        height: 740px;
+        position: relative;
+        color: #edf8ff;
+        background: #030f1c;
+        font:
+          700 28px UI,
+          'Noto Sans CJK SC',
+          sans-serif;
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .terrain {
+        position: absolute;
+        left: 490px;
+        top: -252px;
+        width: 1872px;
+        height: 1248px;
+        background: url('../web/src/art/harbor.webp') center / cover;
+      }
+      .circuit {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, #041020 2%, #041124 24%, #041124c4 35%, transparent 55%),
+          linear-gradient(0deg, #01101e85, transparent 19%, transparent 82%, #00122280);
+      }
+      .plot {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, #65fff51a 1px, transparent 1px) 32px 0 / 48px 48px,
+          linear-gradient(#65fff51a 1px, transparent 1px) 0 16px / 48px 48px;
+        mask-image: linear-gradient(105deg, #0009, transparent 48%);
+      }
+      .halo {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 720px 400px at 27% 61%, #12aeed27, transparent),
+          radial-gradient(ellipse 540px 440px at 12% 32%, #16eeb217, transparent);
+      }
+      .plate {
+        position: absolute;
+        left: 102px;
+        top: 84px;
+        height: 90px;
+        display: flex;
+        align-items: center;
+        gap: 23px;
+        letter-spacing: 0.11em;
+      }
+      .mark {
+        width: 78px;
+      }
+      .edition {
+        color: #ffcd80;
+        font-size: 25px;
+        padding: 9px 18px 10px;
+        background: #292826aa;
+        border: 2px solid #fdb56094;
+        border-radius: 7px;
+      }
+      .name {
+        font-size: 48px;
+        letter-spacing: 0.17em;
+      }
+      h1 {
+        position: absolute;
+        left: 96px;
+        top: 216px;
+        font:
+          800 215px/1 Display,
+          'Noto Sans CJK SC',
+          sans-serif;
+        letter-spacing: -0.019em;
+        text-shadow: 0 10px 30px #00112185;
+      }
+      em {
+        color: #53f5d1;
+        font-style: normal;
+      }
+      .sub {
+        position: absolute;
+        left: 111px;
+        top: 481px;
+        font-size: 35px;
+        line-height: 1;
+        letter-spacing: 0.14em;
+      }
+      .ticker {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        left: 112px;
+        bottom: 87px;
+        color: #b3d3e8;
+        letter-spacing: 0.08em;
+        font-size: 26px;
+      }
+      .signal {
+        width: 88px;
+        height: 23px;
+        transform: skewX(-30deg);
+        background: repeating-linear-gradient(90deg, #5de2d0 0 12px, transparent 12px 18px);
+        mask-image: linear-gradient(90deg, white, #0004);
+      }
+      .ticker b {
+        color: #ff9275;
+        font-weight: 700;
+      }
+      .ticker i {
+        border-left: 2px solid #8fc6e47a;
+        height: 22px;
+        margin: 0 5px;
+      }
+      .chinese {
+        display: none;
+      }
+      :lang(zh-CN) .english {
+        display: none;
+      }
+      :lang(zh-CN) .chinese {
+        display: block;
+      }
+      :lang(zh-CN) h1 {
+        font: 700 227px/1.1 'Noto Sans CJK SC';
+        transform: skewX(-10deg);
+        top: 194px;
+        letter-spacing: 0.04em;
+        -webkit-text-stroke: 7px;
+      }
+      :lang(zh-CN) .sub {
+        letter-spacing: 0.26em;
+        font-size: 43px;
+        top: 486px;
+      }
+      :lang(zh-CN) .name {
+        font: 800 61px/1 Display;
+        letter-spacing: 0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- A title card for the documentation. Coordinates and circuits are the
+         synthetic harbor layout. The cockpit screenshots use the running UI. -->
+    <div class="terrain"></div>
+    <div class="shade"></div>
+    <div class="halo"></div>
+    <div class="plot"></div>
+    <svg class="circuit" viewBox="-180 -160 1560 1040" aria-hidden="true">
+      <defs>
+        <filter id="bloom" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+      </defs>
+      <g id="lines"></g>
+      <g id="buses"></g>
+    </svg>
+    <div class="plate">
+      <img alt="" src="../web/src/tide.svg" class="mark" />
+      <span class="name english">潮境</span>
+      <span class="name chinese">TIDAL GRID</span>
+      <span class="edition english">PUBLIC BETA 01</span>
+      <span class="edition chinese">首次公测 · 试玩版</span>
+    </div>
+    <h1 class="english">TIDAL <em>GRID</em></h1>
+    <h1 class="chinese">潮<em>境</em></h1>
+    <p class="sub english">GRID DISPATCH SIMULATOR</p>
+    <p class="sub chinese">电网调度模拟驾驶舱</p>
+    <div class="ticker">
+      <span class="signal"></span>
+      <span>19:30:45</span><i></i> <span class="english">YUNGANG</span><span class="chinese">云港省调</span>
+      <i></i><b class="english">L24 TRIPPED</b><b class="chinese">L24 跳闸</b>
+    </div>
+    <script type="module">
+      if (new URL(location.href).searchParams.get('lang') === 'zh') document.documentElement.lang = 'zh-CN'
+      const [coords, grid] = await Promise.all(
+        ['layout', 'core'].map((name) => fetch('../data/' + name + '.json').then((r) => r.json()))
+      )
+      const layer = document.querySelector('.circuit')
+      layer.style.cssText = 'width:1872px;height:1248px;top:-252px;left:490px'
+      const teal = '#69ffdf',
+        hot = '#ff7256',
+        amber = '#ffc168'
+      for (const { id, from, to } of [...grid.lines, ...grid.transformers, ...grid.couplers]) {
+        const [x, y] = coords[from],
+          [u, v] = coords[to]
+        const angle = (Math.atan2(v - y, u - x) * 180) / Math.PI
+        const length = Math.hypot(u - x, v - y)
+        const trip = id === 'L24'
+        const open = id === 'L58'
+        const color = open
+          ? '#93b6d2'
+          : trip || ['L13', 'L34'].includes(id)
+            ? hot
+            : ['T57', 'L29', 'L98'].includes(id)
+              ? amber
+              : teal
+        const path = 'M0 0H' + length
+        document.querySelector('#lines').innerHTML +=
+          '<g transform="translate(' +
+          x +
+          ' ' +
+          y +
+          ') rotate(' +
+          angle +
+          ')">' +
+          '<path d="' +
+          path +
+          '" stroke="#03162c" stroke-opacity=".6" stroke-width="8"/>' +
+          '<path d="' +
+          path +
+          '" stroke="' +
+          color +
+          '" stroke-opacity=".78" stroke-width="9" filter="url(#bloom)"/>' +
+          '<path d="' +
+          path +
+          '" stroke="' +
+          color +
+          '" stroke-width="3.2" ' +
+          (open || trip ? 'stroke-dasharray="12 9"' : '') +
+          '/>' +
+          (trip
+            ? '<g transform="translate(' +
+              length / 2 +
+              ' 0)"><circle r="45" fill="#fb452033" stroke="#ff8456" stroke-width="1.2"/><circle r="27" stroke="#ff916b" stroke-width="2" fill="#5c1c14"/><path d="M-9 -9L9 9 M-9 9L9 -9" stroke="#ffe4c4" stroke-width="5"/></g>'
+            : '') +
+          '</g>'
+      }
+      for (const [x, y] of Object.values(coords)) {
+        document.querySelector('#buses').innerHTML +=
+          '<g transform="translate(' +
+          x +
+          ' ' +
+          y +
+          ')"><circle r="23" fill="#03212d88" stroke="#64ffdaaa" stroke-width="1.5"/><circle r="13" fill="#052834" stroke="#88ffed" stroke-width="3"/><circle r="6" fill="#d4fff9"/></g>'
+      }
+      await document.fonts.ready
+      await Promise.all([...document.images].map((i) => i.decode()))
+      document.body.dataset.ready = 'true'
+    </script>
+  </body>
+</html>

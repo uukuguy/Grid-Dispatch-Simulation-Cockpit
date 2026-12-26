@@ -1,6 +1,6 @@
 # 在 Vercel 发布潮境试玩版
 
-[在线试玩](https://grid-dispatch-simulation-cockpit.vercel.app/) · [返回首页](../README.md) · [部署配置](../vercel.json) · [限速测试原始数据](validation/hosted.json)
+[在线试玩](https://grid-dispatch-simulation-cockpit.vercel.app/) · [返回首页](../README.zh-CN.md) · [部署配置](../vercel.json) · [限速测试原始数据](validation/hosted.json)
 
 公开试玩使用浏览器算力，支持 5 万母线国调、八省调、推演、故障编排、低频振荡练习、历史回放与本地备份。只发布合成数据。教员分配、正式身份、集中存档和内网只读接入使用[内网服务版](ARCHITECTURE.md#内网部署)。
 

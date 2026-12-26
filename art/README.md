@@ -20,3 +20,23 @@ art/cards.sh
 - `data/layout.json` 与 `data/region-layouts.json` 中的省调锚点、`data/areas.json` 中的跨区锚点与 `web/src/scene.json` 和 `web/src/scenes/*.json` 中的风轮、蒸汽和车辆路径共用画幅坐标。参考范围是 1200 × 720，四周预留水平 180、垂直 160 单位用于平移。所有电气连线、箭头、失供及未知遮罩均由前端根据会话观测绘制。
 - `art/cards.sh` 从九张主图生成独立 576 × 384 预览，供应急挑战和在线等待高清图时使用。主图不缩放。`npm run build:vercel` 逐个校验 Vite 输出和源 WebP 的二进制一致性。
 - `art/renders` 仅存中间产物。更新 `web/src/art` 后运行 `npm run build` 将资源重新内联到 `release/index.html`。
+
+## 公测封面与省网卡片
+
+[封面](cover.html)使用云港地形和 `data/layout.json` 中的设备坐标绘制湾枢线跳闸的场景插画。[八省图卡](provinces.html)按 `data/portfolio.json` 读取省名和独立模型母线数。两者供中英文 README 排版使用。正文中的界面图、振荡动图和录屏取自在浏览器中运行的试玩版。
+
+安装 Chromium、Noto Sans CJK SC 和 ImageMagick 后，从仓库根目录执行下列命令。可通过 `CHROMIUM` 指定浏览器路径，默认使用 `/usr/bin/chromium`。渲染只读取本地资源。
+
+```sh
+npm ci
+uv sync --frozen
+.venv/bin/python art/press.py
+mkdir -p docs/images/regions
+for file in art/renders/press/*.png; do
+  name=$(basename "$file" .png)
+  case "$name" in
+    cover-*) convert "$file" -quality 92 "docs/images/$name.webp" ;;
+    *) convert "$file" -quality 89 "docs/images/regions/$name.webp" ;;
+  esac
+done
+```

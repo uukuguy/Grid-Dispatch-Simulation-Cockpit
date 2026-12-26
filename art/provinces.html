@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>潮境 · 八省调度席</title>
+    <style>
+      @font-face {
+        font-family: Display;
+        src: url('../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2');
+      }
+      @font-face {
+        font-family: Label;
+        src: url('../node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2');
+      }
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: #030b16;
+        display: grid;
+        grid-template-columns: repeat(4, 480px);
+        width: 1920px;
+      }
+      article {
+        position: relative;
+        width: 480px;
+        height: 435px;
+        overflow: hidden;
+        font-family: 'Noto Sans CJK SC', sans-serif;
+        color: #f3faff;
+        background: #071a2b;
+      }
+      article > img {
+        width: 100%;
+        height: 320px;
+        object-fit: cover;
+      }
+      article:before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          #00142644 0%,
+          transparent 17%,
+          transparent 38%,
+          #051628bb 62%,
+          #051425 74%
+        );
+      }
+      .size {
+        position: absolute;
+        right: 16px;
+        top: 16px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font: 43px Display;
+        letter-spacing: 0.015em;
+        color: #fff;
+        border-radius: 9px;
+        padding: 3px 16px 9px;
+        background: #031421ed;
+        border: 2px solid #9be3ff52;
+      }
+      .size:before {
+        content: '';
+        width: 16px;
+        height: 16px;
+        transform: translateY(3px) rotate(45deg);
+        border: 4px solid var(--accent);
+        border-radius: 2px;
+      }
+      h2 {
+        position: absolute;
+        display: flex;
+        gap: 22px;
+        align-items: baseline;
+        bottom: 83px;
+        left: 31px;
+        font-size: 65px;
+        font-weight: 700;
+        text-shadow: 0 2px 12px #081421;
+        letter-spacing: 0.035em;
+      }
+      h2 span {
+        font: 44px Display;
+        letter-spacing: 0.065em;
+        color: var(--accent);
+      }
+      .role {
+        position: absolute;
+        left: 34px;
+        bottom: 28px;
+        font:
+          39px Label,
+          'Noto Sans CJK SC';
+        color: #deebfa;
+        line-height: 1.23;
+      }
+      i {
+        position: absolute;
+        bottom: 34px;
+        right: 33px;
+        width: 55px;
+        height: 26px;
+        transform: skewX(-28deg);
+        background: repeating-linear-gradient(90deg, var(--accent) 0 12px, transparent 12px 21px);
+        mask-image: linear-gradient(90deg, #0003, #000);
+      }
+      :lang(zh-CN) .role {
+        font-size: 35px;
+        letter-spacing: 0.09em;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      const names = {
+        harbor: ['YUNGANG', 'Port ring', '港城环网', '#5cf8d4'],
+        valley: ['LANCHUAN', 'Hydro valleys', '峡谷水电', '#83d6ff'],
+        plains: ['SHUOYUAN', 'Wind farms', '风电汇集', '#ffbe7c'],
+        metro: ['XINGLAN', 'City loads', '都市负荷', '#bea9fc'],
+        works: ['ANLAN', 'Steel mills', '工业园区', '#ffd28e'],
+        isles: ['NANYU', 'Subsea cables', '跨海电缆', '#5cf8d4'],
+        ridge: ['SNOWFIELD', 'Export hub', '高原外送', '#9ce9ff'],
+        flex: ['BEICHEN', 'Reservoirs', '双库调节', '#b4b5fe'],
+      }
+      const english = new URL(location.href).searchParams.get('lang') === 'en'
+      if (english) document.documentElement.lang = 'en'
+      const models = await fetch('../data/portfolio.json').then((r) => r.json())
+      for (const { id, short, buses } of models) {
+        if (!names[id]) continue
+        const [roman, en, cn, accent] = names[id]
+        const card = document.createElement('article')
+        card.id = id
+        card.style.setProperty('--accent', accent)
+        card.innerHTML = `<img alt="" src="../web/src/art/cards/${id}.webp">
+          <div class="size">${buses.toLocaleString('en-US')}</div>
+          <h2>${short}<span>${roman}</span></h2>
+          <div class="role">${english ? en : cn}</div><i></i>`
+        document.body.append(card)
+      }
+      await Promise.all([...document.images].map((i) => i.decode()))
+      await document.fonts.ready
+      document.body.dataset.ready = 'true'
+    </script>
+  </body>
+</html>

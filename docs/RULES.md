@@ -1,6 +1,6 @@
 # 教学规则、轨迹评分和练习星级
 
-[试玩说明](../README.md) · [配置](../data/config.json) · [条款](../data/rules.json) · [完整报告样例](validation/report.json)
+[试玩说明](../README.zh-CN.md) · [配置](../data/config.json) · [条款](../data/rules.json) · [完整报告样例](validation/report.json)
 
 所有阈值、时间权重和规则来自本项目的合成教学设计，未取得实际调度规程、企业限额或业务签审。安全评价只覆盖模型能验证的部分。评价报告记录缺失量测、失供、未知区间和未评价项目，不能作为真实运行结论。
 
