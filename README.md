@@ -5,10 +5,10 @@
 <p align="center">
   <strong><a href="https://grid-dispatch-simulation-cockpit.vercel.app/">Play in your browser</a></strong>　/　
   <a href="https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency">Open emergency challenges</a>　/　
-  <a href="https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/raw/refs/heads/main/release/index.html">Download the offline HTML</a>
+  <a href="https://github.com/uukuguy/Tidal-Grid/raw/refs/heads/main/release/index.html">Download the offline HTML</a>
 </p>
 
-# Tidal Grid
+# Tidal Grid · Power Grid Dispatch Simulator
 
 At 19:30:45, both breakers on Yungang’s Bay–Hub line trip. Two other lines are overloaded. A spare circuit is live at one end. The thermal plant can ramp down, but it needs time. **Which order goes first?**
 
@@ -144,17 +144,21 @@ In **辨源挑战** the source can be an energized load bus deep in a feeder. Fo
 
 ## Keep your progress
 
+**Returning players** can continue at the [original trial address](https://grid-dispatch-simulation-cockpit.vercel.app/) in the same browser profile. The GitHub rename to `Tidal-Grid` leaves your saves in place. The full release is planned for `tidal-grid.vercel.app`. Browsers keep each site's data separate.
+
 The hosted trial and the single file save shifts, stars, commands, replay history, camera position and drafts in your browser. Open **复盘档案** to return to earlier runs. Older shifts retain their scoring rules. Temporary source-finding traces last only for the open session.
 
 Before changing device, browser, domain or file location, use **复盘档案 → 导出备份**. Import the JSON with **导入备份** at the destination. Duplicate shift IDs keep the local copy. A score report is for review. Use a backup to restore progress. Backups include ticket numbers and reasons. Browser privacy settings can disable persistent storage.
 
 ## Run locally
 
-The [offline edition](https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/raw/refs/heads/main/release/index.html) is one 24.5 MB HTML file. Save it and open it in a modern desktop browser. It includes the solver, terrain, fonts and synthetic data.
+The [offline edition](https://github.com/uukuguy/Tidal-Grid/raw/refs/heads/main/release/index.html) is one 24.5 MB HTML file. Save it and open it in a modern desktop browser. It includes the solver, terrain, fonts and synthetic data.
 
 For source builds, use **Node.js 24** with development dependencies installed. Production art is checked in.
 
 ```sh
+git clone https://github.com/uukuguy/Tidal-Grid.git
+cd Tidal-Grid
 npm ci
 npm run build:vercel
 npm run preview:vercel
@@ -172,6 +176,7 @@ Open [127.0.0.1:3000](http://127.0.0.1:3000). The service uses worker threads, S
 <details>
 <summary><strong>Configuration, verification and troubleshooting</strong></summary>
 
+- If you cloned the project before the rename and use HTTPS, update your remote with `git remote set-url origin https://github.com/uukuguy/Tidal-Grid.git`.
 - `HOST` and `PORT` control the listener. Keep the loopback default for local use. `GRID_HOME` defaults to `var/`. Protect the database and the generated `instructor.key`, `admin.key` and `sessions.key`. Use **调度席身份** to sign in locally. Configure organizational identity and HTTPS before internal deployment.
 - For an older web build, hard-refresh the original domain and keep site data. If loading stalls, check Worker access, image retry and the [deployment settings](docs/VERCEL.md).
 - A disabled order can indicate a local-only device, an authority boundary, a tag, a pending order or AGC participation. If a solve fails, inspect the last change in replay. Unknown readings stay unknown.

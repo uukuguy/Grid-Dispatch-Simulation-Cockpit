@@ -1,5 +1,5 @@
 [project]
-name = "grid-dispatch-simulation-cockpit"
+name = "tidal-grid"
 version = "0.1.0"
 description = "潮境 · 电网调度模拟驾驶舱 · 独立交流潮流校核与浏览器验收"
 readme = "README.md"

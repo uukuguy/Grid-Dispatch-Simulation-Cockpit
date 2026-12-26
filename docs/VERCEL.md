@@ -4,11 +4,22 @@
 
 公开试玩使用浏览器算力，支持 5 万母线国调、八省调、推演、故障编排、低频振荡练习、历史回放与本地备份。只发布合成数据。教员分配、正式身份、集中存档和内网只读接入使用[内网服务版](ARCHITECTURE.md#内网部署)。
 
+## 试玩版与正式版域名
+
+| 版本 | Vercel 域名 | 发布安排 |
+| --- | --- | --- |
+| 公开试玩版 | [grid-dispatch-simulation-cockpit.vercel.app](https://grid-dispatch-simulation-cockpit.vercel.app/) | 保留现有项目和域名，玩家可在原浏览器继续演练 |
+| 正式版 | `tidal-grid.vercel.app` | 仅列入发布计划，尚未预订。正式版上线时核对可用性并单独绑定 |
+
+GitHub 仓库已更名为 [uukuguy/Tidal-Grid](https://github.com/uukuguy/Tidal-Grid)。更新试玩版时，沿用现有 Vercel 项目 `grid-dispatch-simulation-cockpit`，让原域名直接提供页面。请勿将试玩站重定向到正式版。若重新导入仓库，请检查 Vercel 根据仓库名建议的项目名，避免误用 `tidal-grid` 发布试玩版。
+
+浏览器按来源隔离数据。试玩版在 IndexedDB 的 `tide-training-v1` 保存班次与回放，在 localStorage 的 `tide-file` 及其班次键下保存当前进度指针和方案草案。仓库改名无需更改这些键。正式版上线前应在独立环境验证试玩版 JSON 备份的导入和去重，跨域跳转无法自动带走存档。
+
 ## 核对线上版本
 
-正式地址为 [grid-dispatch-simulation-cockpit.vercel.app](https://grid-dispatch-simulation-cockpit.vercel.app/)。[应急挑战直达](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency)会打开选题窗，保留原有演练，随后从地址栏移除打开面板的参数。取消选题可回原局。
+[应急挑战直达](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency)会打开选题窗，保留原有演练，随后从地址栏移除打开面板的参数。取消选题可回原局。
 
-首个公开测试版于 2026-12-26 用 Vercel CLI 构建，含弹窗稳定性修复的应用提交为 [`51ea6b6`](https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/commit/51ea6b6f6aa574a329511840e072d8ee190b6703)。先暂缓分配域名，核对入口、计算线程、主脚本、样式和三组地图，再切换原生产域名。切换后，匿名访问 `/`、`/index.html` 和 `/?view=emergency` 都返回 200，三个响应解压后相同。[42 个公开文件](validation/public-assets.json)均与该提交的本地构建逐字节相同。首屏 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 385,143 B，另按需下载 WebP 和字体。离线 HTML 为 24,524,761 B。
+首个公开测试版于 2026-12-26 用 Vercel CLI 构建，含弹窗稳定性修复的应用提交为 [`51ea6b6`](https://github.com/uukuguy/Tidal-Grid/commit/51ea6b6f6aa574a329511840e072d8ee190b6703)。先暂缓分配域名，核对入口、计算线程、主脚本、样式和三组地图，再切换原生产域名。切换后，匿名访问 `/`、`/index.html` 和 `/?view=emergency` 都返回 200，三个响应解压后相同。[42 个公开文件](validation/public-assets.json)均与该提交的本地构建逐字节相同。首屏 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 385,143 B，另按需下载 WebP 和字体。离线 HTML 为 24,524,761 B。
 
 [匿名浏览器实测](validation/public-browser.json)在新建的 Chromium 配置中，首班含国调高清图共 10 个响应，按 `encodedBodySize` 统计为 1,405,861 B，比原站整包 17,717,918 B 少 92.1%。同一配置关页后再访问，9 个静态资源的 `transferSize` 为 0，HTML 重新验证。记录含当次浏览器计时，受网络和本机并发计算影响。
 
@@ -20,7 +31,7 @@
 
 ## 从 GitHub 部署
 
-1. 在 Vercel 导入 `uukuguy/Grid-Dispatch-Simulation-Cockpit`。选择含 [vercel.json](../vercel.json) 的 `main` 分支作为生产分支。发布前可用 `work` 预览。
+1. 在试玩版项目的 Git 设置中核对关联仓库 `uukuguy/Tidal-Grid`。选择含 [vercel.json](../vercel.json) 的 `main` 分支作为生产分支。发布前可用 `work` 预览。
 2. 根目录选仓库根目录 `./`，框架用 Vite，Node.js 选 24.x。保留仓库中的命令和输出目录。项目若有原先的手动覆盖，先对照下表。
 3. 部署后打开站点根路径 `/`。首次进入应显示“潮境 · 试玩版”的线路动画，然后进入“瀚海互联经营区 · 跨区驰援”，时钟暂停在 19∶30∶00。检查省网、单步、复盘档案和重新打开后的进度。
 4. 为长期游玩保留同一个生产域名。预览地址、生产地址、独立域名和本地文件各有自己的存档空间。换地址前请在旧地址的 **复盘档案 → 导出备份** 下载 JSON，再在新地址 **导入备份**。重复的班次会保留原记录。

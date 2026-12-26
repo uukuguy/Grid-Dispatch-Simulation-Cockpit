@@ -5,10 +5,10 @@
 <p align="center">
   <strong><a href="https://grid-dispatch-simulation-cockpit.vercel.app/">在线试玩</a></strong>　/　
   <a href="https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency">直达应急挑战</a>　/　
-  <a href="https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/raw/refs/heads/main/release/index.html">下载离线单页版</a>
+  <a href="https://github.com/uukuguy/Tidal-Grid/raw/refs/heads/main/release/index.html">下载离线单页版</a>
 </p>
 
-# 潮境 · 电网调度驾驶舱
+# 潮境 · 电网调度模拟驾驶舱
 
 19:30:45，云港湾枢线两端跳闸，另外两条线路已经过载。港城备用线一端带电，海湾电厂能降出力，但机组爬坡需要时间。**你的第一道指令发给谁？**
 
@@ -142,17 +142,21 @@
 
 ## 保存进度，换设备继续
 
+**老玩家无需迁移存档。** GitHub 仓库更名为 `Tidal-Grid` 后，用原来的浏览器和用户配置打开[原试玩地址](https://grid-dispatch-simulation-cockpit.vercel.app/)即可继续。正式版计划使用 `tidal-grid.vercel.app`，浏览器会分别保存两个站点的数据。
+
 在线试玩和离线单页版都会在本机保存班次、星级、操作、回放、视角与方案草案。打开 **复盘档案** 可以找回玩过的记录。旧班次沿用旧计星规则，辨源实验的临时波形只保留在当前会话中。
 
 换设备、换浏览器、换域名、移动 HTML 文件或清理站点数据前，请先从 **复盘档案 → 导出备份** 下载 JSON。在新地址点 **导入备份**，等待复算。重复班次保留本机记录。恢复进度需要备份文件，单局评价报告只供查阅。备份含操作票号和理由，需妥善保管。隐私模式或受管浏览器可能禁用持久存储。
 
 ## 在本机运行
 
-[离线单页试玩版](https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/raw/refs/heads/main/release/index.html) 约 24.5 MB，包含仿真内核、地形、字体和合成数据。保存完整文件后，用现代桌面浏览器打开即可离线练习。
+[离线单页试玩版](https://github.com/uukuguy/Tidal-Grid/raw/refs/heads/main/release/index.html) 约 24.5 MB，包含仿真内核、地形、字体和合成数据。保存完整文件后，用现代桌面浏览器打开即可离线练习。
 
 从源码构建使用 **Node.js 24**，保留开发依赖。美术成品已随仓库提供。
 
 ```sh
+git clone https://github.com/uukuguy/Tidal-Grid.git
+cd Tidal-Grid
 npm ci
 npm run build:vercel
 npm run preview:vercel
@@ -170,6 +174,7 @@ npm start
 <details>
 <summary><strong>配置、自检与故障排查</strong></summary>
 
+- 更名前已通过 HTTPS 克隆仓库的开发者可执行 `git remote set-url origin https://github.com/uukuguy/Tidal-Grid.git` 更新远程地址。
 - `HOST` 和 `PORT` 控制监听地址与端口，本机使用默认回环地址即可。`GRID_HOME` 默认指向 `var/`。保护数据库以及首次生成的 `instructor.key`、`admin.key`、`sessions.key`。右上角 **调度席身份** 可登录本机教员或管理员。正式内网部署前需接入统一身份和 HTTPS。
 - 如果还是旧页面，请在原生产域名强制刷新，保留站点存储。加载停滞时核对 Worker 权限和图片重试入口，参见[部署排查](docs/VERCEL.md)。
 - 无法签发时，检查辖区、操作票、挂牌、远控状态、未执行指令或 AGC 参与情况。求解异常可从回放定位变化，未知量测不能当成零。
