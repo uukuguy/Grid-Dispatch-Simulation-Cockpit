@@ -46,6 +46,7 @@
 
 - 任务与可用模型共 204 种搭配，含校核用例。逐一组合 3 种工况和 3 档难度，使用局号 9099 独立开局 1,836 次。逐项比对开局前的阶段编号、文字、顺序、三星要求与开局后任务，全部一致。这项检查只核对开局，不计入上面的通关记录。
 - [弹窗稳定性](../scripts/dialog_test.py)在 Chromium 和离线 Firefox 中开启系统动效，触发云港线路跳闸。在演练中心、阶段目标和调度指令分别停留，等待字体和图片就绪，每个窗口连续取 4 张全屏截图，同一组内像素一致。运行中打开调度指令，时钟继续推进。核对搜索、确认交班进报告及档案进报告时，逐帧没有露出无弹窗的底图。手机宽度下首次显示已定位到当前任务，按 Esc 逐层返回。
+- 在[公开试玩](https://grid-dispatch-simulation-cockpit.vercel.app/)上使用 390 × 844 模拟触屏，先按 `G` 打开 5 万母线全网图，再进演练中心。静置 60.4 秒，34 张截图相同。3,176 次动画帧回调中，弹窗始终可见，位置和尺寸不变。另切到应急挑战和故障编排，每个面板 4 张截图组内一致。仅在等待界面稳定后比较静止像素，运行时量测、等待提示和振荡实验仍可更新。
 - 对 24 个实际渲染状态检查浮标、设备节点、告警与视图控件的遮挡，覆盖八省、国调、送受断面和下钻。手机另对总览和全网各测 19 种视口，核对控件触达和视图切换。
 - 用触控 Chromium 依次选择 93 项席位任务和 9 项应急挑战，打开每个阶段目标窗口。按 12 种尺寸复核任务列表、应急卡片和左下角的切换任务。窗口可滚到最后一个阶段和第三颗星，保留操作按钮。白障封关标准档展示 11 项，极限档 13 项。标准档从窗口直接开局后，与局内简报的顺序和文字逐项一致。
 - 南屿开局核对 2,816 条母线、2,949 条支路和 130 条进线。只看骨干时有 13 条母线。选中下级母线和支路都能跟踪至主变，单电压筛选时跨电压进线消失。推进到 40 秒见 L107 跳闸，离岛医院下级母线失电。
@@ -117,6 +118,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 .venv/bin/playwright install firefox
 .venv/bin/python scripts/browser_test.py file --browser firefox --extended --images var/firefox
 SHOTS=var/dialog-firefox .venv/bin/python scripts/dialog_test.py file
+DIALOG_HOLD_SECONDS=60 SHOTS=var/dialog-phone .venv/bin/python scripts/dialog_test.py offline
 .venv/bin/python scripts/browser_test.py offline --extended --images var/chromium
 .venv/bin/python scripts/layout_test.py
 for name in mobile_map briefing feeder voltage navigation emergency difficulty program province network deck redispatch hunt swing resume backup dialog

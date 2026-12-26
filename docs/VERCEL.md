@@ -10,6 +10,10 @@
 
 首个公开测试版于 2026-12-26 用 Vercel CLI 构建，含弹窗稳定性修复的应用提交为 [`51ea6b6`](https://github.com/uukuguy/Grid-Dispatch-Simulation-Cockpit/commit/51ea6b6f6aa574a329511840e072d8ee190b6703)。先暂缓分配域名，核对入口、计算线程、主脚本、样式和三组地图，再切换原生产域名。切换后，匿名访问 `/`、`/index.html` 和 `/?view=emergency` 都返回 200，三个响应解压后相同。[42 个公开文件](validation/public-assets.json)均与该提交的本地构建逐字节相同。首屏 HTML、CSS 与 JavaScript 含 Worker 的 gzip 估算为 385,143 B，另按需下载 WebP 和字体。离线 HTML 为 24,524,761 B。
 
+[匿名浏览器实测](validation/public-browser.json)在新建的 Chromium 配置中，首班含国调高清图共 10 个响应，按 `encodedBodySize` 统计为 1,405,861 B，比原站整包 17,717,918 B 少 92.1%。同一配置关页后再访问，9 个静态资源的 `transferSize` 为 0，HTML 重新验证。记录含当次浏览器计时，受网络和本机并发计算影响。
+
+离线下载的 SHA-256 为 `77579d6d078e895d95827c7ced4da24e1b304a53fad1f74db291d21af9c62dd0`。在仓库根目录执行 `sha256sum release/index.html` 可核对文件。
+
 核对版本可查看 HTML 引用的 `index-DnOGGBMw.js` 和 `style-DG0BO1cm.css`。Worker 为 `local.worker-PUKJdr9J.js`。后续版本的文件名会改变。Git 推送是否自动发布取决于项目的 Git 集成和生产分支设置。
 
 [演练中心顶部](images/challenge-entry.webp)有席位任务、应急挑战和故障编排。打开[应急挑战](images/challenges.webp)能看到 9 个独立场景。公开地址的 1440 像素视口核对了 5 万母线、回到原局、云港阶段目标与存档导出。1280 和 390 像素视口从简介接管「极夜山口」，核对了雪原地图。左下角的切换仅列当前席位。长期开着页面时可先暂停并等待存档，再强制刷新。保留站点存储。
@@ -49,6 +53,7 @@
 
 ```sh
 .venv/bin/python scripts/published_test.py https://grid-dispatch-simulation-cockpit.vercel.app/ --match dist-vercel
+DIALOG_HOLD_SECONDS=60 .venv/bin/python scripts/dialog_test.py https://grid-dispatch-simulation-cockpit.vercel.app/
 ```
 
 - 添加 `--files-only` 跳过浏览器，仅核对文件。若只需验证交互即可去掉 `--match dist-vercel`。本机预览可将网址替换为 `npm run preview:vercel` 打印的回环地址。

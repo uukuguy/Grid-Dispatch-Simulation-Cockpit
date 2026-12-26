@@ -1,0 +1,152 @@
+{
+  "browser": "Chromium 156.0.8078.79",
+  "root": "https://grid-dispatch-simulation-cockpit.vercel.app/",
+  "cold": {
+    "htmlEndMs": 332,
+    "ttfbMs": 303,
+    "firstPaintMs": 1488,
+    "files": [
+      {
+        "path": "/",
+        "body": 6060,
+        "wire": 6360,
+        "decoded": 25077
+      },
+      {
+        "path": "/assets/index-DnOGGBMw.js",
+        "body": 251241,
+        "wire": 251541,
+        "decoded": 913221
+      },
+      {
+        "path": "/assets/style-DG0BO1cm.css",
+        "body": 42104,
+        "wire": 42404,
+        "decoded": 166382
+      },
+      {
+        "path": "/assets/local.worker-PUKJdr9J.js",
+        "body": 100152,
+        "wire": 100452,
+        "decoded": 286701
+      },
+      {
+        "path": "/assets/atlas-gDiIa9Sb.webp",
+        "body": 39274,
+        "wire": 39574,
+        "decoded": 39274
+      },
+      {
+        "path": "/assets/atlas-e-mkyVWJ.webp",
+        "body": 877154,
+        "wire": 877454,
+        "decoded": 877154
+      },
+      {
+        "path": "/assets/barlow-latin-700-normal-A9pxMQ4z.woff2",
+        "body": 22788,
+        "wire": 23088,
+        "decoded": 22788
+      },
+      {
+        "path": "/assets/barlow-latin-600-normal-DILqtrty.woff2",
+        "body": 22772,
+        "wire": 23072,
+        "decoded": 22772
+      },
+      {
+        "path": "/assets/barlow-latin-500-normal-BPAOfeC8.woff2",
+        "body": 22008,
+        "wire": 22308,
+        "decoded": 22008
+      },
+      {
+        "path": "/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2",
+        "body": 22308,
+        "wire": 22608,
+        "decoded": 22308
+      }
+    ],
+    "controlsMs": 8746,
+    "hdMs": 11098
+  },
+  "return": {
+    "htmlEndMs": 257,
+    "ttfbMs": 233,
+    "firstPaintMs": 1128,
+    "files": [
+      {
+        "path": "/",
+        "body": 6060,
+        "wire": 300,
+        "decoded": 25077
+      },
+      {
+        "path": "/assets/index-DnOGGBMw.js",
+        "body": 251241,
+        "wire": 0,
+        "decoded": 913221
+      },
+      {
+        "path": "/assets/style-DG0BO1cm.css",
+        "body": 42104,
+        "wire": 0,
+        "decoded": 166382
+      },
+      {
+        "path": "/assets/local.worker-PUKJdr9J.js",
+        "body": 100152,
+        "wire": 0,
+        "decoded": 286701
+      },
+      {
+        "path": "/assets/barlow-latin-700-normal-A9pxMQ4z.woff2",
+        "body": 22788,
+        "wire": 0,
+        "decoded": 22788
+      },
+      {
+        "path": "/assets/barlow-latin-600-normal-DILqtrty.woff2",
+        "body": 22772,
+        "wire": 0,
+        "decoded": 22772
+      },
+      {
+        "path": "/assets/barlow-latin-500-normal-BPAOfeC8.woff2",
+        "body": 22008,
+        "wire": 0,
+        "decoded": 22008
+      },
+      {
+        "path": "/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2",
+        "body": 22308,
+        "wire": 0,
+        "decoded": 22308
+      },
+      {
+        "path": "/assets/atlas-gDiIa9Sb.webp",
+        "body": 39274,
+        "wire": 0,
+        "decoded": 39274
+      },
+      {
+        "path": "/assets/atlas-e-mkyVWJ.webp",
+        "body": 877154,
+        "wire": 0,
+        "decoded": 877154
+      }
+    ],
+    "controlsMs": 6910,
+    "hdMs": 8831
+  },
+  "checks": [
+    "50,000 buses and 59,996 links",
+    "saved clock and two-shift backup",
+    "identical preview and mission objectives",
+    "challenge link preserves the current shift",
+    "nine unique previews",
+    "snow incident at 390 and 1280 px",
+    "national and provincial HD maps",
+    "no JavaScript errors, API, WebSocket or third-party requests"
+  ]
+}

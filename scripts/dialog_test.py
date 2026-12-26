@@ -2,16 +2,19 @@
 
 Use an isolated profile on the browser trial. Never run against a production
 training service. 'file' uses Firefox, 'offline' uses disconnected Chromium.
+Set DIALOG_HOLD_SECONDS=60 to also observe a phone-sized 50k-bus view for a minute.
 """
 
 import os
 import sys
 from pathlib import Path
+from time import monotonic
 
 from play_trial import offline_url, open_harbor
 from playwright.sync_api import expect, sync_playwright
 
 target = sys.argv[1] if len(sys.argv) > 1 else "offline"
+hold = int(os.getenv("DIALOG_HOLD_SECONDS", "0"))
 out = Path(os.getenv("SHOTS", "var/dialogs"))
 out.mkdir(exist_ok=True, parents=True)
 
@@ -19,7 +22,7 @@ out.mkdir(exist_ok=True, parents=True)
 # sees the next dialog. A screenshot of the final state alone misses flashes.
 observe = """() => {
   const atlas = document.querySelector('.networkCanvas')
-  const s = window.dialogTrace = {frames:0, gap:0, translucent:0, redraws:0, offsets:[]}
+  const s = window.dialogTrace = {frames:0, gap:0, translucent:0, redraws:0, offsets:[], moves:0}
   if (atlas) {
     s.watch = new MutationObserver(ms => s.redraws += ms.length)
     s.watch.observe(atlas,{attributes:true, attributeFilter:['data-buses']})
@@ -31,6 +34,10 @@ observe = """() => {
     else {
       const css = getComputedStyle(d)
       if (css.opacity !== '1' || css.visibility !== 'visible' || !d.offsetWidth) s.translucent++
+      const r = d.getBoundingClientRect()
+      const box = [r.x,r.y,r.width,r.height].join(',')
+      if (s.box && s.box !== box) s.moves++
+      s.box = box
       const list = d.querySelector('.centerScroll')
       if (list && s.offsets.at(-1) !== list.scrollTop) s.offsets.push(list.scrollTop)
     }
@@ -43,7 +50,8 @@ finish = """() => {
   cancelAnimationFrame(s.raf)
   s.watch?.disconnect()
   delete window.dialogTrace
-  return {frames:s.frames, gap:s.gap, translucent:s.translucent, redraws:s.redraws, offsets:s.offsets}
+  return {frames:s.frames, gap:s.gap, translucent:s.translucent, redraws:s.redraws,
+          moves:s.moves, offsets:s.offsets}
 }"""
 
 with sync_playwright() as pw:
@@ -54,7 +62,10 @@ with sync_playwright() as pw:
         else pw.chromium.launch(executable_path=os.getenv("CHROMIUM", "/usr/bin/chromium"))
     )
     page = browser.new_page(
-        viewport={"width": 1440, "height": 900}, locale="zh-CN", reduced_motion="no-preference"
+        viewport={"width": 1440, "height": 900},
+        locale="zh-CN",
+        reduced_motion="no-preference",
+        has_touch=hold > 0,
     )
     page.set_default_timeout(60000)
     expect.set_options(timeout=60000)
@@ -83,7 +94,7 @@ with sync_playwright() as pw:
         print(name, trace, flush=True)
         return trace
 
-    def stationary(name):
+    def stationary(name, seconds=0):
         page.mouse.move(4, 4)
         page.evaluate("""async () => {
             await document.fonts.ready
@@ -96,13 +107,21 @@ with sync_playwright() as pw:
             .every(a=>a.playState==='paused')"""), name
         page.evaluate(observe)
         first = page.screenshot(path=out / (name + ".png"))
-        for delay in (420, 830, 1500):
-            page.wait_for_timeout(delay)
+        start = monotonic()
+        # Sample across the 2.1 and 2.6 s animation cycles, then continue for
+        # longer on request without retaining a video or a gallery of frames.
+        delays = iter((420, 830, 1500))
+        samples = 1
+        while samples < 4 or monotonic() - start < seconds:
+            page.wait_for_timeout(next(delays, 1230))
             current = page.screenshot()
+            samples += 1
             if first != current:
                 (out / (name + "-changed.png")).write_bytes(current)
                 raise AssertionError(f"Idle pixels changed behind {name}")
-        check(name, continuous=True)
+        trace = check(name, continuous=True)
+        assert trace["moves"] == trace["redraws"] == 0, (name, trace)
+        print(name, samples, "identical samples in", round(monotonic() - start, 1), "s", flush=True)
 
     try:
         expect(page.locator(".province")).to_have_count(8)
@@ -114,6 +133,17 @@ with sync_playwright() as pw:
         expect(page.locator("dialog.trainingCenter")).to_be_visible()
         escape()
         assert check("atlas")["redraws"] == 0
+        if hold > 0:
+            page.set_viewport_size({"width": 390, "height": 844})
+            button("演练中心")
+            expect(page.locator("dialog.trainingCenter")).to_be_visible()
+            stationary("phone-atlas", hold)
+            button("应急挑战")
+            stationary("phone-emergency")
+            button("故障编排")
+            stationary("phone-composer")
+            escape()
+            page.set_viewport_size({"width": 1440, "height": 900})
         page.keyboard.press("c")
         expect(page.locator("dialog.dispatch")).to_be_visible()
         page.evaluate(observe)
