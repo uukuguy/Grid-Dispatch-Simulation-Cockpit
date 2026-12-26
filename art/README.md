@@ -40,3 +40,17 @@ for file in art/renders/press/*.png; do
   esac
 done
 ```
+
+## 中英文实机图和振荡录屏
+
+从仓库根目录运行，使用本地 Vercel 构建、Playwright 和 Chromium。录屏另需 FFmpeg。截图在同一局中通过语言按钮依次抓取，英文文件名带 `-en`。A/B 图的时刻固定为跳闸后推演第 14 秒。16 秒无声录屏依次显示国调和雪原的传播实验，逐帧定位到 50 Hz 采样记录，每帧前进两个采样点。
+
+```sh
+npm run build:vercel
+npm run preview:vercel -- --host 127.0.0.1 --port 4173 --strictPort
+# 另开终端
+.venv/bin/python art/capture.py http://127.0.0.1:4173/
+.venv/bin/python art/capture.py http://127.0.0.1:4173/ --clip
+```
+
+用 `--only plans stages` 只更新指定图片，用 `--out var/proof` 输出审阅稿。所有浏览器配置均为临时配置。

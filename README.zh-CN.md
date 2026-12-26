@@ -1,10 +1,10 @@
 <p align="center"><a href="README.md">English</a>　·　<strong>简体中文</strong></p>
 
-<a href="https://grid-dispatch-simulation-cockpit.vercel.app/"><img width="100%" src="docs/images/cover-zh.webp" alt="潮境 · 电网调度模拟驾驶舱 · 首次公测试玩版。云港湾枢线于 19:30:45 跳闸。"></a>
+<a href="https://grid-dispatch-simulation-cockpit.vercel.app/?lang=zh"><img width="100%" src="docs/images/cover-zh.webp" alt="潮境 · 电网调度模拟驾驶舱 · 首次公测试玩版。云港湾枢线于 19:30:45 跳闸。"></a>
 
 <p align="center">
-  <strong><a href="https://grid-dispatch-simulation-cockpit.vercel.app/">在线试玩</a></strong>　/　
-  <a href="https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency">直达应急挑战</a>　/　
+  <strong><a href="https://grid-dispatch-simulation-cockpit.vercel.app/?lang=zh">在线试玩</a></strong>　/　
+  <a href="https://grid-dispatch-simulation-cockpit.vercel.app/?lang=zh&view=emergency">直达应急挑战</a>　/　
   <a href="https://github.com/uukuguy/Tidal-Grid/raw/refs/heads/main/release/index.html">下载离线单页版</a>
 </p>
 
@@ -14,9 +14,11 @@
 
 坐上国调席，协调八省之间的支援。也可以接手一座省网，从告警一路查到失电的母线。调度指令有执行回执。交班后可以回到下令的那一秒，试试另一种处置顺序。
 
-**首个公开测试版** · 单人演练 · 中文界面 · 合成教学数据 · 无需注册
+**首个公开测试版** · 单人演练 · 简体中文与英文 · 合成教学数据 · 无需注册
 
-[![瀚海互联经营区国调总览，八省的送受电方向与重点通道](docs/images/national.webp)](https://grid-dispatch-simulation-cockpit.vercel.app/)
+[![瀚海互联经营区国调总览，八省的送受电方向与重点通道](docs/images/national.webp)](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=zh)
+
+在顶部工具栏或打开的弹窗中点 **EN** 或 **中文**，地图、图表和任务简介会同步切换。浏览器会记住语言选择。点 **GitHub** 图标，可在新标签页打开 [Tidal-Grid 仓库](https://github.com/uukuguy/Tidal-Grid)。
 
 ## 第一次接班
 
@@ -27,7 +29,7 @@
 | 在国调任务里查看某省 | 点地图上的省名，或从 **选择省网** 进入。可以查交换功率、站点和馈线，原国调目标与时钟保持不变。 |
 | 接手省调任务 | 进入 **演练中心 → 席位任务**，选省、选题。**省网专项** 单独计算这个省。**八省互联** 在 5 万母线模型中联算，操作权限限定在本省，可以查看其他七省的影响。 |
 | 比较两个处置方案 | 暂停后从地图选设备，也可把一座可调电厂拖到另一座，拟定等量出力转移。A、B 两案各能排四条指令，最多推演 30 秒，核对后逐条签发。推演不会提前揭示未来故障。 |
-| 直接处理险情 | 进入 [**应急挑战**](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency)，查看风险和用令限制，选择难度、局号，再点 **接管现场**。只打开链接可随时返回原局。 |
+| 直接处理险情 | 进入 [**应急挑战**](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=zh&view=emergency)，查看风险和用令限制，选择难度、局号，再点 **接管现场**。只打开链接可随时返回原局。 |
 
 ### 开局前先看阶段目标
 
@@ -86,7 +88,7 @@
 
 </details>
 
-[![九个应急挑战，当前选中雪原省调的极夜山口](docs/images/challenges.webp)](https://grid-dispatch-simulation-cockpit.vercel.app/?view=emergency)
+[![九个应急挑战，当前选中雪原省调的极夜山口](docs/images/challenges.webp)](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=zh&view=emergency)
 
 ## 从跨省通道查到一条进线
 
@@ -104,6 +106,12 @@
 进入 **演练中心 → 席位任务 → 云港省调 → 本省专属 → 海湾保供**。选择 **省网专项、标准、晚高峰**，载入演练。
 
 ![湾枢线两端跳闸，其他通道显示当前潮流，调度方案位于下方](docs/images/harbor.webp)
+
+### 在跳闸这一刻对比两套方案
+
+暂停在 **19:30:45**。在 **A** 中先拟令合上 L58，再将 G2 的目标设为 244 MW。在 **B** 中保持备用线断开，只将 G2 调至 238 MW。分别点 **推演**，然后点 **对比**，把游标移到 **+14 秒**。实线和虚线显示两种决策下最大负载率的变化。看图时演练时钟仍然暂停。
+
+![推演第 14 秒，方案 A 最大负载率为 111.5%，方案 B 为 115.0%](docs/images/plans.webp)
 
 <details>
 <summary><strong>展开前 55 秒的操作示例</strong> · 内含处置提示</summary>
@@ -142,15 +150,15 @@
 
 ## 保存进度，换设备继续
 
-**老玩家无需迁移存档。** GitHub 仓库更名为 `Tidal-Grid` 后，用原来的浏览器和用户配置打开[原试玩地址](https://grid-dispatch-simulation-cockpit.vercel.app/)即可继续。正式版计划使用 `tidal-grid.vercel.app`，浏览器会分别保存两个站点的数据。
+**老玩家无需迁移存档。** GitHub 仓库更名为 `Tidal-Grid` 后，用原来的浏览器和用户配置打开[原试玩地址](https://grid-dispatch-simulation-cockpit.vercel.app/?lang=zh)即可继续。正式版计划使用 `tidal-grid.vercel.app`，浏览器会分别保存两个站点的数据。
 
-在线试玩和离线单页版都会在本机保存班次、星级、操作、回放、视角与方案草案。打开 **复盘档案** 可以找回玩过的记录。旧班次沿用旧计星规则，辨源实验的临时波形只保留在当前会话中。
+切换语言会保留当前班次、指令草案和手写备注。在线试玩和离线单页版都会在本机保存班次、星级、操作、回放、视角与方案草案。打开 **复盘档案** 可以找回玩过的记录。旧班次沿用旧计星规则，辨源实验的临时波形只保留在当前会话中。
 
 换设备、换浏览器、换域名、移动 HTML 文件或清理站点数据前，请先从 **复盘档案 → 导出备份** 下载 JSON。在新地址点 **导入备份**，等待复算。重复班次保留本机记录。恢复进度需要备份文件，单局评价报告只供查阅。备份含操作票号和理由，需妥善保管。隐私模式或受管浏览器可能禁用持久存储。
 
 ## 在本机运行
 
-[离线单页试玩版](https://github.com/uukuguy/Tidal-Grid/raw/refs/heads/main/release/index.html) 约 24.5 MB，包含仿真内核、地形、字体和合成数据。保存完整文件后，用现代桌面浏览器打开即可离线练习。
+[离线单页试玩版](https://github.com/uukuguy/Tidal-Grid/raw/refs/heads/main/release/index.html) 约 24.7 MB，包含仿真内核、地形、字体和合成数据。保存完整文件后，用现代桌面浏览器打开即可离线练习。
 
 从源码构建使用 **Node.js 24**，保留开发依赖。美术成品已随仓库提供。
 
@@ -207,4 +215,4 @@ npm run --silent reproduce
 
 [架构与恢复](docs/ARCHITECTURE.md) · [API 与内网只读接口](docs/API.md) · [教学规则与评分](docs/RULES.md) · [验证与性能](docs/VALIDATION.md) · [Vercel 部署](docs/VERCEL.md) · [资源盘点与下一阶段](ASSUMPTIONS.md) · [美术源文件](art/README.md) · [原始任务](docs/TASK.md)
 
-<p align="center"><a href="README.md">Read in English</a>　·　<a href="https://grid-dispatch-simulation-cockpit.vercel.app/">进入调度席</a></p>
+<p align="center"><a href="README.md">Read in English</a>　·　<a href="https://grid-dispatch-simulation-cockpit.vercel.app/?lang=zh">进入调度席</a></p>
