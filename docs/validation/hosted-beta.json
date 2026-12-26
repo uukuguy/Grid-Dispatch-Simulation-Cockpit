@@ -1,0 +1,85 @@
+{
+  "method": "loopback HTTP, gzip level 6 for HTML/CSS/JS, response bodies only, no CDN",
+  "browser": "Chromium 156.0.8078.79",
+  "measurements": {
+    "coldNational": {
+      "requests": 10,
+      "uncompressedBytes": 2397685,
+      "transferBytes": 1388179,
+      "fullMaps": [
+        "atlas"
+      ],
+      "files": [
+        "atlas-e-mkyVWJ.webp",
+        "atlas-gDiIa9Sb.webp",
+        "barlow-condensed-latin-600-normal-DepVgxBB.woff2",
+        "barlow-latin-500-normal-BPAOfeC8.woff2",
+        "barlow-latin-600-normal-DILqtrty.woff2",
+        "barlow-latin-700-normal-A9pxMQ4z.woff2",
+        "index-DnOGGBMw.js",
+        "index.html",
+        "local.worker-PUKJdr9J.js",
+        "style-DG0BO1cm.css"
+      ]
+    },
+    "nineChallenges": {
+      "requests": 8,
+      "uncompressedBytes": 655566,
+      "transferBytes": 655566,
+      "fullMaps": [],
+      "files": [
+        "flex-D3pmS4QM.webp",
+        "harbor-h0xGMwBJ.webp",
+        "isles-9bqCbKxb.webp",
+        "metro-JC7IOKp_.webp",
+        "plains-BFRC-uNd.webp",
+        "ridge-BR8_tN-V.webp",
+        "valley-CV9Z6Dak.webp",
+        "works-Bme6AXAA.webp"
+      ]
+    },
+    "enterHarbor": {
+      "requests": 2,
+      "uncompressedBytes": 3576658,
+      "transferBytes": 3576658,
+      "fullMaps": [
+        "harbor"
+      ],
+      "files": [
+        "B2-DGhWOkCX.webp",
+        "harbor-B2ThyQPY.webp"
+      ]
+    },
+    "revisitHarbor": {
+      "requests": 1,
+      "uncompressedBytes": 25077,
+      "transferBytes": 5870,
+      "fullMaps": [],
+      "files": [
+        "index.html"
+      ]
+    }
+  },
+  "link": {
+    "mbps": 2.0,
+    "perRequestMs": 80.0
+  },
+  "elapsedMs": {
+    "firstPaint": 1128,
+    "nationalControls": 14350,
+    "nationalHD": 14980,
+    "provinceStep": 10233,
+    "provinceHD": 17855
+  },
+  "checks": [
+    "nine previews",
+    "direct challenge link retains current shift and opens only once",
+    "local history and clock",
+    "map retry after HTTP 503",
+    "cold provincial restore after worker HTTP 503",
+    "no API or WebSocket",
+    "same-origin single-file upgrade with 2 shifts, plan B and export"
+  ],
+  "standaloneBytes": 24524761,
+  "standaloneGzipBytes": 17910289
+}

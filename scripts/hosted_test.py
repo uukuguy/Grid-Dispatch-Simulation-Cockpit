@@ -125,7 +125,13 @@ def visit():
         expect(p.locator("#appBoot")).to_be_visible()
         expect(p.locator(".bootPulse")).to_have_css("animation-name", "powerIn")
         p.screenshot(path=args.images / "starting.png")
-    expect(p.locator(".missionMain h2")).to_be_visible()
+    # The earlier single-file deployment must finish downloading all embedded
+    # maps before its JS can start. At 2 Mbps the response alone takes over 70 s.
+    # Budget for that transfer only on the legacy navigation.
+    transfer_ms = 0
+    if args.mbps and resources["/"] == args.upgrade_from:
+        transfer_ms = int(args.upgrade_from.stat().st_size * 8 / (args.mbps * 1000))
+    expect(p.locator(".missionMain h2")).to_be_visible(timeout=60000 + transfer_ms)
     expect(p.locator("#appBoot")).to_have_count(0)
     return p
 

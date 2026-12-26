@@ -1,6 +1,6 @@
 # 在 Vercel 发布潮境试玩版
 
-[在线试玩](https://grid-dispatch-simulation-cockpit.vercel.app/) · [返回首页](../README.zh-CN.md) · [部署配置](../vercel.json) · [限速测试原始数据](validation/hosted.json)
+[在线试玩](https://grid-dispatch-simulation-cockpit.vercel.app/) · [返回首页](../README.zh-CN.md) · [部署配置](../vercel.json) · [公测版限速与迁移记录](validation/hosted-beta.json)
 
 公开试玩使用浏览器算力，支持 5 万母线国调、八省调、推演、故障编排、低频振荡练习、历史回放与本地备份。只发布合成数据。教员分配、正式身份、集中存档和内网只读接入使用[内网服务版](ARCHITECTURE.md#内网部署)。
 
@@ -75,6 +75,10 @@ DIALOG_HOLD_SECONDS=60 .venv/bin/python scripts/dialog_test.py https://grid-disp
 
 ## 本地传输实测
 
+[公测版 51ea6b6](validation/hosted-beta.json) 在 2 Mbps 共享带宽、每个请求额外 80 ms 条件下，首次国调下载 1,388,179 B。展开九张挑战卡新增 655,566 B，进入云港新增 3,576,658 B，再次进入云港只传输 5,870 B 的 HTML。测试保留了国调和云港两局、两处时钟和方案 B 草案，还核对了高清地形及计算线程分别遇到一次 HTTP 503 后的恢复。该次同时运行其他浏览器测试，耗时包含资源争用。
+
+### 首次拆包时的对照
+
 拆包版 `f1f9ca2` 的另一组 Chromium 冷启动，所有请求共享 2 Mbps，每次请求增加 80 ms 等待。场景顺序会影响缓存命中。该组数据只统计各阶段新增的下载。
 
 | 阶段 | 下载量 | 实际内容 |
@@ -106,9 +110,9 @@ uv run --frozen python scripts/hosted_test.py --mbps 2 --latency-ms 80 --upgrade
 uv run --frozen python scripts/launch_comparison.py var/legacy.html --mbps 10 50 2 --repeat 3 --out var/launch.json
 ```
 
-历史版文件需有相应 Git 历史。没有旧版时，第一条验收命令可去掉 `--upgrade-from var/legacy.html`，跳过旧档迁移和第二条对照命令。迁移验证会在同一来源先开两个班次并保存未发草案，再替换为新构建，核对时钟、档案、B 方案和备份导出。对照命令默认在本机重压两版 HTML，若另有匹配的原始 Brotli 响应体，可用 `--wire 路径` 校验并复用。不同构建和重压方式会改变字节数。
+历史版文件需有相应 Git 历史。没有旧版时，第一条验收命令可去掉 `--upgrade-from var/legacy.html`，跳过旧档迁移和第二条对照命令。迁移验证会在同一来源先开两个班次并保存未发草案，再替换为新构建，核对时钟、档案、B 方案和备份导出。2 Mbps 下旧 HTML 仅下载就超过 70 秒。脚本按文件大小和带宽给旧站预留下载时间，新站启动检查仍为 60 秒。对照命令默认在本机重压两版 HTML，若另有匹配的原始 Brotli 响应体，可用 `--wire 路径` 校验并复用。不同构建和重压方式会改变字节数。
 
-常规静态验收只提供构建目录内的静态文件，读 `vercel.json` 的缓存头，为 HTML、CSS、JS 使用 gzip 6。限速由所有请求共享，包含 Worker。统计值为响应体字节，未含握手和报文头。脚本还会模拟雪原大图和 Worker 各一次 HTTP 503，验证重试和班次恢复。[记录](validation/hosted.json)来自本地 Chromium。线上延迟、缓存命中、Brotli 压缩和玩家 CPU 速度会不同。
+常规静态验收只提供构建目录内的静态文件，读 `vercel.json` 的缓存头，为 HTML、CSS、JS 使用 gzip 6。限速由所有请求共享，包含 Worker。统计值为响应体字节，未含握手和报文头。脚本还会模拟雪原大图和 Worker 各一次 HTTP 503，验证重试和班次恢复。[首次拆包实测](validation/hosted.json)和[公测版实测](validation/hosted-beta.json)均来自本地 Chromium。线上延迟、缓存命中、Brotli 压缩和玩家 CPU 速度会不同。
 
 ## 发布后排查
 
