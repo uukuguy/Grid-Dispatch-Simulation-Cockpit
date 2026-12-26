@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { compileBriefings } from './scripts/briefings'
 import react from '@vitejs/plugin-react'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { resolve } from 'node:path'
@@ -76,6 +77,15 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      {
+        name: 'tidal-public-briefings',
+        resolveId(id) {
+          if (id === 'virtual:briefings') return '\0virtual:briefings'
+        },
+        load(id) {
+          if (id === '\0virtual:briefings') return 'export default ' + JSON.stringify(compileBriefings())
+        },
+      },
       ...(hosted ? [earlyPaint()] : []),
       distributionNotices(hosted),
       ...(offline ? [viteSingleFile({ useRecommendedBuildConfig: false })] : []),

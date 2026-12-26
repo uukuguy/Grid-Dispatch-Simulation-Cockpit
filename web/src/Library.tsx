@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
+  ArrowUp,
   BatteryCharging,
   Cable,
   CircuitBoard,
@@ -20,7 +21,6 @@ import {
   CloudLightning,
   Earth,
   Factory,
-  Focus,
   History,
   Landmark,
   Mountain,
@@ -41,6 +41,7 @@ import provinces from '../../data/areas.json'
 import { num, time, type View } from './ui'
 import { Stars } from './Milestones'
 import { Field, type DialogProps } from './Dialogs'
+import { TaskBrief, useDockedBrief } from './TaskBrief'
 import { NewShift } from './NewShift'
 import type { Course } from '../../engine/scenario'
 import { sceneCard } from './sceneCards'
@@ -81,6 +82,27 @@ const symbols: Record<string, typeof Earth> = {
   ice: Snowflake,
   eastlake: Waves,
   twin: BatteryCharging,
+  gorge: Waves,
+  reservoir: Droplets,
+  mist: CloudFog,
+  ramp: Wind,
+  sands: Sun,
+  hydrogen: Factory,
+  runway: Building2,
+  triage: Hospital,
+  nightshift: Cpu,
+  furnace: Flame,
+  compressor: Factory,
+  kiln: CircuitBoard,
+  lifeline: Hospital,
+  coldchain: Ship,
+  crossing: Cable,
+  whiteout: Snowflake,
+  glacier: ThermometerSnowflake,
+  dusk: Mountain,
+  midnight: Building2,
+  headwater: WavesLadder,
+  comeback: BatteryCharging,
   晚峰平衡: Activity,
   备用接力: BatteryCharging,
   双端复电: Cable,
@@ -124,23 +146,109 @@ export function Library(p: DialogProps) {
   const joint = canJoin && coupled
   const model = joint ? national : m
   const provinceIndex = profiles.indexOf(m)
-  const groups = provinceIndex >= 0 ? [...new Set(choices.map((c) => c.kind))] : []
+  const groups =
+    provinceIndex >= 0 ? ['专属', '共训', '进阶'].filter((kind) => choices.some((a) => a.kind === kind)) : []
   const visible = groups.length ? choices.filter((a) => a.kind === c.kind) : choices
   const mastered = c.topic ? directory.filter((a) => a.topic === c.topic && best[a.id] === 3).length : 0
   const scope = head ? '国调' : lab ? '校核' : county ? '临海地调' : m.short + '省调'
+  const list = useRef<HTMLDivElement>(null)
+  const [atSeats, setAtSeats] = useState(true)
+  function showCourses() {
+    const el = list.current,
+      pane = el?.closest<HTMLElement>('.centerScroll')
+    if (el && pane && matchMedia('(max-width: 900px)').matches)
+      pane.scrollTop += el.getBoundingClientRect().top - pane.getBoundingClientRect().top - 2
+  }
+  useEffect(() => {
+    // Wait for the modal to open before measuring its scrollable area.
+    const short = matchMedia('(max-width: 900px) and (max-height: 740px)')
+    const align = () => {
+      if (short.matches) showCourses()
+    }
+    const frame = requestAnimationFrame(align)
+    short.addEventListener('change', align)
+    return () => {
+      cancelAnimationFrame(frame)
+      short.removeEventListener('change', align)
+    }
+  }, [])
   const nav = (k: string) => {
+    showCourses()
     if (k === desk) return
     pick(k)
-    const match = provinceIndex >= 0 && c.topic && directory.find((v) => v.model === k && v.topic === c.topic)
+    const match =
+      provinceIndex >= 0 &&
+      directory.find(
+        (v) => v.model === k && (c.topic ? v.topic === c.topic : c.kind === '进阶' && v.kind === c.kind)
+      )
     choose(match ? match.id : '')
     setJoint(!!match && joint)
     const v = catalog.models.find((m) => m.id === k)!
     setView(v.id === 'union' ? 'national' : v.id === 'lab' ? 'wiring' : 'scene')
   }
   const first = view === 'national' && model !== national ? 'scene' : view
+  const docked = useDockedBrief()
+  const launch = (
+    <button
+      className="primary"
+      aria-busy={busy}
+      disabled={busy || !Number.isInteger(seed) || seed < 0 || seed > 4294967295}
+      onClick={() =>
+        start(
+          { tier, course: c.id, model: model.id, snapshot: snap, seed, mode: 'practice' },
+          undefined,
+          first
+        )
+      }
+    >
+      <Play />
+      {busy ? '载入中' : '载入演练'}
+    </button>
+  )
+  const preview = (
+    <TaskBrief
+      course={c}
+      preset={{
+        model: model.id,
+        snapshot: snap,
+        tier,
+        context:
+          scope + ' · ' + (joint ? '八省互联 · ' : '') + catalog.snapshots.find((s) => s.id === snap)!.name,
+        launch,
+      }}
+    >
+      {head && (
+        <div className="dutyPath">
+          <b>国调席</b>
+          <ChevronRight />
+          {c.id === 'loop'
+            ? '省间交流与直流控制'
+            : c.id === 'northbound'
+              ? '星岚省调协同 · 受端增发'
+              : '云港省调协同 · 受端支援'}
+        </div>
+      )}
+      {provinceIndex >= 0 && (
+        <div className="dutyPath">
+          {c.kind === '共训' ? (
+            <>
+              <Activity />
+              八省共训 · {c.topic}
+              <small>三星 {mastered}/8 省</small>
+            </>
+          ) : (
+            <>
+              <RadioTower />
+              {scope} · {c.kind === '进阶' ? (c.tag ?? '综合处置') : provinces[provinceIndex].type}
+            </>
+          )}
+        </div>
+      )}
+    </TaskBrief>
+  )
   return (
     <>
-      <div className="centerScroll">
+      <div className="centerScroll" onScroll={(e) => setAtSeats(e.currentTarget.scrollTop < 54)}>
         <div className="academy">
           <div className="organization">
             <button
@@ -159,7 +267,7 @@ export function Library(p: DialogProps) {
             </button>
             <div className="deskCaption">
               <span>辖区省调</span>
-              <small>{c.topic ? '跨省切换 · 保留共训科目' : '各省 3 项专属 · 5 项共训'}</small>
+              <small>{c.topic ? '跨省切换 · 保留共训科目' : '每省 3 项专属 · 5 项共训 · 3 项综合'}</small>
             </div>
             <div className="deskGrid">
               {profiles.map((m, i) => {
@@ -195,7 +303,7 @@ export function Library(p: DialogProps) {
               </button>
             </div>
           </div>
-          <div className="curriculum">
+          <div className="curriculum" ref={list}>
             <div className="deskPath">
               <button onClick={() => nav('union')}>瀚海互联经营区</button>
               <ChevronRight />
@@ -204,6 +312,14 @@ export function Library(p: DialogProps) {
             <div className="between">
               <h3>{head ? '国调协同任务' : m.name}</h3>
               <small>{choices.length} 项任务</small>
+              <button
+                className="seatJump"
+                hidden={atSeats}
+                onClick={() => list.current?.closest('.centerScroll')?.scrollTo({ top: 0 })}
+              >
+                <ArrowUp size={14} />
+                切换席位
+              </button>
             </div>
             {provinceIndex >= 0 ? (
               <Orientation name={m.short} />
@@ -221,11 +337,18 @@ export function Library(p: DialogProps) {
                       aria-pressed={c.kind === g}
                       onClick={() => choose(set[0].id)}
                     >
-                      {g === '专属' ? '本省专属' : g === '共训' ? '八省共训' : '进阶'} <b>{set.length}</b>
+                      {g === '专属' ? '本省专属' : g === '共训' ? '八省共训' : '综合处置'} <b>{set.length}</b>
                     </button>
                   )
                 })}
               </div>
+            )}
+            {c.kind === '进阶' && (
+              <p className="combinedNote">
+                {desk === 'harbor'
+                  ? '在同一局中平衡备用、越限与供电风险。'
+                  : '先后处置两次扰动。分别确认告警，第二次扰动后重新核对目标。'}
+              </p>
             )}
             <div className="courseGrid">
               {visible.map((a) => {
@@ -241,50 +364,20 @@ export function Library(p: DialogProps) {
                   >
                     <Icon />
                     <div>
-                      <b>{a.title}</b>
-                      <span>
-                        {a.kind} · {time(a.duration)} · Lv.{a.level}
-                      </span>
+                      <b>
+                        {a.title}{' '}
+                        <small>
+                          {time(a.duration)} · 复杂度 {a.level}
+                        </small>
+                      </b>
+                      <span className="courseGoal">{a.goal}</span>
                     </div>
                     {best[a.id] ? <Stars value={best[a.id]} /> : a === c ? <Check size={16} /> : null}
                   </button>
                 )
               })}
             </div>
-            <div className="brief">
-              <span>
-                <Focus />
-                {c.goal}
-              </span>
-              <p>{c.brief}</p>
-              {head && (
-                <div className="dutyPath">
-                  <b>国调席</b>
-                  <ChevronRight />
-                  {c.id === 'loop'
-                    ? '省间交流与直流控制'
-                    : c.id === 'northbound'
-                      ? '星岚省调协同 · 受端增发'
-                      : '云港省调协同 · 受端支援'}
-                </div>
-              )}
-              {provinceIndex >= 0 && (
-                <div className="dutyPath">
-                  {c.kind === '共训' ? (
-                    <>
-                      <Activity />
-                      八省共训 · {c.topic}
-                      <small>三星 {mastered}/8 省</small>
-                    </>
-                  ) : (
-                    <>
-                      <RadioTower />
-                      {scope} · {provinces[provinceIndex].type}
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
+            {!docked && preview}
             <div className="academyOptions">
               {canJoin && (
                 <div className="radioSet" aria-label="模型范围">
@@ -348,26 +441,13 @@ export function Library(p: DialogProps) {
           </div>
         </div>
       </div>
+      {docked && preview}
       <NewShift
         p={p}
         title={scope + ' · ' + c.title}
         detail={tierNames[tier] + ' · ' + num(model.buses, 0) + ' 母线'}
       >
-        <button
-          className="primary"
-          aria-busy={busy}
-          disabled={busy || !Number.isInteger(seed) || seed < 0 || seed > 4294967295}
-          onClick={() =>
-            start(
-              { tier, course: c.id, model: model.id, snapshot: snap, seed, mode: 'practice' },
-              undefined,
-              first
-            )
-          }
-        >
-          <Play />
-          {busy ? '载入中' : '载入演练'}
-        </button>
+        {launch}
       </NewShift>
     </>
   )

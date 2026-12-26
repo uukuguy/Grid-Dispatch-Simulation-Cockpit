@@ -335,7 +335,7 @@
     display: none;
   }
   .newShift .chosenTask small::before {
-    content: '另开班次 · ';
+    content: '新一局 · ';
   }
   .newShift .openTeacher svg {
     display: none;

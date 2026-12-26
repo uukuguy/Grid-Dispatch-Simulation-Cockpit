@@ -213,20 +213,6 @@
   flex-direction: column;
   min-width: 0;
 }
-.library .brief {
-  margin: 13px 0 0;
-  padding: 13px 16px;
-}
-.library .brief p {
-  margin: 6px 0 0;
-  line-height: 1.65;
-}
-.library .brief span {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--mint);
-}
 .library .courseGrid {
   margin-top: 12px;
   gap: 8px;
@@ -467,9 +453,6 @@
   .library .desk {
     padding: 6px 11px;
   }
-  .library .brief {
-    padding: 10px 12px;
-  }
   .library .course {
     padding: 7px 10px;
     min-height: 55px;
@@ -557,8 +540,7 @@
   .library .course .practiceStars {
     display: none;
   }
-  .library .course b,
-  .library .brief span {
+  .library .course b {
     font-size: 13px;
   }
   .library .course span {
@@ -630,7 +612,6 @@
     max-height: 56px;
   }
   .library .subjectSwitch,
-  .library .brief,
   .library .courseGrid {
     margin-top: 8px;
   }
@@ -644,10 +625,6 @@
   .library .dutyPath {
     margin-top: 5px;
   }
-  .library .brief p {
-    font-size: 12px;
-    line-height: 1.45;
-  }
   .library .academyOptions {
     padding-top: 9px;
     margin-top: auto;
@@ -660,6 +637,61 @@
     font-size: 12px;
   }
   .library .dutyPath small {
+    font-size: 10px;
+  }
+}
+.seatJump {
+  display: none;
+}
+.modal .curriculum .combinedNote {
+  color: #a9c5db;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 7px 0 0;
+}
+.library .combinedNote + .courseGrid {
+  margin-top: 6px;
+}
+@media (max-width: 900px) {
+  .library .curriculum .between > small {
+    margin-right: auto;
+    margin-left: 9px;
+    font-size: 11px;
+  }
+  .library .seatJump:not([hidden]) {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    color: #81e4d1;
+    padding: 5px;
+    font-size: 12px;
+  }
+  .library .curriculum > .orientation,
+  .library .curriculum > .academyDescription {
+    order: 2;
+  }
+  .library .orientation {
+    margin-bottom: 0;
+  }
+  .library .subjectSwitch,
+  .library .courseGrid {
+    margin-top: 7px;
+  }
+  .library .organization .deskCaption small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 355px) {
+  .library .organization .desk small {
+    display: none;
+  }
+  .library .curriculum h3 {
+    font-size: 15px;
+  }
+  .library .curriculum .between > small {
+    margin-left: 5px;
+  }
+  .library .organization .deskCaption small {
     font-size: 10px;
   }
 }

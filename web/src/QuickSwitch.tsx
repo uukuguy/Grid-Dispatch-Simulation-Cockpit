@@ -6,6 +6,7 @@ import type { DialogProps } from './Dialogs'
 import { Modal, num, time } from './ui'
 import { deskCourses } from './Library'
 import { Stars } from './Milestones'
+import { TaskBrief } from './TaskBrief'
 import { NewShift } from './NewShift'
 
 const categories = ['专属', '共训', '进阶', '挑战']
@@ -32,6 +33,30 @@ export function QuickSwitch(p: DialogProps) {
     catalog.snapshots.find((s) => s.id === 'evening')!
   const label = model === 'lab' ? '校核网' : o.authority.label
   const initial = view === 'all' ? view : desk === 'union' ? 'national' : view === 'national' ? 'scene' : view
+  const launch = (
+    <button
+      className="primary"
+      aria-busy={busy}
+      disabled={busy || !c}
+      onClick={() =>
+        c &&
+        start(
+          {
+            course: c.id,
+            model,
+            tier,
+            mode: 'practice',
+            snapshot: snap.id,
+            seed: c.challenge ? seed : 20261224,
+          },
+          undefined,
+          initial
+        )
+      }
+    >
+      <Play /> {busy ? '载入中' : '载入任务'}
+    </button>
+  )
   return (
     <Modal
       title={label + ' · 切换任务'}
@@ -68,43 +93,30 @@ export function QuickSwitch(p: DialogProps) {
                 <Stars value={best[a.id]} />
               ) : null}
               <small>
-                {a.kind} · {time(a.duration)} · Lv.{a.level}
+                {a.kind === '进阶' ? '综合处置' : a.kind} · {time(a.duration)} · 复杂度 {a.level}
               </small>
+              <span className="courseGoal">{a.goal}</span>
             </button>
           )
         })}
       </div>
-      <div className="quickGoal">
-        <Target size={16} />
-        <span>{c?.goal ?? '选择本席位的下一项任务，沿用当前难度和电网范围。'}</span>
-      </div>
+      {c ? (
+        <TaskBrief
+          course={c}
+          preset={{ model, snapshot: snap.id, tier, context: label + ' · ' + snap.name, launch }}
+        />
+      ) : (
+        <div className="quickGoal">
+          <Target size={16} />
+          <span>选择任务查看简介。沿用当前难度和电网范围。</span>
+        </div>
+      )}
       <NewShift
         p={p}
         title={c?.title ?? '尚未选择'}
         detail={snap.name + (c?.challenge ? ' · 首个故障接管' : '')}
       >
-        <button
-          className="primary"
-          aria-busy={busy}
-          disabled={busy || !c}
-          onClick={() =>
-            c &&
-            start(
-              {
-                course: c.id,
-                model,
-                tier,
-                mode: 'practice',
-                snapshot: snap.id,
-                seed: c.challenge ? seed : 20261224,
-              },
-              undefined,
-              initial
-            )
-          }
-        >
-          <Play /> {busy ? '载入中' : '载入任务'}
-        </button>
+        {launch}
       </NewShift>
     </Modal>
   )

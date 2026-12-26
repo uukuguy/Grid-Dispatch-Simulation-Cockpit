@@ -21,7 +21,7 @@ export function NewShift({
         </button>
       )}
       <small className="saveNotice">
-        <Save /> 另开班次<span>，原进度保留在复盘档案</span>
+        <Save /> 开始新一局<span>，原进度保留在复盘档案</span>
       </small>
       <div className="chosenTask" aria-live="polite">
         <b>{title}</b>

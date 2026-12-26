@@ -550,7 +550,12 @@ export function Dialogs(p: DialogProps) {
           </div>
           <CheckField label="显示主网功率标签" value={f.flows} set={(v) => setFilter({ ...f, flows: v })} />
           <CheckField label="显示完整站点名称" value={f.labels} set={(v) => setFilter({ ...f, labels: v })} />
-          <p>筛选只改变显示。全网图可查看和筛选下级母线，沙盘和单线图显示骨干站点。</p>
+          <p>
+            筛选只改变显示。全网图中，菱形标出下级进线，虚线表示开关断开。选中环网内的母线或线路可高亮上级接入，点定位可一起查看。
+          </p>
+          <p>
+            按电压筛选会隐藏跨电压连接。缩小时部分名称自动隐藏，放大后可看更多。沙盘和单线图显示骨干站点。
+          </p>
           <div className="modalFoot">
             <button
               className="secondary"
@@ -569,7 +574,7 @@ export function Dialogs(p: DialogProps) {
       )
     case 'settings':
       return (
-        <Modal title="显示与帮助" kicker="TIDAL GRID / 01" close={close}>
+        <Modal title="显示与帮助" kicker="TIDAL GRID / PUBLIC BETA 01" close={close}>
           <CheckField label="启用动态潮流与环境动效" value={p.motion} set={p.setMotion} />
           <div className="divider" />
           <h3>操作方式</h3>
@@ -583,6 +588,13 @@ export function Dialogs(p: DialogProps) {
           <p>
             在支持调压的机组上切换「有功 /
             电压」。有功目标按爬坡率跟踪。机端电压目标在延时后参与交流计算，无功达到上限或下限时，请核对实测电压和末端越限。
+          </p>
+          <h3>任务与班次</h3>
+          <p>
+            一个班次就是一局演练。续玩沿用原班次，重新开局或从复盘分支练习会另存一局。可在复盘档案中找回。
+          </p>
+          <p>
+            专属任务取材于本省网架，共训可以换省对照，综合处置要求兼顾多项变化。复杂度标注场景本身的要求。跟班、标准、极限决定本局的时限、追加故障和用令约束。
           </p>
           <h3>数据与存档</h3>
           <p>

@@ -4,6 +4,7 @@ import { canDispatch } from '../../engine/authority'
 import { kinds, type Entry, type ProgramKind } from '../../engine/program'
 import { Field, type DialogProps } from './Dialogs'
 import { time } from './ui'
+import { TaskBrief } from './TaskBrief'
 import { NewShift } from './NewShift'
 import './program.css'
 
@@ -114,6 +115,7 @@ export function ProgramEditor(p: DialogProps) {
             : '保留初态、气象和负荷曲线，用下方事件替换预设故障。'}
           {spread > 0 ? ' 同一事件的触发和释放按种子同步偏移。' : ''}
         </p>
+        {append && c && <TaskBrief course={c} />}
         <div className="programStrip" aria-label="计划时段">
           <div className="programScale">
             {[0, 1, 2, 3, 4].map((i) => (

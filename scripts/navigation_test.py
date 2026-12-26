@@ -67,7 +67,7 @@ with sync_playwright() as pw:
         expect(center.locator(".eyebrow")).to_contain_text("已暂停")
         frozen = page.locator(".simClock strong").inner_text()
         expect(center.locator(".desk")).to_have_count(8)
-        expect(center.locator(".trainingModes [data-page=library]")).to_contain_text("72")
+        expect(center.locator(".trainingModes [data-page=library]")).to_contain_text("93")
         expect(center.locator(".trainingModes [data-page=emergency]")).to_contain_text("9")
         shot("academy")
         for w, h in [(320, 640), (390, 844), (844, 390), (1024, 768), (1280, 720)]:
@@ -138,7 +138,7 @@ with sync_playwright() as pw:
         click("载入演练")
         expect(page.locator(".missionMain h2")).to_have_text("镜场覆雪")
         click("切换任务")
-        expect(page.locator(".quickList button")).to_have_count(8)
+        expect(page.locator(".quickList button")).to_have_count(11)
         expect(page.locator(".quickSwitch")).to_contain_text("雪原省调")
         expect(page.locator(".quickSwitch")).to_contain_text("极限档")
         expect(page.locator("[data-lesson=mirror]")).to_be_disabled()

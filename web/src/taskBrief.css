@@ -1,0 +1,695 @@
+.taskBrief {
+  --tone: #82f1d7;
+  min-width: 0;
+  flex: none;
+  padding: 12px 15px;
+  border: 1px solid #2e555d;
+  background: linear-gradient(117deg, #14343f, #112535);
+  border-radius: 9px;
+}
+.emergency .taskBrief {
+  --tone: #ffbb8b;
+  background: linear-gradient(125deg, #332823, #172534);
+  border-color: #6c5043;
+}
+.crisisBrief .taskBrief {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.crisisRadio .practiceStars {
+  margin-left: auto;
+}
+.curriculum .taskBrief,
+.trainingPane > .taskBrief {
+  margin-top: 12px;
+}
+.composer .taskBrief {
+  margin: 12px 0;
+}
+.taskBrief header,
+.taskBrief .taskObjective {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.taskBrief header b {
+  color: var(--tone);
+  font-weight: 600;
+  font-size: 13px;
+  border-right: 1px solid #466272;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+.modal .taskBrief header h3 {
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 0;
+}
+.modal .taskBrief header small {
+  color: #b3c9dc;
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.modal .taskBrief p {
+  font-size: 14px;
+  color: #d5e3ef;
+  line-height: 1.6;
+  margin: 6px 0;
+}
+.taskBrief .taskObjective {
+  font-size: 14px;
+  line-height: 1.5;
+  gap: 6px;
+  color: #86f1da;
+  font-weight: 600;
+  align-items: flex-start;
+}
+.taskBrief .taskObjective strong,
+.taskBrief .taskObjective svg {
+  flex: none;
+}
+.taskObjective svg {
+  margin-top: 3px;
+}
+.taskBrief .dutyPath {
+  font-size: 12px;
+  color: #acc7da;
+  margin: 6px 0 0;
+}
+.taskBrief .dutyPath b {
+  color: #d3e6f5;
+}
+.taskBrief .dutyPath small {
+  margin-left: auto;
+}
+.crisisBrief .taskObjective {
+  margin-top: 13px;
+  background: #0e3539;
+  border: 1px solid #2b5f62;
+  padding: 11px;
+  border-radius: 7px;
+}
+.crisisBrief .taskBrief p {
+  margin-top: 12px;
+}
+.library .course > div {
+  min-width: 0;
+  flex: 1;
+}
+.library .course > svg:first-child {
+  flex: none;
+}
+.library .course b {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.library .course b small {
+  font-size: 11px;
+  font-weight: 500;
+  color: #a9c6da;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.library .course .courseGoal,
+.quickList button .courseGoal {
+  display: block;
+  white-space: normal;
+  color: #bdd1e2;
+  font: 400 12px/1.45 var(--font, sans-serif);
+}
+.library .course.pick .courseGoal,
+.quickList button[aria-pressed='true'] .courseGoal {
+  color: #c4eee7;
+}
+.quickList button .courseGoal {
+  grid-column: 1 / -1;
+}
+.quickSwitch.modal {
+  overflow: hidden;
+}
+.quickSwitch .modalBody {
+  display: flex;
+  flex-direction: column;
+  max-height: min(91dvh, 960px);
+}
+.quickSwitch .modalHead,
+.quickSwitch .quickScope,
+.quickSwitch .quickGoal {
+  flex: none;
+}
+.quickSwitch .quickList {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px;
+  margin-inline: -4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+.quickSwitch .quickList button {
+  min-width: 0;
+  white-space: normal;
+}
+@media (max-width: 1100px) {
+  .library .course > svg:first-child {
+    display: none;
+  }
+}
+@media (max-height: 790px), (max-width: 900px) {
+  .taskBrief {
+    padding: 9px 12px;
+  }
+  .modal .taskBrief p,
+  .taskBrief .taskObjective {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .taskBrief .dutyPath {
+    margin-top: 4px;
+  }
+  .curriculum .taskBrief,
+  .trainingPane > .taskBrief {
+    margin-top: 8px;
+  }
+  .library .course b {
+    gap: 5px;
+  }
+  .modal .taskBrief p {
+    margin: 4px 0;
+  }
+}
+@media (max-width: 900px) {
+  .library .curriculum .course {
+    padding: 7px 9px;
+  }
+  .library .course .courseGoal {
+    margin-top: 4px;
+  }
+  .trainingPane > .taskBrief .dutyPath {
+    font-size: 11px;
+  }
+  .trainingPane > .taskBrief .dutyPath small {
+    font-size: 11px;
+  }
+  .trainingPane > .taskBrief {
+    max-height: 36dvh;
+    overflow: auto;
+  }
+  .library .organization .nationalRoute {
+    padding: 7px 10px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 9px;
+  }
+  .library .organization .nationalRoute span {
+    grid-column: 1/-1;
+  }
+  .library .organization .nationalRoute small {
+    font-size: 11px;
+  }
+  .library .organization .nationalRoute b {
+    font-size: 15px;
+  }
+  .library .organization .substation {
+    padding: 0;
+    border: 0;
+    margin-top: 6px;
+  }
+  .library .organization .deskCaption {
+    margin: 6px 0;
+  }
+  .library .academy {
+    gap: 10px;
+  }
+  .library .organization .desk {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 560px) {
+  .library .course b small {
+    display: none;
+  }
+  .library .course > svg:last-child {
+    display: block;
+    width: 14px;
+  }
+  .library .curriculum .course {
+    align-items: start;
+    padding: 7px 8px;
+  }
+  .library .curriculum .course b {
+    font-size: 14px;
+  }
+  .library .course .courseGoal {
+    font-size: 12px;
+  }
+  .library .organization .substation button {
+    padding: 5px 3px;
+  }
+  .taskBrief header b {
+    font-size: 12px;
+  }
+  .modal .taskBrief header h3 {
+    font-size: 15px;
+  }
+  .modal .taskBrief header small {
+    font-size: 11px;
+  }
+  .quickSwitch .modalBody {
+    padding: 12px;
+  }
+  .taskBrief {
+    padding: 9px 10px;
+  }
+  .taskBrief .taskObjective {
+    gap: 5px;
+  }
+  .taskBrief .dutyPath {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+}
+@media (max-width: 355px) {
+  .taskBrief header {
+    gap: 5px;
+  }
+  .modal .taskBrief header h3 {
+    font-size: 14px;
+  }
+  .modal .taskBrief p,
+  .taskBrief .taskObjective {
+    font-size: 12px;
+  }
+  .library .organization .nationalRoute small {
+    font-size: 10px;
+  }
+  .library .organization .nationalRoute b {
+    font-size: 14px;
+  }
+}
+@media (min-width: 500px) and (max-height: 520px) {
+  .library .trainingPane:not([hidden]),
+  .emergency .trainingPane:not([hidden]),
+  .quickSwitch .modalBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(220px, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .trainingPane > .taskBrief,
+  .quickSwitch .taskBrief {
+    margin: 0;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+  }
+  .trainingCenter .modalBody,
+  .quickSwitch .modalBody {
+    padding: 8px 12px;
+  }
+  .trainingCenter .modalBody .modalHead {
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .trainingCenter .modalHead .eyebrow {
+    display: none;
+  }
+  .trainingCenter .modalHead .trainingModes {
+    order: 0;
+    width: auto;
+    flex-shrink: 0;
+  }
+  .trainingCenter .trainingModes button {
+    font-size: 12px;
+    height: 29px;
+  }
+  .modal .newShift {
+    grid-column: 1/-1;
+    padding-top: 5px;
+    margin-top: 5px;
+  }
+  .quickSwitch .modalBody {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .quickSwitch .modalHead {
+    grid-column: 1/-1;
+    margin-bottom: 7px;
+    padding-bottom: 6px;
+  }
+  .quickSwitch .quickScope {
+    display: none;
+  }
+  .quickSwitch .quickList {
+    margin-block: 0;
+  }
+  .quickSwitch .quickList button {
+    padding: 6px;
+  }
+  .trainingPane > .taskBrief .dutyPath {
+    flex-wrap: wrap;
+  }
+  .taskBrief .dutyPath {
+    font-size: 11px;
+  }
+  .library .organization .deskGrid {
+    gap: 4px;
+  }
+  .library .organization .desk {
+    padding-block: 5px;
+  }
+  .library .organization .desk small {
+    display: none;
+  }
+  .library .curriculum .course > svg:first-child {
+    display: none;
+  }
+  .library .curriculum .course b small {
+    display: none;
+  }
+}
+@media (max-height: 400px) {
+  .modal .taskBrief p,
+  .taskBrief .taskObjective {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .modal .taskBrief header {
+    gap: 4px;
+  }
+  .modal .taskBrief header h3 {
+    font-size: 14px;
+  }
+  .modal .taskBrief header small {
+    font-size: 10px;
+  }
+  .taskBrief {
+    padding: 8px;
+  }
+  .taskBrief .dutyPath {
+    gap: 2px;
+  }
+  .trainingPane > .taskBrief .dutyPath {
+    display: none;
+  }
+}
+@media (max-width: 370px), (max-height: 520px) and (max-width: 650px) {
+  .modal .taskBrief header small {
+    font-size: 10px;
+  }
+  .modal .taskBrief header {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+}
+@media (min-width: 901px) and (max-height: 520px) {
+  .library .trainingPane:not([hidden]),
+  .emergency .trainingPane:not([hidden]) {
+    display: flex;
+  }
+  .trainingPane > .taskBrief {
+    max-height: 32dvh;
+    overflow: auto;
+  }
+}
+/* Numeric targets stay on the picker. The full sheet uses the same public
+   checkpoints as the in-game brief, including secondary events on expert. */
+.taskBrief .briefStages {
+  display: block;
+  padding: 7px 10px;
+  width: 100%;
+  height: auto;
+  line-height: 1.4;
+  background: #06192488;
+  border: 1px solid #427a7d;
+  border-radius: 7px;
+  color: var(--tone);
+  text-align: left;
+  white-space: normal;
+}
+.taskBrief .briefStages:hover,
+.taskBrief .briefStages:focus-visible {
+  background: #1b4148;
+  border-color: var(--tone);
+}
+.emergency .briefStages {
+  border-color: #896647;
+}
+.emergency .briefStages:hover {
+  background: #46342e;
+}
+.stageLink {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.stageLink span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.goalHighlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 13px;
+  margin-top: 4px;
+  color: #e1eff9;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.goalHighlights span::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 6px 3px 0;
+  background: var(--tone);
+  transform: rotate(45deg);
+}
+.stageGuide.modal.wide {
+  width: min(818px, 96vw);
+  overflow: hidden;
+}
+.stageGuide .modalBody {
+  display: flex;
+  flex-direction: column;
+  max-height: 91dvh;
+  padding: 19px 22px;
+}
+.stageGuide .modalHead {
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+.stageGuide .modalHead h2 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.stageGuide .modalHead .eyebrow {
+  font: 600 13px var(--font, sans-serif);
+  margin: 0 0 3px;
+  letter-spacing: 1px;
+}
+.guideContext {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding: 9px 0 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: #bed2e1;
+}
+.guideContext strong {
+  color: var(--mint);
+}
+.guideContext span:last-child {
+  color: #f4cf8e;
+}
+.guideColumns {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 23px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 13px 6px 4px 0;
+  margin-right: -6px;
+}
+.guideColumns h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.guideColumns h3 svg {
+  color: var(--mint);
+}
+.guideColumns h3 small {
+  font-size: 13px;
+  font-weight: 400;
+}
+.guideSteps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.guideSteps li {
+  display: flex;
+  align-items: baseline;
+  padding: 6px 9px;
+  border-bottom: 1px solid #2e404f;
+  color: #c6d9e8;
+  gap: 10px;
+}
+.guideSteps b {
+  color: #9ab4c8;
+  font: 600 14px var(--num);
+}
+.guideSteps .specific {
+  background: linear-gradient(100deg, #123a42, #122938);
+  border-left: 2px solid var(--mint);
+  padding-left: 7px;
+  border-bottom-color: #26616b;
+  color: #f3ffff;
+}
+.specific b {
+  color: var(--mint);
+}
+.guideColumns section + section h3 svg {
+  color: #ffd38b;
+}
+.guideStar,
+.guideStory {
+  background: #0e202f;
+  padding: 10px 13px;
+  border: 1px solid #304657;
+  margin-bottom: 7px;
+  border-radius: 7px;
+}
+.guideStar b {
+  color: #ffd38b;
+  font-size: 14px;
+}
+.guideStory {
+  font-size: 14px;
+  color: var(--mint);
+  background: #112f37;
+}
+.modal .guideColumns p {
+  margin: 4px 0 0;
+  color: #c7d9e5;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.stageGuide .modalFoot {
+  flex: none;
+  margin-top: 9px;
+  padding-top: 12px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+@media (max-width: 690px) {
+  .guideColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .stageGuide .modalBody {
+    padding: 14px;
+  }
+  .stageGuide .modalHead h2 {
+    font-size: 19px;
+  }
+  .guideContext {
+    font-size: 12px;
+    gap: 3px 9px;
+  }
+  .stageGuide .modalFoot button {
+    min-width: 0;
+    padding-inline: 12px;
+  }
+}
+@media (max-height: 790px), (max-width: 900px) {
+  .taskBrief .briefStages {
+    padding: 5px 7px;
+  }
+  .goalHighlights {
+    font-size: 12px;
+    gap: 1px 9px;
+    margin-top: 3px;
+  }
+  .taskBrief .stageLink {
+    font-size: 12px;
+  }
+  .quickSwitch .modalBody > .taskBrief {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 540px) and (max-height: 740px), (max-height: 520px) {
+  .trainingPane > .taskBrief > p,
+  .quickSwitch .taskBrief > p {
+    display: none;
+  }
+  .trainingPane > .taskBrief .briefStages,
+  .quickSwitch .taskBrief .briefStages {
+    margin-top: 5px;
+  }
+  .trainingPane > .taskBrief .dutyPath {
+    display: none;
+  }
+}
+@media (max-height: 520px) {
+  .stageGuide .modalBody {
+    padding: 8px 13px;
+    max-height: 91dvh;
+  }
+  .stageGuide .modalHead .eyebrow,
+  .quickSwitch .modalHead .eyebrow {
+    display: none;
+  }
+  .stageGuide .modalHead h2,
+  .quickSwitch .modalHead h2 {
+    font-size: 16px;
+    margin: 0;
+  }
+  .quickSwitch .modalHead .iconBtn,
+  .stageGuide .modalHead .iconBtn {
+    width: 28px;
+    height: 28px;
+  }
+  .quickSwitch .modalHead {
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+  }
+  .quickSwitch .modalBody {
+    padding-block: 6px;
+  }
+  .stageGuide .modalFoot {
+    padding-top: 5px;
+    margin-top: 5px;
+  }
+  .stageGuide .modalFoot button {
+    height: 32px;
+  }
+  .stageGuide .guideColumns {
+    padding-top: 7px;
+  }
+  .guideContext {
+    font-size: 12px;
+    padding: 3px 0 6px;
+  }
+  .quickSwitch .modalBody > .taskBrief {
+    margin-top: 0;
+  }
+}

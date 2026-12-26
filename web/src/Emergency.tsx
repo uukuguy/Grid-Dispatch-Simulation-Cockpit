@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Check, ChevronRight, Clock3, Flame, RadioTower, Shuffle, Siren, Timer, Zap } from 'lucide-react'
+import { Check, ChevronRight, Clock3, Flame, Shuffle, Siren, Timer, Zap } from 'lucide-react'
 import type { DialogProps } from './Dialogs'
+import { TaskBrief, useDockedBrief } from './TaskBrief'
 import { NewShift } from './NewShift'
 import { Difficulty, useRecords } from './Difficulty'
 import { difficulty, tierNames, type Tier } from '../../engine/difficulty'
@@ -26,6 +27,31 @@ export function Emergency(p: DialogProps) {
   const current = model(c.model)
   const label = (id: string) => (id === 'union' ? '国调' : model(id).short + '省调')
   const duty = difficulty(c, tier)
+  const docked = useDockedBrief()
+  const launch = (
+    <button
+      className="primary"
+      aria-busy={busy}
+      disabled={busy || seed < 0 || seed > 4294967295 || !Number.isInteger(seed)}
+      onClick={() =>
+        start(
+          { tier, model: c.model, course: c.id, mode: 'practice', snapshot: 'evening', seed },
+          undefined,
+          c.model === 'union' ? 'national' : 'scene'
+        )
+      }
+    >
+      <Flame />
+      {busy ? '载入中' : '接管现场'}
+      <ChevronRight />
+    </button>
+  )
+  const preview = (
+    <TaskBrief
+      course={c}
+      preset={{ model: c.model, snapshot: 'evening', tier, context: label(c.model) + ' · 晚高峰', launch }}
+    />
+  )
   const mastered = alerts.filter((a) => best[a.id] === 3).length
   return (
     <>
@@ -66,16 +92,9 @@ export function Emergency(p: DialogProps) {
               <Siren />
               {label(c.model)}
               <i /> {c.tag}
-            </div>
-            <div className="between">
-              <h3>{c.title}</h3>
               <Stars value={best[c.id] ?? 0} />
             </div>
-            <p>{c.brief}</p>
-            <div className="successGoal">
-              <RadioTower />
-              <b>{c.goal}</b>
-            </div>
+            {!docked && preview}
             <div className="crisisLimits">
               <div>
                 <Clock3 />
@@ -113,27 +132,13 @@ export function Emergency(p: DialogProps) {
           </section>
         </div>
       </div>
+      {docked && preview}
       <NewShift
         p={p}
         title={label(c.model) + ' · ' + c.title}
         detail={tierNames[tier] + ' · ' + num(current.buses, 0) + ' 母线'}
       >
-        <button
-          className="primary"
-          aria-busy={busy}
-          disabled={busy || seed < 0 || seed > 4294967295 || !Number.isInteger(seed)}
-          onClick={() =>
-            start(
-              { tier, model: c.model, course: c.id, mode: 'practice', snapshot: 'evening', seed },
-              undefined,
-              c.model === 'union' ? 'national' : 'scene'
-            )
-          }
-        >
-          <Flame />
-          {busy ? '载入中' : '接管现场'}
-          <ChevronRight />
-        </button>
+        {launch}
       </NewShift>
     </>
   )

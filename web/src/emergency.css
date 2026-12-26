@@ -1,6 +1,5 @@
 .crisisRadio svg,
 .crisisLimits svg,
-.successGoal svg,
 .crisisSeed svg,
 .crisisCards svg {
   width: 16px;
@@ -20,7 +19,6 @@
 .crisisRadio,
 .crisisSeed,
 .crisisCards button > div,
-.successGoal,
 .crisisLimits > div {
   display: flex;
   align-items: center;
@@ -159,21 +157,6 @@
   line-height: 1.7;
   color: #bacada;
   font-size: 14px;
-}
-.successGoal {
-  background: #0e3539;
-  border: 1px solid #2b5f62;
-  padding: 11px 12px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #8fefdc;
-  border-radius: 7px;
-}
-.successGoal svg {
-  color: inherit;
-}
-.successGoal b {
-  font-weight: 600;
 }
 .crisisLimits {
   display: grid;
@@ -384,8 +367,7 @@
     font-size: 12px;
   }
   .crisisLimits small,
-  .crisisRadio,
-  .successGoal {
+  .crisisRadio {
     font-size: 12px;
     padding: 8px 10px;
   }
