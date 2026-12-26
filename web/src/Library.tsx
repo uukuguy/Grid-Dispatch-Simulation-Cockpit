@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   Activity,
   ArrowUp,
@@ -159,18 +159,16 @@ export function Library(p: DialogProps) {
     if (el && pane && matchMedia('(max-width: 900px)').matches)
       pane.scrollTop += el.getBoundingClientRect().top - pane.getBoundingClientRect().top - 2
   }
-  useEffect(() => {
-    // Wait for the modal to open before measuring its scrollable area.
+  useLayoutEffect(() => {
+    // The parent calls showModal in its layout effect. Align afterwards but
+    // before the first paint, so short screens don't flash the seat list.
     const short = matchMedia('(max-width: 900px) and (max-height: 740px)')
     const align = () => {
       if (short.matches) showCourses()
     }
-    const frame = requestAnimationFrame(align)
+    queueMicrotask(align)
     short.addEventListener('change', align)
-    return () => {
-      cancelAnimationFrame(frame)
-      short.removeEventListener('change', align)
-    }
+    return () => short.removeEventListener('change', align)
   }, [])
   const nav = (k: string) => {
     showCourses()

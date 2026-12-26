@@ -1,4 +1,4 @@
-import { useState, useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useState, useLayoutEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import {
   X,
   TriangleAlert,
@@ -181,13 +181,15 @@ export function Modal({
   cls?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  // Replace top-layer dialogs in the same commit, before the browser can paint
+  // the underlying map. Native close() already restores focus in most browsers.
+  useLayoutEffect(() => {
     const el = ref.current!,
       prior = document.activeElement as HTMLElement | null
     el.showModal()
     return () => {
       el.close()
-      prior?.focus?.({ preventScroll: true })
+      if (prior?.isConnected && document.activeElement !== prior) prior.focus?.({ preventScroll: true })
     }
   }, [])
   return (
@@ -197,6 +199,9 @@ export function Modal({
       className={'modal ' + (wide ? 'wide ' : '') + cls}
       onCancel={(ev) => {
         ev.preventDefault()
+        // Cancel bubbles through React portals, even though native cancel
+        // events only target the top dialog. Escape should dismiss one layer.
+        ev.stopPropagation()
         close()
       }}
       onClick={(e) => {

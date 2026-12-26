@@ -111,6 +111,7 @@ export function FullNetwork(props: MapProps) {
     base = useRef<HTMLCanvasElement>(null),
     flow = useRef<HTMLCanvasElement>(null)
   const screen = useRef<Screen | null>(null),
+    flowTime = useRef(800),
     next = useRef(camera)
   const gesture = useRef<{ x: number; y: number; d: number; camera: Camera } | undefined>(undefined),
     moved = useRef(false)
@@ -198,22 +199,31 @@ export function FullNetwork(props: MapProps) {
     )
     screen.current = s
     setCounts([s.visible.length, s.edges.length])
-    arrows.width = canvas.width
-    arrows.height = canvas.height
+    if (arrows.width !== canvas.width) arrows.width = canvas.width
+    if (arrows.height !== canvas.height) arrows.height = canvas.height
+    drawFlows(arrows, s, flowTime.current)
     if (next.current.k === camera.k && next.current.x === camera.x && next.current.y === camera.y) {
       canvas.style.transform = ''
       arrows.style.transform = ''
     }
+  }, [graph, camera, active, sel, viewport, layer, filter])
+  // Opening a panel pauses only the arrow clock. Keep the last rendered
+  // topology and the exact phase instead of rebuilding both canvases.
+  useLayoutEffect(() => {
+    const s = screen.current
+    if (!motionOn || !active || !s?.flows.length) return
+    const arrows = flow.current!
     let loop = 0,
-      last = 0
+      last = performance.now()
     const tick = (t: number) => {
-      if (t - last >= 32 || !last) {
-        drawFlows(arrows, s, t)
+      if (t - last >= 32) {
+        flowTime.current += Math.min(80, t - last)
+        drawFlows(arrows, s, flowTime.current)
         last = t
       }
-      if (motionOn && s.flows.length) loop = requestAnimationFrame(tick)
+      loop = requestAnimationFrame(tick)
     }
-    tick(800)
+    loop = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(loop)
   }, [graph, camera, active, sel, viewport, layer, filter, motionOn])
   // Reproject the cached drawing during a gesture. Rebuild the vector layer

@@ -2340,12 +2340,39 @@ footer {
   max-height: 92dvh;
   overflow: auto;
 }
-.modal[open] {
-  animation: appear 0.2s ease-out;
-}
 .modal::backdrop {
-  background: #030a12a8;
-  backdrop-filter: blur(6px);
+  background: #030a12ce;
+}
+/* Keep the dimmer on the cockpit while a dialog is replaced. The native top
+   layer still owns focus and hit testing. Never fade through the panel itself
+   or resample the entire animated map with a backdrop filter. */
+@media screen {
+  .app::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, #030b14bd, #020913dc);
+    opacity: 0;
+  }
+  .app:not(.quiet)::after {
+    transition: opacity 140ms ease-out;
+  }
+  .app[data-covered]::after {
+    opacity: 1;
+  }
+  .app .modal::backdrop {
+    background: transparent;
+  }
+  /* These CSS loops are independent of the canvas clocks. Pause at their
+     current phase without suppressing live telemetry or busy indicators. */
+  .app[data-covered] .mapViewport .selection.on i,
+  .app[data-covered] .mapViewport .faultBeacon .echo,
+  .app[data-covered] .mapViewport .ghostPath,
+  .app[data-covered] .powerRibbon > path:first-of-type {
+    animation-play-state: paused;
+  }
 }
 .modal.wide {
   width: min(942px, 95vw);

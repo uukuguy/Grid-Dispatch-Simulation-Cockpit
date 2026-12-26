@@ -437,12 +437,16 @@ function App() {
       setBusy(false)
     }
   }
-  async function getReport(state: Live) {
+  async function getReport(state: Live, fromArchive = false) {
     try {
       const r = await call<Report>('evaluation', state.id)
+      // Keep the current dialog visible during the worker / service round trip.
+      // Switch the archived session and its report in a single React commit.
+      if (fromArchive) enter(state)
       setReport(r)
       setPanel('report')
     } catch (e) {
+      setPanel((p) => (p === 'finish' ? null : p))
       notify((e as Error).message, 'error')
     }
   }
@@ -452,7 +456,6 @@ function App() {
       const res = await call<Live>(op, live.id, data)
       accept(res)
       if (op === 'finish') {
-        setPanel(null)
         if (audio) sound('end')
         await getReport(res)
       } else if (audio) sound(op === 'resume' ? 'start' : 'tap')
@@ -541,8 +544,8 @@ function App() {
       let res = await call<Live>('observation', id)
       if (res.mode === 'practice' && res.phase === 'running' && res.canPause)
         res = await call<Live>('pause', res.id, {})
-      enter(res)
-      if (finished) await getReport(res)
+      if (finished) await getReport(res, true)
+      else enter(res)
     })
   }
   function study() {
@@ -647,8 +650,12 @@ function App() {
     </div>
   )
   const modal = panel && document.querySelector('dialog[open]')
+  const covered = !!panel || plans.reviewing
   return (
-    <div className={'app ' + (motion ? '' : 'quiet ') + (past ? 'past ' : '') + (mobile ? 'mobileOpen' : '')}>
+    <div
+      className={'app ' + (motion ? '' : 'quiet ') + (past ? 'past ' : '') + (mobile ? 'mobileOpen' : '')}
+      data-covered={covered || undefined}
+    >
       <Header
         {...shared}
         up={up}
@@ -682,7 +689,7 @@ function App() {
                 selected,
                 select,
                 open,
-                motionOn: motion && !panel && !plans.reviewing,
+                motionOn: motion && !covered,
                 projection: plans.projection,
                 hideProjection: () => plans.show(false),
                 redispatch:

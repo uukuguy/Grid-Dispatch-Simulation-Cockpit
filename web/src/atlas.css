@@ -31,6 +31,9 @@
   transform-origin: 0 0;
   pointer-events: none;
 }
+/* The map is inert under a dialog. Keep one brightness through all background
+   telemetry syncs, including the interval before the next field is valid. */
+.app[data-covered] .atlasArea canvas,
 .syncing .atlasArea canvas {
   opacity: 0.32;
 }
