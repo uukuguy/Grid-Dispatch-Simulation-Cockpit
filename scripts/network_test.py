@@ -84,9 +84,13 @@ with sync_playwright() as p:
         btn("演练中心")
         snap("academy")
         expect(page.locator(".desk")).to_have_count(8)
+        desks = page.locator(".desk").all()
+        provinces = {desk.get_attribute("data-model") for desk in desks}
+        assert len(provinces) == 8 and all(provinces)
         specialties = set()
         common = set()
-        for i, desk in enumerate(page.locator(".desk").all()):
+        combined = set()
+        for i, desk in enumerate(desks):
             desk.click()
             tasks = page.locator(".course")
             if i:
@@ -94,6 +98,9 @@ with sync_playwright() as p:
             click('[data-kind="专属"]')
             expect(tasks).to_have_count(3)
             specialties.update(t.get_attribute("data-course") for t in tasks.all())
+            click('[data-kind="进阶"]')
+            expect(tasks).to_have_count(3)
+            combined.update(t.get_attribute("data-course") for t in tasks.all())
             click('[data-kind="共训"]')
             expect(tasks).to_have_count(5)
             assert {t.get_attribute("data-topic") for t in tasks.all()} == {
@@ -108,7 +115,9 @@ with sync_playwright() as p:
             expect(page.locator(".dutyPath")).to_contain_text("检修转供")
             if i == 5:
                 snap("common")
-        assert len(specialties) == 24 and len(common) == 40
+        assert (len(specialties), len(common), len(combined)) == (24, 40, 24)
+        provincial_tasks = specialties | common | combined
+        assert len(provincial_tasks) == 88 and all(provincial_tasks)
         click(".nationalRoute")
         expect(page.locator(".course")).to_have_count(3)
         snap("national-tasks")
@@ -221,8 +230,10 @@ with sync_playwright() as p:
                 {
                     "buses": 50000,
                     "branches": 59996,
-                    "provinces": len(specialties),
-                    "peak": len(common),
+                    "provinces": len(provinces),
+                    "specialties": len(specialties),
+                    "shared": len(common),
+                    "combined": len(combined),
                     "errors": errors,
                 }
             )
