@@ -203,10 +203,6 @@ npm run --silent reproduce
 - **102 个任务** 均有[参考走查记录](docs/validation/courses.json)。**88 个省调任务** 另有[八省互联记录](docs/validation/joint.json)。这些记录证明已测条件下存在可行路径，换局号或自编故障后结果可能变化。
 - 公开版使用合成数据和教学规则。频率稳定、暂态、保护配合和 N−1 安全性未评估。百万母线试验只测目录查询。系统没有生产控制通道。真实电网数据、规程和内网部署需另行校核与验收。
 
-### 正式版构想《极夜将至》
-
-雪原山口的风停了。云港的码头能不能等半小时？[翻开正式版概念图册](docs/vision/README.md)，从五张海报、一篇故事和一份产品策略稿走进这个夜班。《极夜将至》是战役提案，当前试玩版可体验雪原「极夜山口」挑战。
-
 ### 技术资料
 
 [架构与恢复](docs/ARCHITECTURE.md) · [API 与内网只读接口](docs/API.md) · [教学规则与评分](docs/RULES.md) · [验证与性能](docs/VALIDATION.md) · [Vercel 部署](docs/VERCEL.md) · [资源盘点与下一阶段](ASSUMPTIONS.md) · [美术源文件](art/README.md) · [原始任务](docs/TASK.md)
