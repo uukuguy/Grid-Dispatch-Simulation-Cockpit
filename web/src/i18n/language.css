@@ -421,6 +421,11 @@
   .emergency .crisisCards {
     grid-template-columns: 1fr 1fr;
   }
+  .library .organization .nationalRoute span {
+    white-space: normal;
+    min-width: 0;
+    line-height: 1.2;
+  }
   .library .organization .substation,
   .curriculum .between {
     flex-wrap: wrap;

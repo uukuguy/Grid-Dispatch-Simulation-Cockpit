@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import { english } from './english'
 import { locale } from './locale'
+import { archiveCaption, archiveChildren } from './archiveCaptions'
 
 const captions = ['title', 'aria-label', 'aria-description', 'aria-valuetext', 'alt', 'placeholder'] as const
 
@@ -33,13 +34,22 @@ function caption(value: unknown): unknown {
 // or extra elements on the map. Props for custom components, values, data-*,
 // IDs and events pass through untouched. Mark free-form text translate="no".
 export function present(type: unknown, input: unknown, language = locale()) {
-  if (language !== 'en' || (typeof type !== 'string' && type !== Fragment) || !input) return input
+  if ((typeof type !== 'string' && type !== Fragment) || !input) return input
   const props = input as Record<string, unknown>
   if (props.translate === 'no') return props
-  const changes: Record<string, unknown> = {}
+  const translate = language === 'en' ? english : archiveCaption
+  let result = props
   for (const key of captions) {
-    if (typeof props[key] === 'string') changes[key] = english(props[key])
+    if (typeof props[key] !== 'string') continue
+    const translated = translate(props[key])
+    if (translated !== props[key]) {
+      if (result === props) result = { ...props }
+      result[key] = translated
+    }
   }
-  if (props.children != null && type !== 'textarea') changes.children = caption(props.children)
-  return { ...props, ...changes }
+  if (props.children != null && type !== 'textarea') {
+    const children = language === 'en' ? caption(props.children) : archiveChildren(props.children)
+    if (children !== props.children) return { ...result, children }
+  }
+  return result
 }

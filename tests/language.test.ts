@@ -78,3 +78,37 @@ test('presentation changes only labels, keeps original values, events and free t
     children: ['Risk cap 90 s', null, null],
   })
 })
+
+test('frozen captions use current names without changing free text, events or recorded fields', () => {
+  const action = () => null
+  const raw = Object.freeze({
+    title: '云港省调 · 八省互联',
+    'aria-label': '查看云港省网',
+    value: '云港省调',
+    'data-model': 'harbor',
+    onClick: action,
+    children: Object.freeze(['云港省调', ' · ', ['省内出力', 180, ' MW']]),
+  })
+  assert.deepEqual(present('button', raw, 'zh-CN'), {
+    ...raw,
+    title: '云港区域调度席 · 八区互联',
+    'aria-label': '查看云港电网',
+    children: ['云港区域调度席', ' · ', ['区内出力', 180, ' MW']],
+  })
+  assert.equal(raw.title, '云港省调 · 八省互联')
+  const note = { translate: 'no', children: '国调 · 省调 · 地调' }
+  for (const lang of ['zh-CN', 'en'] as const) {
+    assert.equal(present('span', note, lang), note)
+    assert.deepEqual(present('textarea', { children: note.children }, lang), { children: note.children })
+  }
+  assert.equal(english('云港省调'), 'Yungang Regional Dispatch')
+  assert.equal(english('国调'), 'System Dispatch')
+  assert.equal(english('临海地调'), 'Linhai Local Dispatch')
+  assert.equal(english('云港省间主变'), 'Yungang Intertie Transformer')
+  assert.equal(english('临海地区网'), 'Linhai grid')
+  assert.ok(matches('云港联络主变', '云港省间主变'))
+  assert.equal(
+    english('协调省间支援，恢复受端通道裕度'),
+    english(lessons.find((x) => x.id === 'intertie')!.goal)
+  )
+})

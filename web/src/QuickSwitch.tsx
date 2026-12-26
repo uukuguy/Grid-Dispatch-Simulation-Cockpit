@@ -8,6 +8,7 @@ import { deskCourses } from './Library'
 import { Stars } from './Milestones'
 import { TaskBrief, useDockedBrief } from './TaskBrief'
 import { NewShift } from './NewShift'
+import { archiveCaption } from './i18n/archiveCaptions'
 
 const categories = ['专属', '共训', '进阶', '挑战']
 
@@ -31,7 +32,7 @@ export function QuickSwitch(p: DialogProps) {
   const snap =
     (!c?.challenge && catalog.snapshots.find((s) => s.name === o.snapshot)) ||
     catalog.snapshots.find((s) => s.id === 'evening')!
-  const label = model === 'lab' ? '校核网' : o.authority.label
+  const label = model === 'lab' ? '校核网' : archiveCaption(o.authority.label)
   const compact = useDockedBrief()
   const short = label
     .replace('总调度席', '总控席')

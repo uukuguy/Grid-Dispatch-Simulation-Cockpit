@@ -4,6 +4,7 @@ import missions from './missions.en.json'
 import controls from './interface.en.json'
 import operations from './operations.en.json'
 import { locale } from './locale'
+import { archiveCaption } from './archiveCaptions'
 
 // Chinese is also the language of existing saves, training rules and service
 // responses. Translate public display strings only, after scoring and filtering.
@@ -109,16 +110,20 @@ function phrase(text: string) {
 }
 export function english(text: string): string {
   if (!localized.test(text)) return text
+  text = archiveCaption(text)
   const core = text.trim()
   const index = text.indexOf(core)
   return text.slice(0, index) + phrase(core) + text.slice(index + core.length)
 }
 export function display(text: string) {
-  return locale() === 'en' ? english(text) : text
+  return locale() === 'en' ? english(text) : archiveCaption(text)
 }
 export function matches(query: string, ...labels: string[]) {
-  const needle = searchKey(query)
+  const needle = searchKey(archiveCaption(query))
   return (
-    !needle || labels.some((s) => searchKey(s).includes(needle) || searchKey(english(s)).includes(needle))
+    !needle ||
+    labels.some(
+      (s) => searchKey(archiveCaption(s)).includes(needle) || searchKey(english(s)).includes(needle)
+    )
   )
 }
