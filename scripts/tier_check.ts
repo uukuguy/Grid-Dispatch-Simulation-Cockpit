@@ -9,11 +9,18 @@ const band = (process.argv[2] ?? 'expert') as Tier
 assert.ok(tiers.includes(band))
 const seed = Number(process.argv[3] ?? 20261224)
 const selected = process.argv.slice(4)
-const catalog = courses.filter((c) => selected.length === 0 || selected.includes(c.id))
+const joint = process.env.JOINT === '1'
+const catalog = courses.filter(
+  (c) =>
+    (!joint || (c.model !== 'union' && c.models.includes('union'))) &&
+    (!selected.length || selected.includes(c.id))
+)
+if (selected.length)
+  assert.equal(catalog.length, new Set(selected).size, 'Unknown or incompatible course selected')
 assert.ok(catalog.length)
 const results = []
 for (const { id } of catalog) {
-  const model = process.env.JOINT ? 'union' : modelForCourse(id)
+  const model = joint ? 'union' : modelForCourse(id)
   try {
     const ep = drill(id, model, false, seed, band)
     const report = evaluate(ep),

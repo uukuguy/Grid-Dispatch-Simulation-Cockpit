@@ -577,9 +577,16 @@ export function drill(
           const north = damage.some((d) => d.target === prefix + 'L13')
           // An eastern exit fault strands the wind plant behind L36. The
           // alternative path needs a lower injection until L65 returns.
-          unit('G1', north ? 72 : 115)
+          // The joint desk also has a metered 340 MW import limit. Retain
+          // local generation, taking account of the direction of the outage.
+          const [hydro, thermal] = north
+            ? [72, scenario.authority.joint ? 219 : 214]
+            : scenario.authority.joint
+              ? [155, 251]
+              : [115, 260]
+          unit('G1', hydro)
           unit('G3', north ? 179 : 70)
-          unit('G2', north ? 214 : 260)
+          unit('G2', thermal)
           for (const event of scenario.events) {
             if (event.type === 'repair' && damage.some((d) => d.target === event.target)) {
               advance(event.at)
@@ -615,9 +622,12 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const [course, model] = process.argv.slice(2)
   if (course === '--verify' || course === '--joint') {
     const joint = course === '--joint'
-    const selected = joint
+    const available = joint
       ? catalog.filter((c) => c.model !== 'union' && c.models.includes('union')).map((c) => c.id)
       : courses
+    const subset = new Set(process.argv.slice(3))
+    const selected = subset.size ? available.filter((id) => subset.has(id)) : available
+    if (subset.size) assert.equal(selected.length, subset.size, 'Unknown or incompatible course selected')
     const results = selected.map((id) => {
       console.error('Verifying ' + id)
       const ep = drill(id, joint ? 'union' : undefined)
