@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-from play_trial import open_harbor
+from play_trial import offline_url, open_harbor
 from playwright.sync_api import expect, sync_playwright
 
 url = sys.argv[1] if len(sys.argv) > 1 else "offline"
@@ -19,11 +19,7 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     if url == "offline":
-        url = "http://127.0.0.1:4959/"
-        page.route(
-            url, lambda r: r.fulfill(path="release/index.html", content_type="text/html; charset=utf-8")
-        )
-        ctx.set_offline(True)
+        url = offline_url(page, 4959)
     page.goto(url)
     open_harbor(page)
 

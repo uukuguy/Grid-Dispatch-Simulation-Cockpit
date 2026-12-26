@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 
-from play_trial import open_harbor
+from play_trial import offline_url, open_harbor
 from playwright.sync_api import expect, sync_playwright
 
 target = sys.argv[1] if len(sys.argv) > 1 else "offline"
@@ -21,11 +21,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(60000)
     url = target
     if target == "offline":
-        url = "http://127.0.0.1:4521/"
-        page.route(
-            url, lambda r: r.fulfill(path="release/index.html", content_type="text/html; charset=utf-8")
-        )
-        ctx.set_offline(True)
+        url = offline_url(page, 4521)
 
     def btn(label):
         page.get_by_role("button", name=label, exact=True).first.click()
